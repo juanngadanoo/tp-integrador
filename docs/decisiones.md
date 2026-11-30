@@ -43,3 +43,10 @@
 - **Registro**: se busca sin umbral y se filtra después, para registrar todo el top-k con su similitud y distinguir fallas de recuperación de fallas de umbral.
 - **Cómo lo medí**: 4 preguntas sobre el corpus real (2 buenas, 1 ambigua, 1 fuera de dominio). La fuera de dominio dio 0.488 y se frenó sin llamar al modelo. Las citas se validan con regex, incluido el formato `[1, 3]`.
 - **Pendiente (Clase 7)**: async/await recuperó chunks de un resumen general en vez de `using_promises`; el validador puede confundir índices de código (`lista[0]`) con citas.
+
+## Clase 7 — Diagnóstico y corrección de casos fallidos
+
+- **Casos de prueba**: 9 preguntas sobre el corpus real (3 directas, 2 ambiguas, 2 coloquiales, 2 fuera de dominio) con sus chunks esperados; son la base del dataset de la Clase 8.
+- **Fallas**: solo las 2 coloquiales. "Guardar cosas con un nombre" falló en recuperación (`keyed_collections` no entró al top-3). "Esperar una descarga" falló en generación: `using_promises` llegó al prompt, pero entre 2 chunks de otro tema el modelo dijo que no había información.
+- **Corrección**: query rewriting para la primera y multi-query para la segunda; las dos pasaron a responder con evidencia del tema. No se agregan al pipeline por defecto: cada una suma al menos una llamada al modelo, así que se usan solo cuando el diagnóstico lo justifica.
+- **Pendiente de la Clase 6**: async/await ahora recupera `using_promises` (2.º, 0.726) y lo cita, así que quedó resuelto. Sigue abierto que el validador confunda índices de código (`lista[0]`) con citas; no apareció en estas pruebas.
