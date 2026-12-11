@@ -54,8 +54,8 @@ docs/decisiones.md          registro de decisiones técnicas -> base del informe
 | 4 | Ingesta: limpieza, chunking, metadata | ✅ `pytest tests/test_cp4_ingesta.py` |
 | 5 | Índice vectorial + buscador | ✅ `pytest tests/test_cp5_buscador.py` + índice real (1118 chunks, umbral 0.6) |
 | 6 | RAG end-to-end con citas | ✅ `src/tp/rag.py` + `notebooks_clases/clase-06.ipynb` (k=3, umbral 0.6, presupuesto 2600) |
-| 7 | Casos fallidos diagnosticados | — |
-| 8 | Dataset de evaluación + métricas | — |
+| 7 | Casos fallidos diagnosticados | ✅ `notebooks_clases/clase-07.ipynb` (diagnóstico por etapa; query rewriting y multi-query solo cuando hace falta) |
+| 8 | Dataset de evaluación + métricas | ✅ `notebooks_clases/clase-08.ipynb` (10 preguntas; base y reranking medidos, con bootstrap pareado) |
 | 9 | Herramienta externa con tool calling | — |
 | 10 | Workflow con estado + aprobación humana | — |
 | 11 | FastAPI + logging + seguridad | — |

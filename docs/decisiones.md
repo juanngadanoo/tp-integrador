@@ -50,3 +50,11 @@
 - **Fallas**: solo las 2 coloquiales. "Guardar cosas con un nombre" falló en recuperación (`keyed_collections` no entró al top-3). "Esperar una descarga" falló en generación: `using_promises` llegó al prompt, pero entre 2 chunks de otro tema el modelo dijo que no había información.
 - **Corrección**: query rewriting para la primera y multi-query para la segunda; las dos pasaron a responder con evidencia del tema. No se agregan al pipeline por defecto: cada una suma al menos una llamada al modelo, así que se usan solo cuando el diagnóstico lo justifica.
 - **Pendiente de la Clase 6**: async/await ahora recupera `using_promises` (2.º, 0.726) y lo cita, así que quedó resuelto. Sigue abierto que el validador confunda índices de código (`lista[0]`) con citas; no apareció en estas pruebas.
+
+## Clase 8 — Evaluación y mejora: búsqueda híbrida y reranking
+
+- **Dataset**: 10 preguntas (8 respondibles, 2 fuera de dominio). En 2 casos se agregaron como relevantes chunks de otras páginas que también responden; el "antes" se volvió a medir con la misma lista.
+- **Base (k=3)**: hit rate 1.0, MRR 0.79, precision 0.46, fidelidad 5.0, relevancia 4.75; por consulta respondida, $0.00048 y 2.3 s (mediana).
+- **Búsqueda híbrida (BM25 + RRF)**: descartada; empeoró todas las métricas (MRR 0.79 → 0.63). Las preguntas están en castellano y el corpus en inglés: BM25 coincidía con palabras como la variable `y`.
+- **Reranking con Gemini** (10 candidatos → 3): precision 0.46 → 0.63 y relevancia 4.75 → 5.0, pero costo ×3.5 y +1.8 s. Con el bootstrap pareado, el costo y la latencia subieron de forma firme; la mejora de calidad no se puede afirmar (precision p ≈ 0.05, relevancia p ≈ 0.70).
+- **Decisión**: no se incorpora por defecto; re-evaluar con más preguntas. Pendiente: en "guardar cosas con un nombre", los chunks de `Map` no entran ni al top-10 (falla de recuperación).
