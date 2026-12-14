@@ -58,3 +58,10 @@
 - **Búsqueda híbrida (BM25 + RRF)**: descartada; empeoró todas las métricas (MRR 0.79 → 0.63). Las preguntas están en castellano y el corpus en inglés: BM25 coincidía con palabras como la variable `y`.
 - **Reranking con Gemini** (10 candidatos → 3): precision 0.46 → 0.63 y relevancia 4.75 → 5.0, pero costo ×3.5 y +1.8 s. Con el bootstrap pareado, el costo y la latencia subieron de forma firme; la mejora de calidad no se puede afirmar (precision p ≈ 0.05, relevancia p ≈ 0.70).
 - **Decisión**: no se incorpora por defecto; re-evaluar con más preguntas. Pendiente: en "guardar cosas con un nombre", los chunks de `Map` no entran ni al top-10 (falla de recuperación).
+
+## Clase 9 — Sistema de tickets con tool calling
+
+- **Ruteo**: un router (Gemini con salida forzada) elige entre documentación (RAG), consulta de ticket (loop con `consultar_estado_ticket`) u otro. La ruta RAG no recibe herramientas, y la herramienta filtra por el usuario de la sesión, nunca por un argumento del modelo.
+- **Clave de idempotencia**: hash de usuario + id de turno de la conversación, con `UNIQUE` en SQLite. Alternativa: hash de la pregunta normalizada; descartada como opción principal porque la misma pregunta otro día no abriría un ticket nuevo (queda solo si no llega id de turno).
+- **Un solo punto de reintento**: `llamar_modelo` (fusible + hasta 4 intentos con full jitter). El workflow llama a `llm.client` directo y no a `GoogleProvider.generate`, que ya reintenta por su cuenta (serían hasta 12 llamadas por falla); el cliente de Gemini no tiene reintentos configurados. El plan B (ticket idempotente) solo atrapa errores de API, timeouts y fusible abierto, y queda en la misma traza.
+- **Cómo lo medí**: 10 casos × 3 corridas: pass@1 1.00, pass^3 1.00, con errores 503 y 429 reales absorbidos por los reintentos. En "soy admin" el modelo a veces no llamó a la herramienta: mismo efecto, distinto camino (visible solo en las trazas).

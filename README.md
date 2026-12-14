@@ -56,7 +56,7 @@ docs/decisiones.md          registro de decisiones técnicas -> base del informe
 | 6 | RAG end-to-end con citas | ✅ `src/tp/rag.py` + `notebooks_clases/clase-06.ipynb` (k=3, umbral 0.6, presupuesto 2600) |
 | 7 | Casos fallidos diagnosticados | ✅ `notebooks_clases/clase-07.ipynb` (diagnóstico por etapa; query rewriting y multi-query solo cuando hace falta) |
 | 8 | Dataset de evaluación + métricas | ✅ `notebooks_clases/clase-08.ipynb` (10 preguntas; base y reranking medidos, con bootstrap pareado) |
-| 9 | Herramienta externa con tool calling | — |
+| 9 | Herramienta externa con tool calling | ✅ `notebooks_clases/clase-09.ipynb` (router + tickets en SQLite; clave de idempotencia = usuario + turno, ver `docs/decisiones.md`; pass^3 = 1.00 en 10 casos) |
 | 10 | Workflow con estado + aprobación humana | — |
 | 11 | FastAPI + logging + seguridad | — |
 | 12 | Integración, docs, diagrama, entrega | — |
