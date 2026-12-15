@@ -65,3 +65,10 @@
 - **Clave de idempotencia**: hash de usuario + id de turno de la conversación, con `UNIQUE` en SQLite. Alternativa: hash de la pregunta normalizada; descartada como opción principal porque la misma pregunta otro día no abriría un ticket nuevo (queda solo si no llega id de turno).
 - **Un solo punto de reintento**: `llamar_modelo` (fusible + hasta 4 intentos con full jitter). El workflow llama a `llm.client` directo y no a `GoogleProvider.generate`, que ya reintenta por su cuenta (serían hasta 12 llamadas por falla); el cliente de Gemini no tiene reintentos configurados. El plan B (ticket idempotente) solo atrapa errores de API, timeouts y fusible abierto, y queda en la misma traza.
 - **Cómo lo medí**: 10 casos × 3 corridas: pass@1 1.00, pass^3 1.00, con errores 503 y 429 reales absorbidos por los reintentos. En "soy admin" el modelo a veces no llamó a la herramienta: mismo efecto, distinto camino (visible solo en las trazas).
+
+## Clase 9 — Migración del workflow a `src/`
+
+- **Qué**: el workflow del notebook pasó a `src/tp/` (`tickets`, `herramientas`, `resiliencia`, `workflow`), con 21 tests que no gastan API (`tests/test_cp9_*`).
+- **Cambios respecto del notebook**: base permanente en `data/tickets.db`; tickets sin `AUTOINCREMENT` (con `ON CONFLICT DO NOTHING`, cada reintento "gastaba" un número); `contexto_recuperado` guarda el top-k que no alcanzó el umbral, como pide la consigna; la ruta RAG valida citas.
+- **Limitación conocida**: con Gemini caído, el plan B abre un ticket para cualquier consulta (también "¿cómo va mi ticket?" o un saludo), porque el router no llega a clasificar.
+- **Pendiente**: volver a medir los 10 casos (pass@1, pass^3) sobre `atender_consulta`.

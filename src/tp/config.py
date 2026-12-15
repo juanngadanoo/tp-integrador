@@ -31,6 +31,7 @@ class Settings:
     corpus_dir: Path = RAIZ / os.environ.get("CORPUS_DIR", "data/corpus")
     chroma_dir: Path = RAIZ / os.environ.get("CHROMA_DIR", "data/chroma")
     chroma_coleccion: str = os.environ.get("CHROMA_COLECCION", "corpus_tp")
+    tickets_db: Path = RAIZ / os.environ.get("TICKETS_DB", "data/tickets.db")
 
 
 settings = Settings()

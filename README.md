@@ -21,6 +21,7 @@ pytest -v                                   # tests de todos los checkpoints
 python scripts/ingestar.py                  # corpus -> índice vectorial
 python scripts/buscar.py "tu pregunta"      # prueba manual del buscador
 python -c "from tp.rag import rag; print(rag('¿Qué es un closure?')['respuesta'])"   # prueba del RAG
+python -c "from tp.workflow import atender_consulta; print(atender_consulta('¿Qué es un closure?', 'ana', 'turno-1')['resultado'])"   # prueba del sistema completo (CP9)
 ```
 
 ## Estructura
@@ -38,11 +39,20 @@ src/tp/
   ingesta/pipeline.py       cargar_corpus + pipeline_ingesta       [CP4 ✅]
   recuperacion/buscador.py  Chroma: indexar + buscar               [CP5 ✅]
   rag.py                    pipeline RAG: umbral, presupuesto, citas  [CP6 ✅]
+  tickets.py                SQLite: tickets idempotentes, consulta con autorización, trazas  [CP9 ✅]
+  herramientas.py           contrato Pydantic + fichas de herramientas para el modelo        [CP9 ✅]
+  resiliencia.py            reintentos con full jitter + fusible + llamar_modelo            [CP9 ✅]
+  workflow.py               router + loop de herramientas + RAG + plan B (atender_consulta)  [CP9 ✅]
 scripts/                    descargar_corpus.py, ingestar.py, buscar.py
 tests/                      un archivo por checkpoint
 data/corpus/                corpus: JavaScript Guide de MDN (34 páginas)
+data/tickets.db             base de tickets (se crea sola; no se sube a git)
 docs/decisiones.md          registro de decisiones técnicas -> base del informe final
 ```
+
+## Clave de idempotencia de los tickets
+
+`crear_ticket` usa un hash de **usuario + id de turno de la conversación**, con `UNIQUE` en SQLite: si el mismo mensaje llega dos veces (reintento, doble clic) se crea un solo ticket, y la misma pregunta en otro turno abre uno nuevo. Si no llega id de turno, se usa la pregunta normalizada. Alternativas y motivos en `docs/decisiones.md`.
 
 ## Estado de checkpoints
 
@@ -56,7 +66,7 @@ docs/decisiones.md          registro de decisiones técnicas -> base del informe
 | 6 | RAG end-to-end con citas | ✅ `src/tp/rag.py` + `notebooks_clases/clase-06.ipynb` (k=3, umbral 0.6, presupuesto 2600) |
 | 7 | Casos fallidos diagnosticados | ✅ `notebooks_clases/clase-07.ipynb` (diagnóstico por etapa; query rewriting y multi-query solo cuando hace falta) |
 | 8 | Dataset de evaluación + métricas | ✅ `notebooks_clases/clase-08.ipynb` (10 preguntas; base y reranking medidos, con bootstrap pareado) |
-| 9 | Herramienta externa con tool calling | ✅ `notebooks_clases/clase-09.ipynb` (router + tickets en SQLite; clave de idempotencia = usuario + turno, ver `docs/decisiones.md`; pass^3 = 1.00 en 10 casos) |
+| 9 | Herramienta externa con tool calling | ✅ `src/tp/workflow.py` + `pytest tests/test_cp9_*` (router + tickets en SQLite; pass^3 = 1.00 en 10 casos medido en `notebooks_clases/clase-09.ipynb`) |
 | 10 | Workflow con estado + aprobación humana | — |
 | 11 | FastAPI + logging + seguridad | — |
 | 12 | Integración, docs, diagrama, entrega | — |
