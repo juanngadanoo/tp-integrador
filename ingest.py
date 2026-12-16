@@ -57,26 +57,6 @@ def embeber_de_a_poco(proveedor, textos: list[str]) -> list[list[float]]:
     return vectores
 
 
-LOTE = 50      # textos por llamada de embeddings
-
-
-def embeber_de_a_poco(proveedor, textos: list[str]) -> list[list[float]]:
-    """Embebe de a 50 textos. Si Google avisa que pasamos el límite por minuto (429), espera y sigue."""
-    vectores = []
-    for i in range(0, len(textos), LOTE):
-        for intento in range(5):
-            try:
-                vectores += proveedor.embeber(textos[i:i + LOTE], "documento")
-                break
-            except Exception as err:
-                limite_por_minuto = getattr(err, "code", None) == 429 and "PerDay" not in str(err)
-                if not limite_por_minuto or intento == 4:
-                    raise
-                print("  Límite por minuto de Google: espero 60 segundos y sigo...")
-                time.sleep(60)
-    return vectores
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ingesta: chunks, embeddings, índice y preguntas generadas")
     parser.add_argument("ruta", type=Path, help="documento o carpeta con documentos")
