@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from ..observabilidad import acumular_uso, span
+from .resiliencia import con_reintentos, llamar_modelo
 
 
 @dataclass
@@ -74,8 +75,60 @@ class ProveedorBedrock:
         return vectores
 
 
+class ProveedorGemini:
+    """Gemini (Google). La clave GOOGLE_API_KEY sale del .env y nunca se escribe en los logs."""
+
+    def __init__(self, cfg):
+        import os
+        from google import genai
+        from google.genai import types
+        clave = os.environ.get("GOOGLE_API_KEY")
+        if not clave:
+            raise RuntimeError("Falta GOOGLE_API_KEY en el .env")
+        self.cfg = cfg
+        self.types = types
+        self.cliente = genai.Client(api_key=clave, http_options=types.HttpOptions(timeout=60_000))   # 60 s
+
+    def chat(self, system: str, mensajes: list[Mensaje], modelo: str | None = None) -> RespuestaLLM:
+        modelo = modelo or self.cfg.modelo_generacion
+        contenidos = []
+        for m in mensajes:
+            rol = "model" if m.rol == "assistant" else "user"      # Gemini llama "model" al asistente
+            contenidos.append(self.types.Content(role=rol, parts=[self.types.Part(text=m.texto)]))
+        config = self.types.GenerateContentConfig(
+            system_instruction=system, temperature=self.cfg.temperatura, max_output_tokens=self.cfg.max_tokens_salida)
+
+        with span(f"chat {modelo}", **{"gen_ai.operation.name": "chat", "gen_ai.provider.name": "gcp.gemini",
+                                       "gen_ai.request.model": modelo}) as s:
+            resp = llamar_modelo(self.cliente, model=modelo, contents=contenidos, config=config)
+            uso = resp.usage_metadata
+            entrada = uso.prompt_token_count or 0
+            salida = (uso.candidates_token_count or 0) + (uso.thoughts_token_count or 0)
+            motivo = resp.candidates[0].finish_reason.name if resp.candidates else "SIN_RESPUESTA"
+            s["gen_ai.usage.input_tokens"] = entrada
+            s["gen_ai.usage.output_tokens"] = salida
+            s["gen_ai.response.finish_reasons"] = [motivo]
+        acumular_uso(entrada, salida)
+        return RespuestaLLM(resp.text or "", entrada, salida, motivo)
+
+    def embeber(self, textos: list[str], tipo: str) -> list[list[float]]:
+        tarea = {"documento": "RETRIEVAL_DOCUMENT", "consulta": "RETRIEVAL_QUERY"}[tipo]
+        config = self.types.EmbedContentConfig(task_type=tarea, output_dimensionality=self.cfg.dimension_embeddings)
+        pedir = con_reintentos(self.cliente.models.embed_content)
+        vectores: list[list[float]] = []
+        with span("embeddings", **{"gen_ai.operation.name": "embeddings", "gen_ai.provider.name": "gcp.gemini",
+                                   "gen_ai.request.model": self.cfg.modelo_embeddings, "textos": len(textos)}):
+            for i in range(0, len(textos), 50):                     # de a 50 textos por llamada
+                resp = pedir(model=self.cfg.modelo_embeddings, contents=textos[i:i + 50], config=config)
+                for e in resp.embeddings:
+                    largo = sum(x * x for x in e.values) ** 0.5     # con 768 dimensiones no vienen normalizados
+                    vectores.append([x / largo for x in e.values])
+        return vectores
+
+
 def crear_proveedor(cfg) -> LLMProvider:
+    if cfg.proveedor == "gemini":
+        return ProveedorGemini(cfg)
     if cfg.proveedor == "bedrock":
         return ProveedorBedrock(cfg)
-    # TODO (opcional): otros proveedores, con la misma interfaz
     raise ValueError(f"Proveedor no soportado: {cfg.proveedor!r}")
