@@ -1,0 +1,296 @@
+[
+  {
+    "chunk_id": "grammar_and_types-000",
+    "documento": "grammar_and_types",
+    "seccion": "Grammar and types",
+    "texto": "# Grammar and types\n\nThis chapter discusses JavaScript's basic grammar, variable declarations, data types and literals."
+  },
+  {
+    "chunk_id": "grammar_and_types-001",
+    "documento": "grammar_and_types",
+    "seccion": "Basics",
+    "texto": "## Basics\n\nJavaScript borrows most of its syntax from Java, C, and C++, but it has also been influenced by Awk, Perl, and Python.\n\nJavaScript is **case-sensitive** and uses the **Unicode** character set. For example, the word Früh (which means \"early\" in German) could be used as a variable name.\n\n```js\nconst Früh = \"foobar\";\n```\n\nBut, the variable `früh` is not the same as `Früh` because JavaScript is case sensitive.\n\nIn JavaScript, instructions are called statements and are separated by semicolons (;).\n\nA semicolon is not necessary after a statement if it is written on its own line. But if more than one statement on a line is desired, then they _must_ be separated by semicolons."
+  },
+  {
+    "chunk_id": "grammar_and_types-002",
+    "documento": "grammar_and_types",
+    "seccion": "Basics",
+    "texto": "> [!NOTE]\n> ECMAScript also has rules for automatic insertion of semicolons ([ASI](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#automatic_semicolon_insertion)) to end statements. (For more information, see the detailed reference about JavaScript's [lexical grammar](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar).)\n\nIt is considered best practice, however, to always write a semicolon after a statement, even when it is not strictly needed. This practice reduces the chances of bugs getting into the code.\n\nThe source text of JavaScript script gets scanned from left to right, and is converted into a sequence of input elements which are _tokens_, _control characters_, _line terminators_, _comments_, or whitespace. (Spaces, tabs, and newline characters are considered whitespace.)"
+  },
+  {
+    "chunk_id": "grammar_and_types-003",
+    "documento": "grammar_and_types",
+    "seccion": "Comments",
+    "texto": "## Comments\n\nThe syntax of **comments** is the same as in C++ and in many other languages:\n\n```js\n// a one line comment\n\n/* this is a longer,\n * multi-line comment\n */\n```\n\nYou can't nest block comments. This often happens when you accidentally include a `*/` sequence in your comment, which will terminate the comment.\n\n```js-nolint example-bad\n/* You can't, however, /* nest comments */ SyntaxError */\n```\n\nIn this case, you need to break up the `*/` pattern. For example, by inserting a backslash:\n\n```js\n/* You can /* nest comments *\\/ by escaping slashes */\n```\n\nComments behave like whitespace, and are discarded during script execution."
+  },
+  {
+    "chunk_id": "grammar_and_types-004",
+    "documento": "grammar_and_types",
+    "seccion": "Comments",
+    "texto": "Comments behave like whitespace, and are discarded during script execution.\n\n> [!NOTE]\n> You might also see a third type of comment syntax at the start of some JavaScript files, which looks something like this: `#!/usr/bin/env node`.\n>\n> This is called **hashbang comment** syntax, and is a special comment used to specify the path to a particular JavaScript engine that should execute the script. See [Hashbang comments](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#hashbang_comments) for more details."
+  },
+  {
+    "chunk_id": "grammar_and_types-005",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations",
+    "texto": "## Declarations\n\nJavaScript has five kinds of variable declarations.\n\n- var\n  - : Declares a variable, optionally initializing it to a value.\n- let\n  - : Declares a block-scoped variable, optionally initializing it to a value.\n- const\n  - : Declares a block-scoped variable that cannot be re-assigned, which must be initialized at declaration.\n- using\n  - : Declares a variable like `const` that is _synchronously disposed_.\n- await using\n  - : Declares a variable like `const` that is _asynchronously disposed_.\n\nWe will only talk about the first three: `var`, `let`, and `const`, in this article. The `using` and `await using` declarations will be introduced in [Resource management](/en-US/docs/Web/JavaScript/Guide/Resource_management)."
+  },
+  {
+    "chunk_id": "grammar_and_types-006",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variables",
+    "texto": "### Variables\n\nYou use variables as symbolic names for values in your application. The names of variables, called identifiers, conform to certain rules.\n\nA JavaScript identifier usually starts with a letter, underscore (`_`), or dollar sign (`$`). Subsequent characters can also be digits (`0` – `9`). Because JavaScript is case sensitive, letters include the characters `A` through `Z` (uppercase) as well as `a` through `z` (lowercase).\n\nYou can use most Unicode letters such as `å` and `ü` in identifiers. (For more details, see the [lexical grammar](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers) reference.) You can also use [Unicode escape sequences](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#string_literals) to represent characters in identifiers.\n\nSome examples of legal names are `Number_hits`, `temp99`, `$credit`, and `_name`."
+  },
+  {
+    "chunk_id": "grammar_and_types-007",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Declaring variables",
+    "texto": "### Declaring variables\n\nYou can declare a variable in two ways:\n\n- With the keyword var. For example, `var x = 42`. This syntax can be used to declare both **local** and **global** variables, depending on the _execution context_.\n- With the keyword const or let. For example, `let y = 13`. This syntax can be used to declare a block-scope local variable. (See [Variable scope](#variable_scope) below.)\n\nYou can declare variables to unpack values using the [destructuring](/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring) syntax. For example, `const { bar } = foo`. This will create a variable named `bar` and assign to it the value corresponding to the key of the same name from our object `foo`."
+  },
+  {
+    "chunk_id": "grammar_and_types-008",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Declaring variables",
+    "texto": "Variables should always be declared before they are used. JavaScript used to allow assigning to undeclared variables, which creates an **[undeclared global](/en-US/docs/Web/JavaScript/Reference/Statements/var#description)** variable. This is an error in [strict mode](/en-US/docs/Web/JavaScript/Reference/Strict_mode#assigning_to_undeclared_variables) and should be avoided altogether."
+  },
+  {
+    "chunk_id": "grammar_and_types-009",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Declaration and initialization",
+    "texto": "### Declaration and initialization\n\nIn a statement like `let x = 42`, the `let x` part is called a _declaration_, and the `= 42` part is called an _initializer_. The declaration allows the variable to be accessed later in code without throwing a ReferenceError, while the initializer assigns a value to the variable. In `var` and `let` declarations, the initializer is optional. If a variable is declared without an initializer, it is assigned the value [`undefined`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined).\n\n```js\nlet x;\nconsole.log(x); // logs \"undefined\"\n```\n\nIn essence, `let x = 42` is equivalent to `let x; x = 42`.\n\n`const` declarations always need an initializer, because they forbid any kind of assignment after declaration, and implicitly initializing it with `undefined` is likely a programmer mistake.\n\n```js-nolint example-bad\nconst x; // SyntaxError: Missing initializer in const declaration\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-010",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variable scope",
+    "texto": "### Variable scope\n\nA variable may belong to one of the following [scopes](/en-US/docs/Glossary/Scope):\n\n- Global scope: The default scope for all code running in script mode.\n- Module scope: The scope for code running in module mode.\n- Function scope: The scope created with a function.\n\nIn addition, variables declared with [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let) or [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const) can belong to an additional scope:\n\n- Block scope: The scope created with a pair of curly braces (a [block](/en-US/docs/Web/JavaScript/Reference/Statements/block)).\n\nWhen you declare a variable outside of any function, it is called a _global_ variable, because it is available to any other code in the current document. When you declare a variable within a function, it is called a _local_ variable, because it is available only within that function."
+  },
+  {
+    "chunk_id": "grammar_and_types-011",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variable scope",
+    "texto": "`let` and `const` declarations can also be scoped to the [block statement](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling#block_statement) that they are declared in.\n\n```js\nif (Math.random() > 0.5) {\n  const y = 5;\n}\nconsole.log(y); // ReferenceError: y is not defined\n```\n\nHowever, variables created with `var` are not block-scoped, but only local to the _function (or global scope)_ that the block resides within.\n\nFor example, the following code will log `5`, because the scope of `x` is the global context (or the function context if the code is part of a function). The scope of `x` is not limited to the immediate `if` statement block.\n\n```js\nif (true) {\n  var x = 5;\n}\nconsole.log(x); // x is 5\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-012",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variable hoisting",
+    "texto": "### Variable hoisting\n\n`var`-declared variables are [hoisted](/en-US/docs/Glossary/Hoisting), meaning you can refer to the variable anywhere in its scope, even if its declaration isn't reached yet. You can see `var` declarations as being \"lifted\" to the top of its function or global scope. However, if you access a variable before it's declared, the value is always `undefined`, because only its _declaration_ and _default initialization (with `undefined`)_ is hoisted, but not its _value assignment_.\n\n```js\nconsole.log(x === undefined); // true\nvar x = 3;\n\n(function () {\n  console.log(x); // undefined\n  var x = \"local value\";\n})();\n```\n\nThe above examples will be interpreted the same as:\n\n```js\nvar x;\nconsole.log(x === undefined); // true\nx = 3;\n\n(function () {\n  var x;\n  console.log(x); // undefined\n  x = \"local value\";\n})();\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-013",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variable hoisting",
+    "texto": "```js\nvar x;\nconsole.log(x === undefined); // true\nx = 3;\n\n(function () {\n  var x;\n  console.log(x); // undefined\n  x = \"local value\";\n})();\n```\n\nBecause of hoisting, all `var` statements in a function should be placed as near to the top of the function as possible. This best practice increases the clarity of the code.\n\nWhether `let` and `const` are hoisted is a matter of definition debate. Referencing the variable in the block before the variable declaration always results in a ReferenceError, because the variable is in a \"[temporal dead zone](/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz)\" from the start of the block until the declaration is processed.\n\n```js\nconsole.log(x); // ReferenceError\nconst x = 3;\n\nconsole.log(y); // ReferenceError\nlet y = 3;\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-014",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Variable hoisting",
+    "texto": "```js\nconsole.log(x); // ReferenceError\nconst x = 3;\n\nconsole.log(y); // ReferenceError\nlet y = 3;\n```\n\nUnlike `var` declarations, which only hoist the declaration but not its value, [function declarations](/en-US/docs/Web/JavaScript/Guide/Functions#function_hoisting) are hoisted entirely — you can safely call the function anywhere in its scope. See the [hoisting](/en-US/docs/Glossary/Hoisting) glossary entry for more discussion."
+  },
+  {
+    "chunk_id": "grammar_and_types-015",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Global variables",
+    "texto": "### Global variables\n\nGlobal variables are in fact properties of the _global object_.\n\nIn web pages, the global object is window, so you can read and set global variables using the `window.variable` syntax. In all environments, the [`globalThis`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/globalThis) variable (which itself is a global variable) may be used to read and set global variables. This is to provide a consistent interface among various JavaScript runtimes.\n\nConsequently, you can access global variables declared in one window or frame from another window or frame by specifying the `window` or `frame` name. For example, if a variable called `phoneNumber` is declared in a document, you can refer to this variable from an `iframe` as `parent.phoneNumber`."
+  },
+  {
+    "chunk_id": "grammar_and_types-016",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Constants",
+    "texto": "### Constants\n\nYou can create a read-only, named constant with the const keyword. The syntax of a constant identifier is the same as any variable identifier: it must start with a letter, underscore, or dollar sign (`$`), and can contain alphabetic, numeric, or underscore characters.\n\n```js\nconst PI = 3.14;\n```\n\nA constant cannot change value through assignment or be re-declared while the script is running. It must be initialized to a value. The scope rules for constants are the same as those for `let` block-scope variables.\n\nYou cannot declare a constant with the same name as a function or variable in the same scope. For example:\n\n```js-nolint example-bad\n// THIS WILL CAUSE AN ERROR\nfunction f() {}\nconst f = 5;\n\n// THIS WILL CAUSE AN ERROR TOO\nfunction f() {\n  const g = 5;\n  var g;\n}\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-017",
+    "documento": "grammar_and_types",
+    "seccion": "Declarations > Constants",
+    "texto": "However, `const` only prevents _re-assignments_, but doesn't prevent _mutations_. The properties of objects assigned to constants are not protected, so the following statement is executed without problems.\n\n```js\nconst MY_OBJECT = { key: \"value\" };\nMY_OBJECT.key = \"otherValue\";\n```\n\nAlso, the contents of an array are not protected, so the following statement is executed without problems.\n\n```js\nconst MY_ARRAY = [\"HTML\", \"CSS\"];\nMY_ARRAY.push(\"JAVASCRIPT\");\nconsole.log(MY_ARRAY); // ['HTML', 'CSS', 'JAVASCRIPT'];\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-018",
+    "documento": "grammar_and_types",
+    "seccion": "Data structures and types > Data types",
+    "texto": "### Data types\n\nThe latest ECMAScript standard defines eight data types:\n\n- Seven data types that are primitives:\n  1. Boolean. `true` and `false`.\n  2. null. A special keyword denoting a null value. (Because JavaScript is case-sensitive, `null` is not the same as `Null`, `NULL`, or any other variant.)\n  3. undefined. A top-level property whose value is not defined.\n  4. Number. An integer or floating point number. For example: `42` or `3.14159`.\n  5. BigInt. An integer with arbitrary precision. For example: `9007199254740992n`.\n  6. String. A sequence of characters that represent a text value. For example: `\"Howdy\"`.\n  7. [Symbol](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol). A data type whose instances are unique and immutable.\n\n- and Object"
+  },
+  {
+    "chunk_id": "grammar_and_types-019",
+    "documento": "grammar_and_types",
+    "seccion": "Data structures and types > Data types",
+    "texto": "- and Object\n\nAlthough these data types are relatively few, they enable you to perform useful operations with your applications. [Functions](/en-US/docs/Web/JavaScript/Guide/Functions) are the other fundamental elements of the language. While functions are technically a kind of object, you can think of objects as named containers for values, and functions as procedures that your script can perform."
+  },
+  {
+    "chunk_id": "grammar_and_types-020",
+    "documento": "grammar_and_types",
+    "seccion": "Data structures and types > Data type conversion",
+    "texto": "### Data type conversion\n\nJavaScript is a _dynamically typed_ language. This means you don't have to specify the data type of a variable when you declare it. It also means that data types are automatically converted as-needed during script execution.\n\nSo, for example, you could define a variable as follows:\n\n```js\nlet answer = 42;\n```\n\nAnd later, you could assign the same variable a string value, for example:\n\n```js\nanswer = \"Thanks for all the fish!\";\n```\n\nBecause JavaScript is dynamically typed, this assignment does not cause an error message."
+  },
+  {
+    "chunk_id": "grammar_and_types-021",
+    "documento": "grammar_and_types",
+    "seccion": "Data structures and types > Numbers and the '+' operator",
+    "texto": "### Numbers and the '+' operator\n\nIn expressions involving numeric and string values with the `+` operator, JavaScript converts numeric values to strings. For example, consider the following statements:\n\n```js\nx = \"The answer is \" + 42; // \"The answer is 42\"\ny = 42 + \" is the answer\"; // \"42 is the answer\"\nz = \"37\" + 7; // \"377\"\n```\n\nWith all other operators, JavaScript does _not_ convert numeric values to strings. For example:\n\n```js\n\"37\" - 7; // 30\n\"37\" * 7; // 259\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-022",
+    "documento": "grammar_and_types",
+    "seccion": "Data structures and types > Converting strings to numbers",
+    "texto": "### Converting strings to numbers\n\nIn the case that a value representing a number is in memory as a string, there are methods for conversion.\n\n- parseInt()\n- parseFloat()\n- Number()\n\n`parseInt` only returns whole numbers, so its use is diminished for decimals.\n\n> [!NOTE]\n> Additionally, a best practice for `parseInt` is to always include the _radix_ parameter. The radix parameter is used to specify which numerical system is to be used.\n\n```js\nparseInt(\"101\", 2); // 5\n```\n\nAn alternative method of retrieving a number from a string is with the `+` (unary plus) operator. This implicitly performs [number conversion](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion), which is the same process as the Number() function.\n\n```js-nolint\n\"1.1\" + \"1.1\"; // '1.11.1'\n(+\"1.1\") + (+\"1.1\"); // 2.2\n// Note: the parentheses are added for clarity, not required.\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-023",
+    "documento": "grammar_and_types",
+    "seccion": "Literals",
+    "texto": "## Literals\n\n_Literals_ represent values in JavaScript. These are fixed values—not variables—that you _literally_ provide in your script. This section describes the following types of literals:\n\n- [Array literals](#array_literals)\n- [Boolean literals](#boolean_literals)\n- [Numeric literals](#numeric_literals)\n- [Object literals](#object_literals)\n- [RegExp literals](#regexp_literals)\n- [String literals](#string_literals)"
+  },
+  {
+    "chunk_id": "grammar_and_types-024",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Array literals",
+    "texto": "### Array literals\n\nAn array literal is a list of zero or more expressions, each of which represents an array element, enclosed in square brackets (`[]`). When you create an array using an array literal, it is initialized with the specified values as its elements, and its `length` is set to the number of arguments specified.\n\nThe following example creates the `coffees` array with three elements and a `length` of three:\n\n```js\nconst coffees = [\"French Roast\", \"Colombian\", \"Kona\"];\n```\n\nAn array literal creates a new array object every time the literal is evaluated. For example, an array defined with a literal in the global scope is created once when the script loads. However, if the array literal is inside a function, a new array is instantiated every time that function is called.\n\n> [!NOTE]\n> Array literals create `Array` objects. See Array and [Indexed collections](/en-US/docs/Web/JavaScript/Guide/Indexed_collections) for details on `Array` objects."
+  },
+  {
+    "chunk_id": "grammar_and_types-025",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Array literals > Extra commas in array literals",
+    "texto": "#### Extra commas in array literals\n\nIf you put two commas in a row in an array literal, the array leaves an empty slot for the unspecified element. The following example creates the `fish` array:\n\n```js\nconst fish = [\"Lion\", , \"Angel\"];\n```\n\nWhen you log this array, you will see:\n\n```js\nconsole.log(fish);\n// [ 'Lion', <1 empty item>, 'Angel' ]\n```\n\nNote that the second item is \"empty\", which is not exactly the same as the actual `undefined` value. When using array-traversing methods like [`Array.prototype.map`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map), empty slots are skipped. However, index-accessing `fish[1]` still returns `undefined`.\n\nIf you include a trailing comma at the end of the list of elements, the comma is ignored.\n\nIn the following example, the `length` of the array is three. There is no `myList[3]` and `myList[1]` is empty. All other commas in the list indicate a new element.\n\n```js\nconst myList = [\"home\", , \"school\"];\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-026",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Array literals > Extra commas in array literals",
+    "texto": "```js\nconst myList = [\"home\", , \"school\"];\n```\n\nIn the following example, the `length` of the array is four, and `myList[0]` and `myList[2]` are missing.\n\n```js\nconst myList = [, \"home\", , \"school\"];\n```\n\nIn the following example, the `length` of the array is four, and `myList[1]` and `myList[3]` are missing. **Only the last comma is ignored.**\n\n```js\nconst myList = [\"home\", , \"school\", ,];\n```\n\n> [!NOTE]\n> [Trailing commas](/en-US/docs/Web/JavaScript/Reference/Trailing_commas) help keep git diffs clean when you have a multi-line array, because appending an item to the end only adds one line, but does not modify the previous line.\n>\n> ```diff\n> const myList = [\n> \"home\",\n> \"school\",\n> + \"hospital\",\n> ];\n> ```\n\nUnderstanding the behavior of extra commas is important to understanding JavaScript as a language."
+  },
+  {
+    "chunk_id": "grammar_and_types-027",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Array literals > Extra commas in array literals",
+    "texto": "Understanding the behavior of extra commas is important to understanding JavaScript as a language.\n\nHowever, when writing your own code, you should explicitly declare the missing elements as `undefined`, or at least insert a comment to highlight its absence. Doing this increases your code's clarity and maintainability.\n\n```js-nolint\nconst myList = [\"home\", /* empty */, \"school\", /* empty */, ];\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-028",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Boolean literals",
+    "texto": "### Boolean literals\n\nThe Boolean type has two literal values: `true` and `false`.\n\n> [!NOTE]\n> Do not confuse the primitive Boolean values `true` and `false` with the true and false values of the Boolean object.\n>\n> The Boolean object is a wrapper around the primitive Boolean data type. See Boolean for more information."
+  },
+  {
+    "chunk_id": "grammar_and_types-029",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Numeric literals",
+    "texto": "### Numeric literals\n\nJavaScript numeric literals include integer literals in different bases as well as floating-point literals in base-10.\n\nNote that the language specification requires numeric literals to be unsigned. Nevertheless, code fragments like `-123.4` are fine, being interpreted as a unary `-` operator applied to the numeric literal `123.4`."
+  },
+  {
+    "chunk_id": "grammar_and_types-030",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Numeric literals > Integer literals",
+    "texto": "#### Integer literals\n\nInteger and BigInt literals can be written in decimal (base 10), hexadecimal (base 16), octal (base 8) and binary (base 2)."
+  },
+  {
+    "chunk_id": "grammar_and_types-031",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Numeric literals > Integer literals",
+    "texto": "Integer and BigInt literals can be written in decimal (base 10), hexadecimal (base 16), octal (base 8) and binary (base 2).\n\n- A _decimal_ integer literal is a sequence of digits without a leading `0` (zero).\n- A leading `0` (zero) on an integer literal, or a leading `0o` (or `0O`) indicates it is in _octal_. Octal integer literals can include only the digits `0` – `7`.\n- A leading `0x` (or `0X`) indicates a _hexadecimal_ integer literal. Hexadecimal integers can include digits (`0` – `9`) and the letters `a` – `f` and `A` – `F`. (The case of a character does not change its value. Therefore: `0xa` = `0xA` = `10` and `0xf` = `0xF` = `15`.)\n- A leading `0b` (or `0B`) indicates a _binary_ integer literal. Binary integer literals can only include the digits `0` and `1`.\n- A trailing `n` suffix on an integer literal indicates a BigInt literal. The BigInt literal can use any of the above bases. Note that leading-zero octal syntax like `0123n` is not allowed, but `0o123n` is fine."
+  },
+  {
+    "chunk_id": "grammar_and_types-032",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Numeric literals > Integer literals",
+    "texto": "Some examples of integer literals are:\n\n```plain\n0, 117, 123456789123456789n (decimal, base 10)\n015, 0001, 0o777777777777n (octal, base 8)\n0x1123, 0x00111, 0x123456789ABCDEFn (hexadecimal, \"hex\" or base 16)\n0b11, 0b0011, 0b11101001010101010101n (binary, base 2)\n```\n\nFor more information, see [Numeric literals in the Lexical grammar reference](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#numeric_literals)."
+  },
+  {
+    "chunk_id": "grammar_and_types-033",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Numeric literals > Floating-point literals",
+    "texto": "#### Floating-point literals\n\nA floating-point literal can have the following parts:\n\n- An unsigned decimal integer,\n- A decimal point (`.`),\n- A fraction (another decimal number),\n- An exponent.\n\nThe exponent part is an `e` or `E` followed by an integer, which can be signed (preceded by `+` or `-`). A floating-point literal must have at least one digit, and either a decimal point or `e` (or `E`).\n\nMore succinctly, the syntax is:\n\n```plain\n[digits].[digits][(E|e)[(+|-)]digits]\n```\n\nFor example:\n\n```js-nolint\n3.1415926\n.123456789\n3.1E+12\n.1e-23\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-034",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Object literals",
+    "texto": "### Object literals\n\nAn object literal is a list of zero or more pairs of property names and associated values of an object, enclosed in curly braces (`{}`).\n\n> [!WARNING]\n> Do not use an object literal at the beginning of a statement! This will lead to an error (or not behave as you expect), because the `{` will be interpreted as the beginning of a block.\n\nThe following is an example of an object literal. The first element of the `car` object defines a property, `myCar`, and assigns to it a new string, `\"Saturn\"`; the second element, the `getCar` property, is immediately assigned the result of invoking the function `(carTypes(\"Honda\"))`; the third element, the `special` property, uses an existing variable (`sales`)."
+  },
+  {
+    "chunk_id": "grammar_and_types-035",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Object literals",
+    "texto": "```js\nconst sales = \"Toyota\";\n\nfunction carTypes(name) {\n  return name === \"Honda\" ? name : `Sorry, we don't sell ${name}.`;\n}\n\nconst car = { myCar: \"Saturn\", getCar: carTypes(\"Honda\"), special: sales };\n\nconsole.log(car.myCar); // Saturn\nconsole.log(car.getCar); // Honda\nconsole.log(car.special); // Toyota\n```\n\nAdditionally, you can use a numeric or string literal for the name of a property or nest an object inside another. The following example uses these options.\n\n```js\nconst car = { manyCars: { a: \"Saab\", b: \"Jeep\" }, 7: \"Mazda\" };\n\nconsole.log(car.manyCars.b); // Jeep\nconsole.log(car[7]); // Mazda\n```\n\nObject property names can be any string, including the empty string. If the property name would not be a valid JavaScript identifier or number, it must be enclosed in quotes.\n\nProperty names that are not valid identifiers cannot be accessed as a dot (`.`) property."
+  },
+  {
+    "chunk_id": "grammar_and_types-036",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Object literals",
+    "texto": "Property names that are not valid identifiers cannot be accessed as a dot (`.`) property.\n\n```js-nolint example-bad\nconst unusualPropertyNames = {\n  \"\": \"An empty string\",\n  \"!\": \"Bang!\",\n};\nconsole.log(unusualPropertyNames.\"\"); // SyntaxError: Unexpected string\nconsole.log(unusualPropertyNames.!); // SyntaxError: Unexpected token !\n```\n\nInstead, they must be accessed with the bracket notation (`[]`).\n\n```js example-good\nconsole.log(unusualPropertyNames[\"\"]); // An empty string\nconsole.log(unusualPropertyNames[\"!\"]); // Bang!\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-037",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > Object literals > Enhanced Object literals",
+    "texto": "#### Enhanced Object literals\n\nObject literals support a range of shorthand syntaxes that include setting the prototype at construction, shorthand for `foo: foo` assignments, defining methods, making `super` calls, and computing property names with expressions.\n\nTogether, these also bring object literals and class declarations closer together, and allow object-based design to benefit from some of the same conveniences.\n\n```js\nconst theProtoObj = {};\nconst handler = {};\nconst obj = {\n  // __proto__\n  __proto__: theProtoObj,\n  // Shorthand for 'handler: handler'\n  handler,\n  // Methods\n  toString() {\n    // Super calls\n    return `d ${super.toString()}`;\n  },\n  // Computed (dynamic) property names\n  [\"prop_\" + (() => 42)()]: 42,\n};\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-038",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > RegExp literals",
+    "texto": "### RegExp literals\n\nA regex literal (which is defined in detail [later](/en-US/docs/Web/JavaScript/Guide/Regular_expressions)) is a pattern enclosed between slashes. The following is an example of a regex literal.\n\n```js\nconst re = /ab+c/;\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-039",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals",
+    "texto": "### String literals\n\nA string literal is zero or more characters enclosed in double (`\"`) or single (`'`) quotation marks. A string must be delimited by quotation marks of the same type (that is, either both single quotation marks, or both double quotation marks).\n\nThe following are examples of string literals:\n\n```js-nolint\n'foo'\n\"bar\"\n'1234'\n'one line \\n another line'\n\"Joyo's cat\"\n```\n\nYou should use string literals unless you specifically need to use a `String` object. See String for details on `String` objects.\n\nYou can call any of the String object's methods on a string literal value. JavaScript automatically converts the string literal to a temporary String object, calls the method, then discards the temporary String object. You can also use the `length` property with a string literal:\n\n```js\n// Will print the number of symbols in the string including whitespace.\nconsole.log(\"Joyo's cat\".length); // In this case, 10.\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-040",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals",
+    "texto": "```js\n// Will print the number of symbols in the string including whitespace.\nconsole.log(\"Joyo's cat\".length); // In this case, 10.\n```\n\n[Template literals](/en-US/docs/Web/JavaScript/Reference/Template_literals) are also available. Template literals are enclosed by the back-tick (`` ` ``) ([grave accent](https://en.wikipedia.org/wiki/Grave_accent)) character instead of double or single quotes.\n\nTemplate literals provide syntactic sugar for constructing strings. (This is similar to string interpolation features in Perl, Python, and more.)\n\n```js\n// Basic literal string creation\n`In JavaScript '\\n' is a line-feed.`;\n\n// Multiline strings\n`In JavaScript, template strings can run\n over multiple lines, but double and single\n quoted strings cannot.`;\n\n// String interpolation\nconst name = \"Lev\",\n  time = \"today\";\n`Hello ${name}, how are you ${time}?`;\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-041",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals",
+    "texto": "[Tagged templates](/en-US/docs/Web/JavaScript/Reference/Template_literals#tagged_templates) are a compact syntax for specifying a template literal along with a call to a \"tag\" function for parsing it. A tagged template is just a more succinct and semantic way to invoke a function that processes a string and a set of relevant values. The name of the template tag function precedes the template literal — as in the following example, where the template tag function is named `print`. The `print` function will interpolate the arguments and serialize any objects or arrays that may come up, avoiding the pesky `[object Object]`."
+  },
+  {
+    "chunk_id": "grammar_and_types-042",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals",
+    "texto": "```js\nconst formatArg = (arg) => {\n  if (Array.isArray(arg)) {\n    // Print a bulleted list\n    return arg.map((part) => `- ${part}`).join(\"\\n\");\n  }\n  if (arg.toString === Object.prototype.toString) {\n    // This object will be serialized to \"[object Object]\".\n    // Let's print something nicer.\n    return JSON.stringify(arg);\n  }\n  return arg;\n};\n\nconst print = (segments, ...args) => {\n  // For any well-formed template literal, there will always be N args and\n  // (N+1) string segments.\n  let message = segments[0];\n  segments.slice(1).forEach((segment, index) => {\n    message += formatArg(args[index]) + segment;\n  });\n  console.log(message);\n};\n\nconst todos = [\n  \"Learn JavaScript\",\n  \"Learn Web APIs\",\n  \"Set up my website\",\n  \"Profit!\",\n];\n\nconst progress = { javascript: 20, html: 50, css: 10 };\n\nprint`I need to do:\n${todos}\nMy current progress is: ${progress}\n`;\n\n// I need to do:\n// - Learn JavaScript\n// - Learn Web APIs\n// - Set up my website\n// - Profit!"
+  },
+  {
+    "chunk_id": "grammar_and_types-043",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals",
+    "texto": "// My current progress is: {\"javascript\":20,\"html\":50,\"css\":10}\n```\n\nSince tagged template literals are just sugar of function calls, you can re-write the above as an equivalent function call:\n\n```js\nprint([\"I need to do:\\n\", \"\\nMy current progress is: \", \"\\n\"], todos, progress);\n```\n\nThis may be reminiscent of the `console.log`-style interpolation:\n\n```js\nconsole.log(\"I need to do:\\n%o\\nMy current progress is: %o\\n\", todos, progress);\n```\n\nYou can see how the tagged template reads more naturally than a traditional \"formatter\" function, where the variables and the template itself have to be declared separately."
+  },
+  {
+    "chunk_id": "grammar_and_types-044",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals > Using special characters in strings",
+    "texto": "#### Using special characters in strings\n\nIn addition to ordinary characters, you can also include special characters in strings, as shown in the following example.\n\n```js\n\"one line \\n another line\";\n```\n\nThe following table lists the special characters that you can use in JavaScript strings."
+  },
+  {
+    "chunk_id": "grammar_and_types-045",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals > Using special characters in strings",
+    "texto": "| Character | Meaning |\n| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| `\\0` | Null Byte |\n| `\\b` | Backspace |\n| `\\f` | Form Feed |\n| `\\n` | New Line |\n| `\\r` | Carriage Return |\n| `\\t` | Tab |\n| `\\v` | Vertical tab |\n| `\\'` | Apostrophe or single quote |\n| `\\\"` | Double quote |\n| `\\\\` | Backslash character |\n| `\\XXX` | The character with the Latin-1 encoding specified by up to three octal digits `XXX` between `0` and `377`. For example, `\\251` is the octal sequence for the copyright symbol. |\n| `\\xXX` | The character with the Latin-1 encoding specified by the two hexadecimal digits `XX` between `00` and `FF`. For example, `\\xA9` is the hexadecimal sequence for the copyright symbol. |"
+  },
+  {
+    "chunk_id": "grammar_and_types-046",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals > Using special characters in strings",
+    "texto": "| `\\uXXXX` | The Unicode character specified by the four hexadecimal digits `XXXX`. For example, `\\u00A9` is the Unicode sequence for the copyright symbol. See [Unicode escape sequences](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#string_literals). |\n| `\\u{XXXXX}` | Unicode code point escapes. For example, `\\u{2F804}` is the same as the Unicode escapes `\\uD87E\\uDC04`. |"
+  },
+  {
+    "chunk_id": "grammar_and_types-047",
+    "documento": "grammar_and_types",
+    "seccion": "Literals > String literals > Escaping characters",
+    "texto": "#### Escaping characters\n\nFor characters not listed in the table, a preceding backslash is ignored, but this usage is deprecated and should be avoided.\n\nYou can insert a quotation mark inside a string by preceding it with a backslash. This is known as _escaping_ the quotation mark. For example:\n\n```js-nolint\nconst quote = \"He read \\\"The Cremation of Sam McGee\\\" by R.W. Service.\";\nconsole.log(quote);\n```\n\nThe result of this would be:\n\n```plain\nHe read \"The Cremation of Sam McGee\" by R.W. Service.\n```\n\nTo include a literal backslash inside a string, you must escape the backslash character. For example, to assign the file path `c:\\temp` to a string, use the following:\n\n```js\nconst home = \"c:\\\\temp\";\n```\n\nYou can also escape line breaks by preceding them with backslash. The backslash and line break are both removed from the value of the string.\n\n```js\nconst str =\n  \"this string \\\nis broken \\\nacross multiple \\\nlines.\";\nconsole.log(str); // this string is broken across multiple lines.\n```"
+  },
+  {
+    "chunk_id": "grammar_and_types-048",
+    "documento": "grammar_and_types",
+    "seccion": "More information",
+    "texto": "## More information\n\nThis chapter focuses on basic syntax for declarations and types. To learn more about JavaScript's language constructs, see also the following chapters in this guide:\n\n- [Control flow and error handling](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling) guide\n- [Loops and iteration](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)\n- [Functions](/en-US/docs/Web/JavaScript/Guide/Functions)\n- [Expressions and operators](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators) guide\n\nIn the next chapter, we will have a look at control flow constructs and error handling."
+  }
+]

@@ -1,0 +1,128 @@
+[
+  {
+    "chunk_id": "_portada-000",
+    "documento": "_portada",
+    "seccion": "JavaScript Guide",
+    "texto": "# JavaScript Guide\n\nThe JavaScript Guide shows you how to use [JavaScript](/en-US/docs/Web/JavaScript) and gives an overview of the language. If you need exhaustive information about a language feature, have a look at the [JavaScript reference](/en-US/docs/Web/JavaScript/Reference).\n\nThis Guide is divided into the following chapters."
+  },
+  {
+    "chunk_id": "_portada-001",
+    "documento": "_portada",
+    "seccion": "Introduction",
+    "texto": "## Introduction\n\nOverview: [Introduction](/en-US/docs/Web/JavaScript/Guide/Introduction)\n\n- [About this guide](/en-US/docs/Web/JavaScript/Guide/Introduction#where_to_find_javascript_information)\n- [About JavaScript](/en-US/docs/Web/JavaScript/Guide/Introduction#what_is_javascript)\n- [JavaScript and Java](/en-US/docs/Web/JavaScript/Guide/Introduction#javascript_and_java)\n- [ECMAScript](/en-US/docs/Web/JavaScript/Guide/Introduction#javascript_and_the_ecmascript_specification)\n- [Tools](/en-US/docs/Web/JavaScript/Guide/Introduction#getting_started_with_javascript)\n- [What's next](/en-US/docs/Web/JavaScript/Guide/Introduction#whats_next)"
+  },
+  {
+    "chunk_id": "_portada-002",
+    "documento": "_portada",
+    "seccion": "Grammar and types",
+    "texto": "## Grammar and types\n\nOverview: [Grammar and types](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types)\n\n- [Basic syntax & comments](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#basics)\n- [Declarations](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#declarations)\n- [Variable scope](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#variable_scope)\n- [Variable hoisting](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#variable_hoisting)\n- [Data structures and types](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#data_structures_and_types)\n- [Literals](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#literals)"
+  },
+  {
+    "chunk_id": "_portada-003",
+    "documento": "_portada",
+    "seccion": "Control flow and error handling",
+    "texto": "## Control flow and error handling\n\nOverview: [Control flow and error handling](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling)\n\n- [`if...else`](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling#if...else_statement)\n- [`switch`](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling#switch_statement)\n- [`try`/`catch`/`throw`](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling#exception_handling_statements)\n- [Error objects](/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling#utilizing_error_objects)"
+  },
+  {
+    "chunk_id": "_portada-004",
+    "documento": "_portada",
+    "seccion": "Loops and iteration",
+    "texto": "## Loops and iteration\n\nOverview: [Loops and iteration](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration)\n\n- [`for`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#for_statement)\n- [`while`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#while_statement)\n- [`do...while`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#do...while_statement)\n- [`continue`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#continue_statement)\n- [`break`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#break_statement)\n- [`for...in`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#for...in_statement)\n- [`for...of`](/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration#for...of_statement)"
+  },
+  {
+    "chunk_id": "_portada-005",
+    "documento": "_portada",
+    "seccion": "Functions",
+    "texto": "## Functions\n\nOverview: [Functions](/en-US/docs/Web/JavaScript/Guide/Functions)\n\n- [Defining functions](/en-US/docs/Web/JavaScript/Guide/Functions#defining_functions)\n- [Calling functions](/en-US/docs/Web/JavaScript/Guide/Functions#calling_functions)\n- [Function scopes and closures](/en-US/docs/Web/JavaScript/Guide/Functions#function_scopes_and_closures)\n- [Arguments](/en-US/docs/Web/JavaScript/Guide/Functions#using_the_arguments_object) & [parameters](/en-US/docs/Web/JavaScript/Guide/Functions#function_parameters)\n- [Arrow functions](/en-US/docs/Web/JavaScript/Guide/Functions#arrow_functions)"
+  },
+  {
+    "chunk_id": "_portada-006",
+    "documento": "_portada",
+    "seccion": "Expressions and operators",
+    "texto": "## Expressions and operators\n\nOverview: [Expressions and operators](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators)\n\n- [Assignment](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#assignment_operators) & [Comparisons](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#comparison_operators)\n- [Arithmetic operators](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#arithmetic_operators)\n- [Bitwise](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#bitwise_operators) & [logical operators](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#logical_operators)\n- [Conditional (ternary) operator](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#conditional_ternary_operator)"
+  },
+  {
+    "chunk_id": "_portada-007",
+    "documento": "_portada",
+    "seccion": "Numbers and strings",
+    "texto": "## Numbers and strings\n\nOverview: [Numbers and strings](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings)\n\n- [Numbers](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#numbers)\n- [`Number` object](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#number_object)\n- [`Math` object](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#math_object)\n- [Strings](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#strings)\n- [`String` object](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#string_object)\n- [Template literals](/en-US/docs/Web/JavaScript/Guide/Numbers_and_strings#template_literals)"
+  },
+  {
+    "chunk_id": "_portada-008",
+    "documento": "_portada",
+    "seccion": "Representing dates & times",
+    "texto": "## Representing dates & times\n\nOverview: [Representing dates & times](/en-US/docs/Web/JavaScript/Guide/Representing_dates_times)\n\n- [`Date` object](/en-US/docs/Web/JavaScript/Guide/Representing_dates_times#date_object)"
+  },
+  {
+    "chunk_id": "_portada-009",
+    "documento": "_portada",
+    "seccion": "Regular expressions",
+    "texto": "## Regular expressions\n\nOverview: [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions)\n\n- [Creating a regular expression](/en-US/docs/Web/JavaScript/Guide/Regular_expressions#creating_a_regular_expression)\n- [Writing a regular expression pattern](/en-US/docs/Web/JavaScript/Guide/Regular_expressions#writing_a_regular_expression_pattern)\n  - [Assertions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions)\n  - [Character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes)\n  - [Groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences)\n  - [Quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)"
+  },
+  {
+    "chunk_id": "_portada-010",
+    "documento": "_portada",
+    "seccion": "Indexed collections",
+    "texto": "## Indexed collections\n\nOverview: [Indexed collections](/en-US/docs/Web/JavaScript/Guide/Indexed_collections)"
+  },
+  {
+    "chunk_id": "_portada-011",
+    "documento": "_portada",
+    "seccion": "Keyed collections",
+    "texto": "## Keyed collections\n\nOverview: [Keyed collections](/en-US/docs/Web/JavaScript/Guide/Keyed_collections)\n\n- [`Map`](/en-US/docs/Web/JavaScript/Guide/Keyed_collections#map_object)\n- [`WeakMap`](/en-US/docs/Web/JavaScript/Guide/Keyed_collections#weakmap_object)\n- [`Set`](/en-US/docs/Web/JavaScript/Guide/Keyed_collections#set_object)\n- [`WeakSet`](/en-US/docs/Web/JavaScript/Guide/Keyed_collections#weakset_object)"
+  },
+  {
+    "chunk_id": "_portada-012",
+    "documento": "_portada",
+    "seccion": "Working with objects",
+    "texto": "## Working with objects\n\nOverview: [Working with objects](/en-US/docs/Web/JavaScript/Guide/Working_with_objects)\n\n- [Objects and properties](/en-US/docs/Web/JavaScript/Guide/Working_with_objects#objects_and_properties)\n- [Creating objects](/en-US/docs/Web/JavaScript/Guide/Working_with_objects#creating_new_objects)\n- [Defining methods](/en-US/docs/Web/JavaScript/Guide/Working_with_objects#defining_methods)\n- [Getter and setter](/en-US/docs/Web/JavaScript/Guide/Working_with_objects#defining_getters_and_setters)"
+  },
+  {
+    "chunk_id": "_portada-013",
+    "documento": "_portada",
+    "seccion": "Using classes",
+    "texto": "## Using classes\n\nOverview: [Using classes](/en-US/docs/Web/JavaScript/Guide/Using_classes)\n\n- [Declaring a class](/en-US/docs/Web/JavaScript/Guide/Using_classes#declaring_a_class)\n- [Various class features](/en-US/docs/Web/JavaScript/Guide/Using_classes#constructor)\n- [Extends and inheritance](/en-US/docs/Web/JavaScript/Guide/Using_classes#extends_and_inheritance)\n- [Why classes?](/en-US/docs/Web/JavaScript/Guide/Using_classes#why_classes)"
+  },
+  {
+    "chunk_id": "_portada-014",
+    "documento": "_portada",
+    "seccion": "Promises",
+    "texto": "## Promises\n\nOverview: [Promises](/en-US/docs/Web/JavaScript/Guide/Using_promises)\n\n- [Guarantees](/en-US/docs/Web/JavaScript/Guide/Using_promises#guarantees)\n- [Chaining](/en-US/docs/Web/JavaScript/Guide/Using_promises#chaining)\n- [Error handling](/en-US/docs/Web/JavaScript/Guide/Using_promises#error_handling)\n- [Composition](/en-US/docs/Web/JavaScript/Guide/Using_promises#composition)\n- [Timing](/en-US/docs/Web/JavaScript/Guide/Using_promises#timing)"
+  },
+  {
+    "chunk_id": "_portada-015",
+    "documento": "_portada",
+    "seccion": "Typed arrays",
+    "texto": "## Typed arrays\n\nOverview: [Typed arrays](/en-US/docs/Web/JavaScript/Guide/Typed_arrays)"
+  },
+  {
+    "chunk_id": "_portada-016",
+    "documento": "_portada",
+    "seccion": "Iterators and generators",
+    "texto": "## Iterators and generators\n\nOverview: [Iterators and generators](/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators)\n\n- [Iterators](/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators#iterators)\n- [Iterables](/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators#iterables)\n- [Generators](/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators#generator_functions)"
+  },
+  {
+    "chunk_id": "_portada-017",
+    "documento": "_portada",
+    "seccion": "Resource management",
+    "texto": "## Resource management\n\nOverview: [JavaScript resource management](/en-US/docs/Web/JavaScript/Guide/Resource_management)\n\n- [The `using` and `await using` declarations](/en-US/docs/Web/JavaScript/Guide/Resource_management#the_using_and_await_using_declarations)\n- [The `DisposableStack` and `AsyncDisposableStack` objects](/en-US/docs/Web/JavaScript/Guide/Resource_management#the_disposablestack_and_asyncdisposablestack_objects)\n- [Error handling](/en-US/docs/Web/JavaScript/Guide/Resource_management#error_handling)"
+  },
+  {
+    "chunk_id": "_portada-018",
+    "documento": "_portada",
+    "seccion": "Internationalization",
+    "texto": "## Internationalization\n\nOverview: [Internationalization](/en-US/docs/Web/JavaScript/Guide/Internationalization)\n\n- [Date and time formatting](/en-US/docs/Web/JavaScript/Guide/Internationalization#date_and_time_formatting)\n- [Number formatting](/en-US/docs/Web/JavaScript/Guide/Internationalization#number_formatting)\n- [Collation](/en-US/docs/Web/JavaScript/Guide/Internationalization#collation)"
+  },
+  {
+    "chunk_id": "_portada-019",
+    "documento": "_portada",
+    "seccion": "JavaScript modules",
+    "texto": "## JavaScript modules\n\nOverview: [JavaScript modules](/en-US/docs/Web/JavaScript/Guide/Modules)\n\n- [Exporting](/en-US/docs/Web/JavaScript/Guide/Modules#exporting_module_features)\n- [Importing](/en-US/docs/Web/JavaScript/Guide/Modules#importing_features_into_your_script)\n- [Default exports](/en-US/docs/Web/JavaScript/Guide/Modules#default_exports_versus_named_exports)\n- [Renaming features](/en-US/docs/Web/JavaScript/Guide/Modules#renaming_imports_and_exports)\n- [Aggregating modules](/en-US/docs/Web/JavaScript/Guide/Modules#aggregating_modules)\n- [Dynamic module loading](/en-US/docs/Web/JavaScript/Guide/Modules#dynamic_module_loading)"
+  },
+  {
+    "chunk_id": "_portada-020",
+    "documento": "_portada",
+    "seccion": "Advanced topics",
+    "texto": "## Advanced topics\n\nAfter you have learned all fundamental features of JavaScript, you can explore some more niche features, or dive deeper into the language's mechanisms and concepts.\n\n- [Language overview](/en-US/docs/Web/JavaScript/Guide/Language_overview)\n- [Data structures](/en-US/docs/Web/JavaScript/Guide/Data_structures)\n- [Enumerability and ownership of properties](/en-US/docs/Web/JavaScript/Guide/Enumerability_and_ownership_of_properties)\n- [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)\n- [Equality comparisons and sameness](/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness)\n- [Closures](/en-US/docs/Web/JavaScript/Guide/Closures)\n- [Meta programming](/en-US/docs/Web/JavaScript/Guide/Meta_programming)\n- [Memory management](/en-US/docs/Web/JavaScript/Guide/Memory_management)\n- [Agent communication and coordination](/en-US/docs/Web/JavaScript/Guide/Agent_communication_and_coordination)"
+  }
+]

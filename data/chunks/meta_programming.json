@@ -1,0 +1,74 @@
+[
+  {
+    "chunk_id": "meta_programming-000",
+    "documento": "meta_programming",
+    "seccion": "Meta programming",
+    "texto": "# Meta programming\n\nThe Proxy and Reflect objects allow you to intercept and define custom behavior for fundamental language operations (e.g., property lookup, assignment, enumeration, function invocation, etc.). With the help of these two objects you are able to program at the meta level of JavaScript."
+  },
+  {
+    "chunk_id": "meta_programming-001",
+    "documento": "meta_programming",
+    "seccion": "Proxies",
+    "texto": "## Proxies\n\nProxy objects allow you to intercept certain operations and to implement custom behaviors.\n\nFor example, getting a property on an object:\n\n```js\nconst handler = {\n  get(target, name) {\n    return name in target ? target[name] : 42;\n  },\n};\n\nconst p = new Proxy({}, handler);\np.a = 1;\nconsole.log(p.a, p.b); // 1, 42\n```\n\nThe `Proxy` object defines a `target` (an empty object here) and a `handler` object, in which a `get` _trap_ is implemented. Here, an object that is proxied will not return `undefined` when getting undefined properties, but will instead return the number `42`.\n\nAdditional examples are available on the Proxy reference page."
+  },
+  {
+    "chunk_id": "meta_programming-002",
+    "documento": "meta_programming",
+    "seccion": "Proxies > Terminology",
+    "texto": "### Terminology\n\nThe following terms are used when talking about the functionality of proxies.\n\n- handler\n  - : Placeholder object which contains traps.\n- traps\n  - : The methods that provide property access. (This is analogous to the concept of _traps_ in operating systems.)\n- target\n  - : Object which the proxy virtualizes. It is often used as storage backend for the proxy. Invariants (semantics that remain unchanged) regarding object non-extensibility or non-configurable properties are verified against the target.\n- invariants\n  - : Semantics that remain unchanged when implementing custom operations are called _invariants_. If you violate the invariants of a handler, a TypeError will be thrown."
+  },
+  {
+    "chunk_id": "meta_programming-003",
+    "documento": "meta_programming",
+    "seccion": "Handlers and traps",
+    "texto": "## Handlers and traps\n\nThe following table summarizes the available traps available to `Proxy` objects. See the [reference pages](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy) for detailed explanations and examples."
+  },
+  {
+    "chunk_id": "meta_programming-004",
+    "documento": "meta_programming",
+    "seccion": "Handlers and traps",
+    "texto": "<table class=\"standard-table\">\n  <thead>\n    <tr>\n      <th>Handler / trap</th>\n      <th>Interceptions</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        handler.getPrototypeOf()\n      </td>\n      <td>\n        Object.getPrototypeOf()<br />Reflect.getPrototypeOf()<br />__proto__<br />Object.prototype.isPrototypeOf()<br />instanceof\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.setPrototypeOf()\n      </td>\n      <td>\n        Object.setPrototypeOf()<br />Reflect.setPrototypeOf()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.isExtensible()\n      </td>\n      <td>\n        Object.isExtensible()<br />Reflect.isExtensible()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.preventExtensions()\n      </td>\n      <td>\n        Object.preventExtensions()<br />Reflect.preventExtensions()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.getOwnPropertyDescriptor()\n      </td>\n      <td>"
+  },
+  {
+    "chunk_id": "meta_programming-005",
+    "documento": "meta_programming",
+    "seccion": "Handlers and traps",
+    "texto": "        Object.getOwnPropertyDescriptor()<br />Reflect.getOwnPropertyDescriptor()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.defineProperty()\n      </td>\n      <td>\n        Object.defineProperty()<br />Reflect.defineProperty()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.has()\n      </td>\n      <td>\n        <dl>\n          <dt>Property query</dt>\n          <dd><code>foo in proxy</code></dd>\n          <dt>Inherited property query</dt>\n          <dd>\n            <code>foo in Object.create(<var>proxy</var>)</code\n            ><br />Reflect.has()\n          </dd>\n        </dl>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.get()\n      </td>\n      <td>\n        <dl>\n          <dt>Property access</dt>\n          <dd>\n            <code><var>proxy</var>[foo]</code><br /><code\n              ><var>proxy</var>.bar</code\n            >\n          </dd>\n          <dt>Inherited property access</dt>\n          <dd>\n            <!-- markdownlint-disable MD011 -->"
+  },
+  {
+    "chunk_id": "meta_programming-006",
+    "documento": "meta_programming",
+    "seccion": "Handlers and traps",
+    "texto": "            <code>Object.create(<var>proxy</var>)[foo]</code\n            ><br />Reflect.get()\n          </dd>\n        </dl>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.set()\n      </td>\n      <td>\n        <dl>\n          <dt>Property assignment</dt>\n          <dd>\n            <code><var>proxy</var>[foo] = bar</code><br /><code\n              ><var>proxy</var>.foo = bar</code\n            >\n          </dd>\n          <dt>Inherited property assignment</dt>\n          <dd>\n            <code>Object.create(<var>proxy</var>)[foo] = bar</code\n            ><br />Reflect.set()\n          </dd>\n            <!-- markdownlint-enable MD011 -->\n        </dl>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.deleteProperty()\n      </td>\n      <td>\n        <dl>\n          <dt>Property deletion</dt>\n          <dd>\n            <code>delete <var>proxy</var>[foo]</code><br /><code\n              >delete <var>proxy</var>.foo</code\n            ><br />Reflect.deleteProperty()\n          </dd>"
+  },
+  {
+    "chunk_id": "meta_programming-007",
+    "documento": "meta_programming",
+    "seccion": "Handlers and traps",
+    "texto": "        </dl>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.ownKeys()\n      </td>\n      <td>\n        Object.getOwnPropertyNames()<br />Object.getOwnPropertySymbols()<br />Object.keys()<br />Reflect.ownKeys()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.apply()\n      </td>\n      <td>\n        <code>proxy(..args)</code\n        ><br />Function.prototype.apply() and\n        Function.prototype.call()<br />Reflect.apply()\n      </td>\n    </tr>\n    <tr>\n      <td>\n        handler.construct()\n      </td>\n      <td>\n        <code>new proxy(...args)</code\n        ><br />Reflect.construct()\n      </td>\n    </tr>\n  </tbody>\n</table>"
+  },
+  {
+    "chunk_id": "meta_programming-008",
+    "documento": "meta_programming",
+    "seccion": "Revocable `Proxy`",
+    "texto": "## Revocable `Proxy`\n\nThe Proxy.revocable() method is used to create a revocable `Proxy` object. This means that the proxy can be revoked via the function `revoke` and switches the proxy off.\n\nAfterwards, any operation on the proxy leads to a TypeError.\n\n```js\nconst revocable = Proxy.revocable(\n  {},\n  {\n    get(target, name) {\n      return `[[${name}]]`;\n    },\n  },\n);\nconst proxy = revocable.proxy;\nconsole.log(proxy.foo); // \"[[foo]]\"\n\nrevocable.revoke();\n\nconsole.log(proxy.foo); // TypeError: Cannot perform 'get' on a proxy that has been revoked\nproxy.foo = 1; // TypeError: Cannot perform 'set' on a proxy that has been revoked\ndelete proxy.foo; // TypeError: Cannot perform 'deleteProperty' on a proxy that has been revoked\nconsole.log(typeof proxy); // \"object\", typeof doesn't trigger any trap\n```"
+  },
+  {
+    "chunk_id": "meta_programming-009",
+    "documento": "meta_programming",
+    "seccion": "Reflection",
+    "texto": "## Reflection\n\nReflect is a built-in object that provides methods for interceptable JavaScript operations. The methods are the same as those of the [proxy handler's](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy).\n\n`Reflect` is not a function object.\n\n`Reflect` helps with forwarding default operations from the handler to the `target`.\n\nWith Reflect.has() for example, you get the [`in` operator](/en-US/docs/Web/JavaScript/Reference/Operators/in) as a function:\n\n```js\nReflect.has(Object, \"assign\"); // true\n```"
+  },
+  {
+    "chunk_id": "meta_programming-010",
+    "documento": "meta_programming",
+    "seccion": "Reflection > A better apply() function",
+    "texto": "### A better apply() function\n\nBefore `Reflect`, you typically use the Function.prototype.apply() method to call a function with a given `this` value and `arguments` provided as an array (or an [array-like object](/en-US/docs/Web/JavaScript/Guide/Indexed_collections#working_with_array-like_objects)).\n\n```js\nFunction.prototype.apply.call(Math.floor, undefined, [1.75]);\n```\n\nWith Reflect.apply this becomes less verbose and easier to understand:\n\n```js\nReflect.apply(Math.floor, undefined, [1.75]);\n// 1\n\nReflect.apply(String.fromCharCode, undefined, [104, 101, 108, 108, 111]);\n// \"hello\"\n\nReflect.apply(RegExp.prototype.exec, /ab/, [\"confabulation\"]).index;\n// 4\n\nReflect.apply(\"\".charAt, \"ponies\", [3]);\n// \"i\"\n```"
+  },
+  {
+    "chunk_id": "meta_programming-011",
+    "documento": "meta_programming",
+    "seccion": "Reflection > Checking if property definition has been successful",
+    "texto": "### Checking if property definition has been successful\n\nWith Object.defineProperty, which returns an object if successful, or throws a TypeError otherwise, you would use a try...catch block to catch any error that occurred while defining a property. Because Reflect.defineProperty() returns a Boolean success status, you can just use an if...else block here:\n\n```js\nif (Reflect.defineProperty(target, property, attributes)) {\n  // success\n} else {\n  // failure\n}\n```"
+  }
+]

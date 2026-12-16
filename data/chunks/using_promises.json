@@ -1,0 +1,206 @@
+[
+  {
+    "chunk_id": "using_promises-000",
+    "documento": "using_promises",
+    "seccion": "Using promises",
+    "texto": "# Using promises\n\nA Promise is an object representing the eventual completion or failure of an asynchronous operation. Since most people are consumers of already-created promises, this guide will explain consumption of returned promises before explaining how to create them.\n\nEssentially, a promise is a returned object to which you attach callbacks, instead of passing callbacks into a function. Imagine a function, `createAudioFileAsync()`, which asynchronously generates a sound file given a configuration record and two callback functions: one called if the audio file is successfully created, and the other called if an error occurs.\n\nHere's some code that uses `createAudioFileAsync()`:\n\n```js\nfunction successCallback(result) {\n  console.log(`Audio file ready at URL: ${result}`);\n}\n\nfunction failureCallback(error) {\n  console.error(`Error generating audio file: ${error}`);\n}\n\ncreateAudioFileAsync(audioSettings, successCallback, failureCallback);\n```"
+  },
+  {
+    "chunk_id": "using_promises-001",
+    "documento": "using_promises",
+    "seccion": "Using promises",
+    "texto": "If `createAudioFileAsync()` were rewritten to return a promise, you would attach your callbacks to it instead:\n\n```js\ncreateAudioFileAsync(audioSettings).then(successCallback, failureCallback);\n```\n\nThis convention has several advantages. We will explore each one."
+  },
+  {
+    "chunk_id": "using_promises-002",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "## Chaining\n\nA common need is to execute two or more asynchronous operations back to back, where each subsequent operation starts when the previous operation succeeds, with the result from the previous step. In the old days, doing several asynchronous operations in a row would lead to the classic [callback hell](https://medium.com/@raihan_tazdid/callback-hell-in-javascript-all-you-need-to-know-296f7f5d3c1):\n\n```js-nolint\ndoSomething(function (result) {\n  doSomethingElse(result, function (newResult) {\n    doThirdThing(newResult, function (finalResult) {\n      console.log(`Got the final result: ${finalResult}`);\n    }, failureCallback);\n  }, failureCallback);\n}, failureCallback);\n```\n\nWith promises, we accomplish this by creating a promise chain. The API design of promises makes this great, because callbacks are attached to the returned promise object, instead of being passed into a function.\n\nHere's the magic: the `then()` function returns a **new promise**, different from the original:"
+  },
+  {
+    "chunk_id": "using_promises-003",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "Here's the magic: the `then()` function returns a **new promise**, different from the original:\n\n```js\nconst promise = doSomething();\nconst promise2 = promise.then(successCallback, failureCallback);\n```\n\nThis second promise (`promise2`) represents the completion not just of `doSomething()`, but also of the `successCallback` or `failureCallback` you passed in — which can be other asynchronous functions returning a promise. When that's the case, any callbacks added to `promise2` get queued behind the promise returned by either `successCallback` or `failureCallback`."
+  },
+  {
+    "chunk_id": "using_promises-004",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "> [!NOTE]\n> If you want a working example to play with, you can use the following template to create any function returning a promise:\n>\n> ```js\n> function doSomething() {\n> return new Promise((resolve) => {\n> setTimeout(() => {\n> // Other things to do before completion of the promise\n> console.log(\"Did something\");\n> // The fulfillment value of the promise\n> resolve(\"https://example.com/\");\n> }, 200);\n> });\n> }\n> ```\n>\n> The implementation is discussed in the [Creating a Promise around an old callback API](#creating_a_promise_around_an_old_callback_api) section below.\n\nWith this pattern, you can create longer chains of processing, where each promise represents the completion of one asynchronous step in the chain. In addition, the arguments to `then` are optional, and `catch(failureCallback)` is short for `then(null, failureCallback)` — so if your error handling code is the same for all steps, you can attach it to the end of the chain:"
+  },
+  {
+    "chunk_id": "using_promises-005",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "```js\ndoSomething()\n  .then(function (result) {\n    return doSomethingElse(result);\n  })\n  .then(function (newResult) {\n    return doThirdThing(newResult);\n  })\n  .then(function (finalResult) {\n    console.log(`Got the final result: ${finalResult}`);\n  })\n  .catch(failureCallback);\n```\n\nYou might see this expressed with [arrow functions](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) instead:\n\n```js\ndoSomething()\n  .then((result) => doSomethingElse(result))\n  .then((newResult) => doThirdThing(newResult))\n  .then((finalResult) => {\n    console.log(`Got the final result: ${finalResult}`);\n  })\n  .catch(failureCallback);\n```\n\n> [!NOTE]\n> Arrow function expressions can have an [implicit return](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions#function_body); so, `() => x` is short for `() => { return x; }`."
+  },
+  {
+    "chunk_id": "using_promises-006",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "`doSomethingElse` and `doThirdThing` can return any value — if they return promises, that promise is first waited until it settles, and the next callback receives the fulfillment value, not the promise itself. It is important to always return promises from `then` callbacks, even if the promise always resolves to `undefined`. If the previous handler started a promise but did not return it, there's no way to track its settlement anymore, and the promise is said to be \"floating\".\n\n```js example-bad\ndoSomething()\n  .then((url) => {\n    // Missing `return` keyword in front of fetch(url).\n    fetch(url);\n  })\n  .then((result) => {\n    // result is undefined, because nothing is returned from the previous\n    // handler. There's no way to know the return value of the fetch()\n    // call anymore, or whether it succeeded at all.\n  });\n```\n\nBy returning the result of the `fetch` call (which is a promise), we can both track its completion and receive its value when it completes."
+  },
+  {
+    "chunk_id": "using_promises-007",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "By returning the result of the `fetch` call (which is a promise), we can both track its completion and receive its value when it completes.\n\n```js example-good\ndoSomething()\n  .then((url) => {\n    // `return` keyword added\n    return fetch(url);\n  })\n  .then((result) => {\n    // result is a Response object\n  });\n```\n\nFloating promises could be worse if you have race conditions — if the promise from the last handler is not returned, the next `then` handler will be called early, and any value it reads may be incomplete.\n\n```js example-bad\nconst listOfIngredients = [];\n\ndoSomething()\n  .then((url) => {\n    // Missing `return` keyword in front of fetch(url).\n    fetch(url)\n      .then((res) => res.json())\n      .then((data) => {\n        listOfIngredients.push(data);\n      });\n  })\n  .then(() => {\n    console.log(listOfIngredients);\n    // listOfIngredients will always be [], because the fetch request hasn't completed yet.\n  });\n```"
+  },
+  {
+    "chunk_id": "using_promises-008",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "Therefore, as a rule of thumb, whenever your operation encounters a promise, return it and defer its handling to the next `then` handler.\n\n```js example-good\nconst listOfIngredients = [];\n\ndoSomething()\n  .then((url) => {\n    // `return` keyword now included in front of fetch call.\n    return fetch(url)\n      .then((res) => res.json())\n      .then((data) => {\n        listOfIngredients.push(data);\n      });\n  })\n  .then(() => {\n    console.log(listOfIngredients);\n    // listOfIngredients will now contain data from fetch call.\n  });\n```\n\nEven better, you can flatten the nested chain into a single chain, which is simpler and makes error handling easier. The details are discussed in the [Nesting](#nesting) section below.\n\n```js\ndoSomething()\n  .then((url) => fetch(url))\n  .then((res) => res.json())\n  .then((data) => {\n    listOfIngredients.push(data);\n  })\n  .then(() => {\n    console.log(listOfIngredients);\n  });\n```"
+  },
+  {
+    "chunk_id": "using_promises-009",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "Using [`async`/`await`](/en-US/docs/Web/JavaScript/Reference/Statements/async_function) can help you write code that's more intuitive and resembles synchronous code. Below is the same example using `async`/`await`:\n\n```js\nasync function logIngredients() {\n  const url = await doSomething();\n  const res = await fetch(url);\n  const data = await res.json();\n  listOfIngredients.push(data);\n  console.log(listOfIngredients);\n}\n```\n\nNote how the code looks exactly like synchronous code, except for the `await` keywords in front of promises. One of the only tradeoffs is that it may be easy to forget the [`await`](/en-US/docs/Web/JavaScript/Reference/Statements/async_function) keyword, which can only be fixed when there's a type mismatch (e.g., trying to use a promise as a value)."
+  },
+  {
+    "chunk_id": "using_promises-010",
+    "documento": "using_promises",
+    "seccion": "Chaining",
+    "texto": "`async`/`await` builds on promises — for example, `doSomething()` is the same function as before, so there's minimal refactoring needed to change from promises to `async`/`await`. You can read more about the `async`/`await` syntax in the [async functions](/en-US/docs/Web/JavaScript/Reference/Statements/async_function) and [`await`](/en-US/docs/Web/JavaScript/Reference/Operators/await) references.\n\n> [!NOTE]\n> `async`/`await` has the same concurrency semantics as normal promise chains. `await` within one async function does not stop the entire program, only the parts that depend on its value, so other async jobs can still run while the `await` is pending."
+  },
+  {
+    "chunk_id": "using_promises-011",
+    "documento": "using_promises",
+    "seccion": "Error handling",
+    "texto": "## Error handling\n\nYou might recall seeing `failureCallback` three times in the pyramid of doom earlier, compared to only once at the end of the promise chain:\n\n```js\ndoSomething()\n  .then((result) => doSomethingElse(result))\n  .then((newResult) => doThirdThing(newResult))\n  .then((finalResult) => console.log(`Got the final result: ${finalResult}`))\n  .catch(failureCallback);\n```\n\nIf there's an exception, the browser will look down the chain for `.catch()` handlers or `onRejected`. This is very much modeled after how synchronous code works:\n\n```js\ntry {\n  const result = syncDoSomething();\n  const newResult = syncDoSomethingElse(result);\n  const finalResult = syncDoThirdThing(newResult);\n  console.log(`Got the final result: ${finalResult}`);\n} catch (error) {\n  failureCallback(error);\n}\n```\n\nThis symmetry with asynchronous code culminates in the `async`/`await` syntax:"
+  },
+  {
+    "chunk_id": "using_promises-012",
+    "documento": "using_promises",
+    "seccion": "Error handling",
+    "texto": "This symmetry with asynchronous code culminates in the `async`/`await` syntax:\n\n```js\nasync function foo() {\n  try {\n    const result = await doSomething();\n    const newResult = await doSomethingElse(result);\n    const finalResult = await doThirdThing(newResult);\n    console.log(`Got the final result: ${finalResult}`);\n  } catch (error) {\n    failureCallback(error);\n  }\n}\n```\n\nPromises solve a fundamental flaw with the callback pyramid of doom, by catching all errors, even thrown exceptions and programming errors. This is essential for functional composition of asynchronous operations. All errors are now handled by the [`catch()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch) method at the end of the chain, and you should almost never need to use `try`/`catch` without using `async`/`await`."
+  },
+  {
+    "chunk_id": "using_promises-013",
+    "documento": "using_promises",
+    "seccion": "Error handling > Nesting",
+    "texto": "### Nesting\n\nIn the examples above involving `listOfIngredients`, the first one has one promise chain nested in the return value of another `then()` handler, while the second one uses an entirely flat chain. Simple promise chains are best kept flat without nesting, as nesting can be a result of careless composition.\n\nNesting is a control structure to limit the scope of `catch` statements. Specifically, a nested `catch` only catches failures in its scope and below, not errors higher up in the chain outside the nested scope. When used correctly, this gives greater precision in error recovery:\n\n```js\ndoSomethingCritical()\n  .then((result) =>\n    doSomethingOptional(result)\n      .then((optionalResult) => doSomethingExtraNice(optionalResult))\n      .catch((e) => {}),\n  ) // Ignore if optional stuff fails; proceed.\n  .then(() => moreCriticalStuff())\n  .catch((e) => console.error(`Critical failure: ${e.message}`));\n```"
+  },
+  {
+    "chunk_id": "using_promises-014",
+    "documento": "using_promises",
+    "seccion": "Error handling > Nesting",
+    "texto": "Note that the optional steps here are nested — with the nesting caused not by the indentation, but by the placement of the outer `(` and `)` parentheses around the steps.\n\nThe inner error-silencing `catch` handler only catches failures from `doSomethingOptional()` and `doSomethingExtraNice()`, after which the code resumes with `moreCriticalStuff()`. Importantly, if `doSomethingCritical()` fails, its error is caught by the final (outer) `catch` only, and does not get swallowed by the inner `catch` handler.\n\nIn `async`/`await`, this code looks like:\n\n```js\nasync function main() {\n  try {\n    const result = await doSomethingCritical();\n    try {\n      const optionalResult = await doSomethingOptional(result);\n      await doSomethingExtraNice(optionalResult);\n    } catch (e) {\n      // Ignore failures in optional steps and proceed.\n    }\n    await moreCriticalStuff();\n  } catch (e) {\n    console.error(`Critical failure: ${e.message}`);\n  }\n}\n```"
+  },
+  {
+    "chunk_id": "using_promises-015",
+    "documento": "using_promises",
+    "seccion": "Error handling > Nesting",
+    "texto": "> [!NOTE]\n> If you don't have sophisticated error handling, you very likely don't need nested `then` handlers. Instead, use a flat chain and put the error handling logic at the end."
+  },
+  {
+    "chunk_id": "using_promises-016",
+    "documento": "using_promises",
+    "seccion": "Error handling > Chaining after a catch",
+    "texto": "### Chaining after a catch\n\nIt's possible to chain _after_ a failure, i.e., a `catch`, which is useful to accomplish new actions even after an action failed in the chain. Read the following example:\n\n```js\ndoSomething()\n  .then(() => {\n    throw new Error(\"Something failed\");\n\n    console.log(\"Do this\");\n  })\n  .catch(() => {\n    console.error(\"Do that\");\n  })\n  .then(() => {\n    console.log(\"Do this, no matter what happened before\");\n  });\n```\n\nThis will output the following text:\n\n```plain\nDo that\nDo this, no matter what happened before\n```\n\n> [!NOTE]\n> The text \"Do this\" is not displayed because the \"Something failed\" error caused a rejection.\n\nIn `async`/`await`, this code looks like:\n\n```js\nasync function main() {\n  try {\n    await doSomething();\n    throw new Error(\"Something failed\");\n    console.log(\"Do this\");\n  } catch (e) {\n    console.error(\"Do that\");\n  }\n  console.log(\"Do this, no matter what happened before\");\n}\n```"
+  },
+  {
+    "chunk_id": "using_promises-017",
+    "documento": "using_promises",
+    "seccion": "Error handling > Promise rejection events",
+    "texto": "### Promise rejection events\n\nIf a promise rejection event is not handled by any handler, it bubbles to the top of the call stack, and the host needs to surface it. On the web, whenever a promise is rejected, one of two events is sent to the global scope (generally, this is either the [`window`](/en-US/docs/Web/API/Window) or, if being used in a web worker, it's the [`Worker`](/en-US/docs/Web/API/Worker) or other worker-based interface). The two events are:\n\n- [`unhandledrejection`](/en-US/docs/Web/API/Window/unhandledrejection_event)\n  - : Sent when a promise is rejected but there is no rejection handler available.\n- [`rejectionhandled`](/en-US/docs/Web/API/Window/rejectionhandled_event)\n  - : Sent when a handler is attached to a rejected promise that has already caused an `unhandledrejection` event."
+  },
+  {
+    "chunk_id": "using_promises-018",
+    "documento": "using_promises",
+    "seccion": "Error handling > Promise rejection events",
+    "texto": "In both cases, the event (of type [`PromiseRejectionEvent`](/en-US/docs/Web/API/PromiseRejectionEvent)) has as members a [`promise`](/en-US/docs/Web/API/PromiseRejectionEvent/promise) property indicating the promise that was rejected, and a [`reason`](/en-US/docs/Web/API/PromiseRejectionEvent/reason) property that provides the reason given for the promise to be rejected.\n\nThese make it possible to offer fallback error handling for promises, as well as to help debug issues with your promise management. These handlers are global per context, so all errors will go to the same event handlers, regardless of source.\n\nIn [Node.js](/en-US/docs/Glossary/Node.js), handling promise rejection is slightly different. You capture unhandled rejections by adding a handler for the Node.js `unhandledRejection` event (notice the difference in capitalization of the name), like this:"
+  },
+  {
+    "chunk_id": "using_promises-019",
+    "documento": "using_promises",
+    "seccion": "Error handling > Promise rejection events",
+    "texto": "```js\nprocess.on(\"unhandledRejection\", (reason, promise) => {\n  // Add code here to examine the \"promise\" and \"reason\" values\n});\n```\n\nFor Node.js, to prevent the error from being logged to the console (the default action that would otherwise occur), adding that `process.on()` listener is all that's necessary; there's no need for an equivalent of the browser runtime's [`preventDefault()`](/en-US/docs/Web/API/Event/preventDefault) method.\n\nHowever, if you add that `process.on` listener but don't also have code within it to handle rejected promises, they will just be dropped on the floor and silently ignored. So ideally, you should add code within that listener to examine each rejected promise and make sure it was not caused by an actual code bug."
+  },
+  {
+    "chunk_id": "using_promises-020",
+    "documento": "using_promises",
+    "seccion": "Composition",
+    "texto": "## Composition\n\nThere are four [composition tools](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise#promise_concurrency) for running asynchronous operations concurrently: Promise.all(), Promise.allSettled(), Promise.any(), and Promise.race().\n\nWe can start operations at the same time and wait for them all to finish like this:\n\n```js\nPromise.all([func1(), func2(), func3()]).then(([result1, result2, result3]) => {\n  // use result1, result2 and result3\n});\n```\n\nIf one of the promises in the array rejects, `Promise.all()` immediately rejects the returned promise. The other operations continue to run, but their outcomes are not available via the return value of `Promise.all()`. This may cause unexpected state or behavior. Promise.allSettled() is another composition tool that ensures all operations are complete before resolving."
+  },
+  {
+    "chunk_id": "using_promises-021",
+    "documento": "using_promises",
+    "seccion": "Composition",
+    "texto": "These methods all run promises concurrently — a sequence of promises are started simultaneously and do not wait for each other. Sequential composition is possible using some clever JavaScript:\n\n```js\n[func1, func2, func3]\n  .reduce((p, f) => p.then(f), Promise.resolve())\n  .then((result3) => {\n    /* use result3 */\n  });\n```\n\nIn this example, we [reduce](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) an array of asynchronous functions down to a promise chain. The code above is equivalent to:\n\n```js\nPromise.resolve()\n  .then(func1)\n  .then(func2)\n  .then(func3)\n  .then((result3) => {\n    /* use result3 */\n  });\n```\n\nThis can be made into a reusable compose function, which is common in functional programming:\n\n```js\nconst applyAsync = (acc, val) => acc.then(val);\nconst composeAsync =\n  (...funcs) =>\n  (x) =>\n    funcs.reduce(applyAsync, Promise.resolve(x));\n```"
+  },
+  {
+    "chunk_id": "using_promises-022",
+    "documento": "using_promises",
+    "seccion": "Composition",
+    "texto": "The `composeAsync()` function accepts any number of functions as arguments and returns a new function that accepts an initial value to be passed through the composition pipeline:\n\n```js\nconst transformData = composeAsync(func1, func2, func3);\nconst result3 = transformData(data);\n```\n\nSequential composition can also be done more succinctly with async/await:\n\n```js\nlet result;\nfor (const f of [func1, func2, func3]) {\n  result = await f(result);\n}\n/* use last result (i.e. result3) */\n```\n\nHowever, before you compose promises sequentially, consider if it's really necessary — it's always better to run promises concurrently so that they don't unnecessarily block each other unless one promise's execution depends on another's result."
+  },
+  {
+    "chunk_id": "using_promises-023",
+    "documento": "using_promises",
+    "seccion": "Cancellation",
+    "texto": "## Cancellation\n\n`Promise` itself has no first-class protocol for cancellation, but you may be able to directly cancel the underlying asynchronous operation, typically using [`AbortController`](/en-US/docs/Web/API/AbortController)."
+  },
+  {
+    "chunk_id": "using_promises-024",
+    "documento": "using_promises",
+    "seccion": "Creating a Promise around an old callback API",
+    "texto": "## Creating a Promise around an old callback API\n\nA Promise can be created from scratch using its [constructor](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise). This should be needed only to wrap old APIs.\n\nIn an ideal world, all asynchronous functions would already return promises. Unfortunately, some APIs still expect success and/or failure callbacks to be passed in the old way. The most obvious example is the setTimeout() function:\n\n```js\nsetTimeout(() => saySomething(\"10 seconds passed\"), 10 * 1000);\n```\n\nMixing old-style callbacks and promises is problematic. If `saySomething()` fails or contains a programming error, nothing catches it. This is intrinsic to the design of `setTimeout()`.\n\nLuckily we can wrap `setTimeout()` in a promise. The best practice is to wrap the callback-accepting functions at the lowest possible level, and then never call them directly again:"
+  },
+  {
+    "chunk_id": "using_promises-025",
+    "documento": "using_promises",
+    "seccion": "Creating a Promise around an old callback API",
+    "texto": "```js\nconst wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nwait(10 * 1000)\n  .then(() => saySomething(\"10 seconds\"))\n  .catch(failureCallback);\n```\n\nThe promise constructor takes an executor function that lets us resolve or reject a promise manually. Since `setTimeout()` doesn't really fail, we left out reject in this case. For more information on how the executor function works, see the [`Promise()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/Promise) reference."
+  },
+  {
+    "chunk_id": "using_promises-026",
+    "documento": "using_promises",
+    "seccion": "Timing",
+    "texto": "## Timing\n\nLastly, we will look into the more technical details, about when the registered callbacks get called."
+  },
+  {
+    "chunk_id": "using_promises-027",
+    "documento": "using_promises",
+    "seccion": "Timing > Guarantees",
+    "texto": "### Guarantees\n\nIn the callback-based API, when and how the callback gets called depends on the API implementor. For example, the callback may be called synchronously or asynchronously:\n\n```js example-bad\nfunction doSomething(callback) {\n  if (Math.random() > 0.5) {\n    callback();\n  } else {\n    setTimeout(() => callback(), 1000);\n  }\n}\n```\n\nThe above design is strongly discouraged because it leads to the so-called \"state of Zalgo\". In the context of designing asynchronous APIs, this means a callback is called synchronously in some cases but asynchronously in other cases, creating ambiguity for the caller. For further background, see the article [Designing APIs for Asynchrony](https://blog.izs.me/2013/08/designing-apis-for-asynchrony/), where the term was first formally presented. This API design makes side effects hard to analyze:\n\n```js\nlet value = 1;\ndoSomething(() => {\n  value = 2;\n});\nconsole.log(value); // 1 or 2?\n```"
+  },
+  {
+    "chunk_id": "using_promises-028",
+    "documento": "using_promises",
+    "seccion": "Timing > Guarantees",
+    "texto": "```js\nlet value = 1;\ndoSomething(() => {\n  value = 2;\n});\nconsole.log(value); // 1 or 2?\n```\n\nOn the other hand, promises are a form of [inversion of control](https://en.wikipedia.org/wiki/Inversion_of_control) — the API implementor does not control when the callback gets called. Instead, the job of maintaining the callback queue and deciding when to call the callbacks is delegated to the promise implementation, and both the API user and API developer automatically get strong semantic guarantees, including:"
+  },
+  {
+    "chunk_id": "using_promises-029",
+    "documento": "using_promises",
+    "seccion": "Timing > Guarantees",
+    "texto": "- Callbacks added with [`then()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then) will never be invoked before the [completion of the current run](/en-US/docs/Web/JavaScript/Reference/Execution_model#run-to-completion) of the JavaScript event loop.\n- These callbacks will be invoked even if they were added _after_ the success or failure of the asynchronous operation that the promise represents.\n- Multiple callbacks may be added by calling [`then()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then) several times. They will be invoked one after another, in the order in which they were inserted.\n\nTo avoid surprises, functions passed to [`then()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then) will never be called synchronously, even with an already-resolved promise:\n\n```js\nPromise.resolve().then(() => console.log(2));\nconsole.log(1);\n// Logs: 1, 2\n```"
+  },
+  {
+    "chunk_id": "using_promises-030",
+    "documento": "using_promises",
+    "seccion": "Timing > Guarantees",
+    "texto": "```js\nPromise.resolve().then(() => console.log(2));\nconsole.log(1);\n// Logs: 1, 2\n```\n\nInstead of running immediately, the passed-in function is put on a microtask queue, which means it runs later (only after the function which created it exits, and when the JavaScript execution stack is empty), just before control is returned to the event loop; i.e., pretty soon:\n\n```js\nconst wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nwait(0).then(() => console.log(4));\nPromise.resolve()\n  .then(() => console.log(2))\n  .then(() => console.log(3));\nconsole.log(1); // 1, 2, 3, 4\n```"
+  },
+  {
+    "chunk_id": "using_promises-031",
+    "documento": "using_promises",
+    "seccion": "Timing > Task queues vs. microtasks",
+    "texto": "### Task queues vs. microtasks\n\nPromise callbacks are handled as a [microtask](/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide) whereas setTimeout() callbacks are handled as task queues.\n\n```js\nconst promise = new Promise((resolve, reject) => {\n  console.log(\"Promise callback\");\n  resolve();\n}).then((result) => {\n  console.log(\"Promise callback (.then)\");\n});\n\nsetTimeout(() => {\n  console.log(\"event-loop cycle: Promise (fulfilled)\", promise);\n}, 0);\n\nconsole.log(\"Promise (pending)\", promise);\n```\n\nThe code above will output:\n\n```plain\nPromise callback\nPromise (pending) Promise {<pending>}\nPromise callback (.then)\nevent-loop cycle: Promise (fulfilled) Promise {<fulfilled>}\n```\n\nFor more details, refer to [Tasks vs. microtasks](/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide/In_depth#tasks_vs._microtasks)."
+  },
+  {
+    "chunk_id": "using_promises-032",
+    "documento": "using_promises",
+    "seccion": "Timing > When promises and tasks collide",
+    "texto": "### When promises and tasks collide\n\nIf you run into situations in which you have promises and tasks (such as events or callbacks) which are firing in unpredictable orders, it's possible you may benefit from using a microtask to check status or balance out your promises when promises are created conditionally.\n\nIf you think microtasks may help solve this problem, see the [microtask guide](/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide) to learn more about how to use queueMicrotask() to enqueue a function as a microtask."
+  },
+  {
+    "chunk_id": "using_promises-033",
+    "documento": "using_promises",
+    "seccion": "See also",
+    "texto": "## See also\n\n- Promise\n- async function\n- await\n- [Promises/A+ specification](https://promisesaplus.com/)\n- [We have a problem with promises](https://pouchdb.com/2015/05/18/we-have-a-problem-with-promises.html) on pouchdb.com (2015)"
+  }
+]

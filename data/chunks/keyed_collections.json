@@ -1,0 +1,74 @@
+[
+  {
+    "chunk_id": "keyed_collections-000",
+    "documento": "keyed_collections",
+    "seccion": "Keyed collections",
+    "texto": "# Keyed collections\n\nThis chapter introduces collections of data which are indexed by a key; `Map` and `Set` objects contain elements which are iterable in the order of insertion."
+  },
+  {
+    "chunk_id": "keyed_collections-001",
+    "documento": "keyed_collections",
+    "seccion": "Maps > Map object",
+    "texto": "### Map object\n\nA Map object is a key/value map that can iterate its elements in insertion order.\n\nThe following code shows some basic operations with a `Map`. See also the Map reference page for more examples and the complete API. You can use a for...of loop to return an array of `[key, value]` for each iteration.\n\n```js\nconst sayings = new Map();\nsayings.set(\"dog\", \"woof\");\nsayings.set(\"cat\", \"meow\");\nsayings.set(\"elephant\", \"toot\");\nsayings.size; // 3\nsayings.get(\"dog\"); // woof\nsayings.get(\"fox\"); // undefined\nsayings.has(\"bird\"); // false\nsayings.delete(\"dog\");\nsayings.has(\"dog\"); // false\n\nfor (const [key, value] of sayings) {\n  console.log(`${key} goes ${value}`);\n}\n// \"cat goes meow\"\n// \"elephant goes toot\"\n\nsayings.clear();\nsayings.size; // 0\n```"
+  },
+  {
+    "chunk_id": "keyed_collections-002",
+    "documento": "keyed_collections",
+    "seccion": "Maps > Object and Map compared",
+    "texto": "### Object and Map compared\n\nTraditionally, objects have been used to map strings to values. Objects allow you to set keys to values, retrieve those values, delete keys, and detect whether something is stored at a key. `Map` objects, however, have a few more advantages that make them better maps.\n\n- The keys of an `Object` are [strings](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) or [symbols](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol), whereas they can be of any value for a `Map`.\n- You can get the `size` of a `Map` easily, while you have to manually keep track of size for an `Object`.\n- The iteration of maps is in insertion order of the elements.\n- An `Object` has a prototype, so there are default keys in the map. (This can be bypassed using `map = Object.create(null)`.)\n\nThese three tips can help you to decide whether to use a `Map` or an `Object`:"
+  },
+  {
+    "chunk_id": "keyed_collections-003",
+    "documento": "keyed_collections",
+    "seccion": "Maps > Object and Map compared",
+    "texto": "These three tips can help you to decide whether to use a `Map` or an `Object`:\n\n- Use maps over objects when keys are unknown until run time, especially if the keys come from external input.\n- Maps support keys and values of any type and do not require keys to be serializable to strings or symbols.\n- Use objects when the shape is known ahead of time and all keys are expressible as strings."
+  },
+  {
+    "chunk_id": "keyed_collections-004",
+    "documento": "keyed_collections",
+    "seccion": "Maps > WeakMap object",
+    "texto": "### WeakMap object\n\nA WeakMap is a collection of key/value pairs whose keys must be objects or [non-registered symbols](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol#shared_symbols_in_the_global_symbol_registry), with values of any arbitrary [JavaScript type](/en-US/docs/Web/JavaScript/Guide/Data_structures), and which does not create strong references to its keys. That is, an object's presence as a key in a `WeakMap` does not prevent the object from being garbage collected. Once an object used as a key has been collected, its corresponding values in any `WeakMap` become candidates for garbage collection as well — as long as they aren't strongly referred to elsewhere. The only primitive type that can be used as a `WeakMap` key is symbol — more specifically, [non-registered symbols](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol#shared_symbols_in_the_global_symbol_registry) — because non-registered symbols are guaranteed to be unique and cannot be re-created."
+  },
+  {
+    "chunk_id": "keyed_collections-005",
+    "documento": "keyed_collections",
+    "seccion": "Maps > WeakMap object",
+    "texto": "The `WeakMap` API is essentially the same as the `Map` API. However, a `WeakMap` doesn't allow observing the liveness of its keys, which is why it doesn't allow enumeration. So there is no method to obtain a list of the keys in a `WeakMap`. If there were, the list would depend on the state of garbage collection, introducing non-determinism.\n\nFor more information and example code, see also \"Why WeakMap?\" on the WeakMap reference page.\n\nOne use case of `WeakMap` objects is to store private data for an object, or to hide implementation details. In the following example, the private data and methods belong inside the object and are stored in the `privates` object, which is a `WeakMap`. Everything exposed on the instance and prototype is public; everything else is inaccessible from the outside world because `privates` is not exported from the module."
+  },
+  {
+    "chunk_id": "keyed_collections-006",
+    "documento": "keyed_collections",
+    "seccion": "Maps > WeakMap object",
+    "texto": "```js\nconst privates = new WeakMap();\n\nexport default function Public() {\n  const me = {\n    // Private data goes here\n  };\n  privates.set(this, me);\n}\n\nPublic.prototype.method = function () {\n  const me = privates.get(this);\n  // Do stuff with private data in `me`\n  // …\n};\n```\n\n> [!NOTE]\n> This use case can now be implemented with [classes and private fields](/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements)."
+  },
+  {
+    "chunk_id": "keyed_collections-007",
+    "documento": "keyed_collections",
+    "seccion": "Sets > Set object",
+    "texto": "### Set object\n\nSet objects are collections of unique values. You can iterate its elements in insertion order. A value in a `Set` may only occur once; it is unique in the `Set`'s collection.\n\nThe following code shows some basic operations with a `Set`. See also the Set reference page for more examples and the complete API.\n\n```js\nconst mySet = new Set();\nmySet.add(1);\nmySet.add(\"some text\");\nmySet.add(\"foo\");\n\nmySet.has(1); // true\nmySet.delete(\"foo\");\nmySet.size; // 2\n\nfor (const item of mySet) {\n  console.log(item);\n}\n// 1\n// \"some text\"\n```"
+  },
+  {
+    "chunk_id": "keyed_collections-008",
+    "documento": "keyed_collections",
+    "seccion": "Sets > Converting between Array and Set",
+    "texto": "### Converting between Array and Set\n\nYou can create an Array from a Set using Array.from or the [spread syntax](/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax). Also, the `Set` constructor accepts an `Array` to convert in the other direction.\n\n> [!NOTE]\n> `Set` objects store _unique values_—so any duplicate elements from an Array are deleted when converting!\n\n```js\nArray.from(mySet);\n[...mySet2];\n\nmySet2 = new Set([1, 2, 3, 4]);\n```"
+  },
+  {
+    "chunk_id": "keyed_collections-009",
+    "documento": "keyed_collections",
+    "seccion": "Sets > Array and Set compared",
+    "texto": "### Array and Set compared\n\nTraditionally, a set of elements has been stored in arrays in JavaScript in a lot of situations. The `Set` object, however, has some advantages:\n\n- Deleting Array elements by value (`arr.splice(arr.indexOf(val), 1)`) is very slow.\n- `Set` objects let you delete elements by their value. With an array, you would have to `splice` based on an element's index.\n- The value NaN cannot be found with `indexOf` in an array.\n- `Set` objects store unique values. You don't have to manually keep track of duplicates."
+  },
+  {
+    "chunk_id": "keyed_collections-010",
+    "documento": "keyed_collections",
+    "seccion": "Sets > WeakSet object",
+    "texto": "### WeakSet object\n\nWeakSet objects are collections of garbage-collectable values, including objects and [non-registered symbols](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol#shared_symbols_in_the_global_symbol_registry). A value in the `WeakSet` may only occur once. It is unique in the `WeakSet`'s collection.\n\nThe main differences to the Set object are:\n\n- In contrast to `Sets`, `WeakSets` are **collections of _objects or symbols only_**, and not of arbitrary values of any type.\n- The `WeakSet` is _weak_: References to objects in the collection are held weakly. If there is no other reference to an object stored in the `WeakSet`, they can be garbage collected. That also means that there is no list of current objects stored in the collection.\n- `WeakSets` are not enumerable.\n\nThe use cases of `WeakSet` objects are limited. They will not leak memory, so it can be safe to use DOM elements as a key and mark them for tracking purposes, for example."
+  },
+  {
+    "chunk_id": "keyed_collections-011",
+    "documento": "keyed_collections",
+    "seccion": "Key and value equality of Map and Set",
+    "texto": "## Key and value equality of Map and Set\n\nBoth the key equality of `Map` objects and the value equality of `Set` objects are based on the [SameValueZero algorithm](/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness#same-value-zero_equality):\n\n- Equality works like the identity comparison operator `===`.\n- `-0` and `+0` are considered equal.\n- NaN is considered equal to itself (contrary to `===`)."
+  }
+]

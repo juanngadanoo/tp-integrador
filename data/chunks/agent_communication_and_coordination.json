@@ -1,0 +1,446 @@
+[
+  {
+    "chunk_id": "agent_communication_and_coordination-000",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Agent communication and coordination",
+    "texto": "# Agent communication and coordination\n\n**Agents** is the JavaScript formal terminology for describing autonomous JavaScript executors. Most JavaScript you write gets executed in a single thread, but you may create more threads with specific platform APIs such as [web workers](/en-US/docs/Web/API/Web_Workers_API).\n\nThis guide explains general computer science concepts related to thread coordination and how JavaScript implements them. It also introduces the APIs for enabling cross-thread communication: postMessage(), SharedArrayBuffer, and Atomics.\n\nIt is recommended to understand [Typed arrays](/en-US/docs/Web/JavaScript/Guide/Typed_arrays) before reading this. Afterwards, you can continue with the [Execution model](/en-US/docs/Web/JavaScript/Reference/Execution_model) reference to dive into the technical details."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-001",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Agent communication and coordination",
+    "texto": "> [!NOTE]\n> In this article, we will use \"thread\" and \"agent\" interchangeably. An agent is a JavaScript engine abstraction, while a thread is an implementation detail; an agent may or may not run in a separate operating system thread. Technically, we should have used \"agents\" everywhere because you can only interact with agents in JavaScript, but when talking about general computer science concepts like locks, it's much more natural to use \"threads\".\n>\n> Also, this guide has nothing to do with [AI agents](https://en.wikipedia.org/wiki/AI_agent)."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-002",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents",
+    "texto": "## Communication between two agents\n\nThe JavaScript language spec does not provide APIs for creating agents, getting a reference to another agent, or exchanging data between them. Although the concept of \"workers\" exists in both the web and in Node.js, their APIs are largely distinct. This guide uses [web workers](/en-US/docs/Web/API/Web_Workers_API)."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-003",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Creating agents",
+    "texto": "### Creating agents\n\nA parent agent creates and holds a reference to a child agent using the Worker() constructor:\n\n```js\n// -- main.js --\nconst worker = new Worker(\"./worker.js\", { type: \"module\" });\n```\n\nThe parent agent can be a window or another worker. For example, to run this example in a browser, you can reference `main.js` in an HTML file:\n\n```html\n<script src=\"main.js\" type=\"module\"></script>\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-004",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "### Communication via messages\n\nTwo agents communicate using _messages_. Messages are sent over _message channels_. The parent agent (`main.js` here) and its child agent (`worker.js` here) have a message channel by default, which routes to their default ports:\n\n- `main.js` sends messages using worker.postMessage(), and receives messages using the message event on the `worker` object.\n- `worker.js` sends messages using self.postMessage(), and receives messages using the message event on `self`.\n\nHowever, this is limited to communication between the creator and the agent it creates. When you want any two agents to communicate, you need to use a dedicated MessageChannel. You pass one of its MessagePort objects to the worker over the default channel, and then exclusively use that port:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-005",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "```js\n// -- main.js --\nconst worker = new Worker(\"./worker.js\", { type: \"module\" });\nconst { port1, port2 } = new MessageChannel();\n\n// We'll explain the [port2] parameter soon\nworker.postMessage({ hereIsYourPort: port2 }, [port2]);\n\n// Mark the port as ready for receiving messages\nport1.start();\n```\n\n```js\n// -- worker.js --\n// Use top-level await (only available inside modules) so code following it\n// only evaluates when the port is received\nconst port = await new Promise((resolve, reject) => {\n  self.addEventListener(\n    \"message\",\n    (e) => {\n      const port = e.data.hereIsYourPort;\n      if (!(port instanceof MessagePort)) {\n        reject(new Error(\"I'm expecting a dedicated port\"));\n        return;\n      }\n      resolve(port);\n    },\n    { once: true },\n  );\n});\n\n// Mark the port as ready for receiving messages\nport.start();\n```\n\n> [!NOTE]\n> In all subsequent examples, we'll assume that these lines exist at the top of `main.js` and `worker.js`. We won't repeat them."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-006",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "> [!NOTE]\n> In all subsequent examples, we'll assume that these lines exist at the top of `main.js` and `worker.js`. We won't repeat them.\n\nNow, each agent can call postMessage() and listen for message events on the `MessagePort` object.\n\nUsing message channels, you can also connect two agents that aren't in a parent-child relationship, such as two workers created by the same thread:\n\n```js\nconst { port1, port2 } = new MessageChannel();\nconst worker1 = new Worker(\"./worker1.js\", { type: \"module\" });\nconst worker2 = new Worker(\"./worker2.js\", { type: \"module\" });\n\nworker1.postMessage({ hereIsYourPort: port1 }, [port1]);\nworker2.postMessage({ hereIsYourPort: port2 }, [port2]);\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-007",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "As a practical example, we implement a number-guessing game. `main.js` defines a secret number, and `worker.js` tries to guess it. Each time, `main.js` tells `worker.js` whether the guess is correct, too low, or too high, and the worker adjusts its guess. Here's how `main.js` can receive guesses from the worker using MessageEvent.data, and provide feedback using `port1.postMessage()`:\n\n```js\n// -- main.js --\nconst secretNumber = 63;\n\nport1.addEventListener(\"message\", (e) => {\n  const workerGuess = e.data;\n  console.log(\"Worker guessed:\", workerGuess);\n  if (workerGuess < secretNumber) {\n    port1.postMessage(\"Too low\");\n  } else if (workerGuess > secretNumber) {\n    port1.postMessage(\"Too high\");\n  } else {\n    port1.postMessage(\"Correct\");\n    console.log(\"Worker successfully guessed the secret number!\");\n  }\n});\n```\n\nAnd here's how the worker can submit guesses to `main.js` and adjust based on the feedback from it:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-008",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "And here's how the worker can submit guesses to `main.js` and adjust based on the feedback from it:\n\n```js\n// -- worker.js --\nlet low = 0;\nlet high = 100;\nlet lastGuess = Math.floor((low + high) / 2);\n\n// First guess submitted immediately after initialization\nport.postMessage(lastGuess);\nport.addEventListener(\"message\", (e) => {\n  const feedback = e.data;\n  if (feedback === \"Correct\") {\n    console.log(\"Yay\");\n    return;\n  }\n  if (feedback === \"Too low\") {\n    low = lastGuess + 1;\n  } else if (feedback === \"Too high\") {\n    high = lastGuess - 1;\n  }\n  if (low > high) {\n    throw new Error(\n      \"Sorry, the feedback from main.js is inconsistent and I suspect main is cheating\",\n    );\n  }\n  lastGuess = Math.floor((low + high) / 2);\n  port.postMessage(lastGuess);\n});\n\nport.start();\n```\n\nIf you run this in a browser, both the worker and the main thread will output to the same DevTools console, so you will see the output as:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-009",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Communication via messages",
+    "texto": "If you run this in a browser, both the worker and the main thread will output to the same DevTools console, so you will see the output as:\n\n```plain\nWorker guessed: 50 main.js\nWorker guessed: 75 main.js\nWorker guessed: 62 main.js\nWorker guessed: 68 main.js\nWorker guessed: 65 main.js\nWorker guessed: 63 main.js\nWorker successfully guessed the secret number! main.js\nYay worker.js\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-010",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "### Sending messages by copying or transferring\n\nYou can pass many kinds of JavaScript values to `postMessage`. In the number-guessing example, we pass numbers for guesses, strings for feedback, and objects for the `MessagePort`. By default, each agent has its own [memory space](/en-US/docs/Web/JavaScript/Reference/Execution_model#agent_execution_model), so when an object is sent from one heap to another, a copy of it is created in the target heap. The copy uses the [structured clone algorithm](/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm), which only supports a fixed set of data types. When you attempt to copy an unsupported object, a DOMException is thrown.\n\n![Two agents, an HTML page and a worker, each contain a heap with one object. An arrow labeled postMessage() points from the object in the page's heap to the object in the worker's heap.](message-copy-diagram.svg)"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-011",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "Copying an object allows the sender and the recipient to independently manipulate the object without affecting the other. The downside is that the object is re-constructed in the recipient's scope, which means:\n\n- It's not tethered to the original creator, so MessagePort can't work (indeed, if you read the list of [serializable objects](/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm#supported_types), you can see that `MessagePort` is not listed here).\n- There are two copies of the same data, which increases memory usage.\n\nTo solve these problems, instead of copying objects, you can pass them by _transferring_ instead. Transferring an object uses a slightly different algorithm for constructing it in the target realm, and marks it as _detached_ in the source realm. The source object still exists, but its transferred resource is now available through the new object in the target realm:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-012",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "![An HTML page and a worker each contain a heap. The original object in the page's heap is gray with a dashed border and labeled Detached. An arrow labeled Transfer points to a green object in the worker's heap.](message-transfer-diagram.svg)\n\nTo transfer an object, you still pass it (or other objects containing it) to `postMessage()`. The second parameter of `postMessage()` takes a list of objects inside the message that should be transferred instead of copied. This explains the following line in the number guessing game:\n\n```js\nworker.postMessage({ hereIsYourPort: port2 }, [port2]);\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-013",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "```js\nworker.postMessage({ hereIsYourPort: port2 }, [port2]);\n```\n\nThe whole object `{ hereIsYourPort: port2 }` is copied as usual and can be used in both agents, though it isn't assigned to a variable in the sender, so it will be immediately dropped over there. The `port2` resource is taken over by the new object in the worker agent, while the source instance is marked as detached. The effects of detachment depend on the object type, but generally operations either throw an error or do nothing. For a `MessagePort`, the original object loses its connection to the other port."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-014",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "Other than `MessagePort`, another widely-used transferable object is ArrayBuffer, which happens to be both copyable and transferable. When an `ArrayBuffer` is copied, the source and recipient each hold an independent copy, and mutations on one side do not affect the other. When an `ArrayBuffer` is transferred, it is again marked as _detached_. A detached array buffer still exists as an object, but no longer provides access to the underlying memory. This means that:\n\n- byteLength becomes `0` (in both the buffer and the associated typed array views).\n- Methods, such as resize() and slice(), throw a TypeError when invoked. The associated typed array views' methods also throw a `TypeError`.\n\nYou can check whether an `ArrayBuffer` is detached via its detached property.\n\nIn pure JavaScript, you can also transfer the ownership of memory from one `ArrayBuffer` to another using its transfer() or transferToFixedLength() method."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-015",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Communication between two agents > Sending messages by copying or transferring",
+    "texto": "```js\nconst buffer1 = new ArrayBuffer(1024);\nconsole.log(buffer1.detached); // false\nconsole.log(buffer1.byteLength); // 1024\n\nconst buffer2 = buffer1.transfer();\nconsole.log(buffer1.detached); // true\nconsole.log(buffer1.byteLength); // 0\nconsole.log(buffer2.byteLength); // 1024\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-016",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer",
+    "texto": "## Sharing memory with SharedArrayBuffer\n\nOther than copying and transferring, there's a third model of data passing: _sharing_. In sharing, both sides hold an object that shares the underlying memory. Memory sharing is available only to the SharedArrayBuffer object. The sender and recipient still hold distinct instances of the `SharedArrayBuffer` object, but they represent pointers to the same memory span and mutations on one side are visible to the other side.\n\n![An HTML page and a worker each contain a heap with a SharedArrayBuffer object. A dashed, double-headed arrow labeled Sharing connects the objects, which refer to the same underlying memory.](message-sharing-diagram.svg)"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-017",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Enabling shared memory",
+    "texto": "### Enabling shared memory\n\nMemory sharing isn't inherently risky; however, it allows implementing a high-precision clock (we won't go into the details here), which was revealed to enable [Spectre](<https://en.wikipedia.org/wiki/Spectre_(security_vulnerability)>) attacks. In response to this, browsers restrict shared memory access to [cross-origin isolated](/en-US/docs/Web/API/Window/crossOriginIsolated) websites only.\n\n> [!NOTE]\n> If you are using Node.js for this tutorial (which means you had been adapting the previous examples to Node-specific APIs), you can ignore this section, because shared memory is available by default.\n\nIf you are using a local HTTP server to experiment with these examples, you must make your website cross-origin isolated, for example by sending the following headers:\n\n```http\nCross-Origin-Embedder-Policy: require-corp\nCross-Origin-Opener-Policy: same-origin\n```\n\nAfter you do this, you can perform the following checks to confirm that shared memory is enabled:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-018",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Enabling shared memory",
+    "texto": "After you do this, you can perform the following checks to confirm that shared memory is enabled:\n\n```js\nconsole.log(window.crossOriginIsolated); // true\nconsole.log(\"SharedArrayBuffer\" in window); // true\n```\n\nNow you can share memory, but only within an [agent cluster](/en-US/docs/Web/JavaScript/Reference/Execution_model#agent_clusters_and_memory_sharing)—you can't share memory with agents outside of its cluster, even when they have a message channel. A window and its dedicated worker are in the same cluster, so our examples will work fine."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-019",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Using a shared buffer",
+    "texto": "### Using a shared buffer\n\nThe `SharedArrayBuffer` (SAB) interface is mostly identical to `ArrayBuffer`. You can construct a `SharedArrayBuffer`, which allocates the specified number of bytes.\n\n```js\nconst sab = new SharedArrayBuffer(1024);\n```\n\nYou can read and write the memory contents by constructing a [view](/en-US/docs/Web/JavaScript/Guide/Typed_arrays#views), such as a Int8Array.\n\n```js\nconst int8 = new Int8Array(sab);\nint8[0] = 63;\n```\n\nYou can create a [slice](/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer/slice) of the SAB, which allocates a new shared memory span and copies its contents.\n\n```js\nconst sab2 = sab.slice();\n// Entire sab is copied\nconst int82 = new Int8Array(sab2);\nconsole.log(int82[0]); // 63\n```\n\nThere are several differences between `SharedArrayBuffer` and `ArrayBuffer` (other than memory-sharing behavior, of course):"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-020",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Using a shared buffer",
+    "texto": "There are several differences between `SharedArrayBuffer` and `ArrayBuffer` (other than memory-sharing behavior, of course):\n\n- Resizable SABs can only be _grown_, while normal resizable buffers can both be grown and shrunk.\n- SABs cannot be transferred/detached.\n\nTo create a resizable/growable SAB, pass the `maxByteLength` option specifying the maximum length it's allowed to grow to. Then, you can use [`grow()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer/grow).\n\n```js\nconst sabResizable = new SharedArrayBuffer(1024, { maxByteLength: 2048 });\nconsole.log(sabResizable.byteLength); // 1024\n\nsabResizable.grow(2000);\nconsole.log(sabResizable.byteLength); // 2000\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-021",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Posting SharedArrayBuffers",
+    "texto": "### Posting SharedArrayBuffers\n\n`SharedArrayBuffer` objects are always shared when passed to `postMessage()` (as long as the security requirements are met); no extra options are necessary. Both sides can mutate this memory span and observe the other side's mutations. You can also pass a view of a `SharedArrayBuffer` directly—the view and the `buffer` object are both copied, but the underlying memory span is still shared.\n\nIn the following examples, we'll share a buffer between `main.js` and `worker.js` together with the message port. Replace the line in `main.js`:\n\n```js\nworker.postMessage({ hereIsYourPort: port2 }, [port2]);\n```\n\nWith:\n\n```js\nconst sab = new SharedArrayBuffer(1024);\nworker.postMessage({ hereIsYourPort: port2, andHereIsOurSAB: sab }, [port2]);\n```\n\nAnd inside `worker.js`, replace the initial reception code with:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-022",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Posting SharedArrayBuffers",
+    "texto": "And inside `worker.js`, replace the initial reception code with:\n\n```js\nconst { port, sab } = await new Promise((resolve, reject) => {\n  self.addEventListener(\n    \"message\",\n    (e) => {\n      const port = e.data.hereIsYourPort;\n      if (!(port instanceof MessagePort)) {\n        reject(new Error(\"I'm expecting a dedicated port\"));\n        return;\n      }\n      const sab = e.data.andHereIsOurSAB;\n      if (!(sab instanceof SharedArrayBuffer)) {\n        reject(new Error(\"I'm expecting a shared array buffer\"));\n        return;\n      }\n      resolve({ port, sab });\n    },\n    { once: true },\n  );\n});\n```\n\nTo verify that this setup works, try coordinating a short write-read exchange using a message. The worker immediately updates the `SharedArrayBuffer` and posts a message to the main thread. The main thread receives that message and reads the new value. We'll talk about more efficient communications later."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-023",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Sharing memory with SharedArrayBuffer > Posting SharedArrayBuffers",
+    "texto": "```js\n// -- main.js --\nconst int8 = new Int8Array(sab);\n\nport1.addEventListener(\"message\", (e) => {\n  console.log(int8[0]); // 63\n});\n```\n\n```js\n// -- worker.js --\nconst int8 = new Int8Array(sab);\nint8[0] = 63;\nport.postMessage(\"I've modified the memory. Please check\");\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-024",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics",
+    "texto": "## Accessing shared memory with Atomics\n\nIn the example above, we use a message to force the following order:\n\n1. Worker writes to memory\n2. Worker posts message\n3. Main agent receives message and runs event listener\n4. Main agent reads memory\n\nThe problem with event-based coordination is that events are asynchronous: the time between steps 2 and 3 is dependent on the browser's event loop. In this case, you might as well pass values back and forth without relying on shared memory. The advantage of shared memory is exactly that you can (mostly) communicate synchronously, without yielding the job queue to other async tasks.\n\nIn a single agent, the [run-to-completion](/en-US/docs/Web/JavaScript/Reference/Execution_model#run-to-completion) semantics ensure well-behaved effect ordering with respect to multiple synchronous jobs:\n\n```js\nconst promise = Promise.resolve();\nlet i = 0;\npromise.then(() => {\n  i += 1;\n  console.log(i);\n});\npromise.then(() => {\n  i += 1;\n  console.log(i);\n});\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-025",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics",
+    "texto": "Here, the overall order is always `i += 1; console.log(i); i += 1; console.log(i);` and never `i += 1; i += 1; console.log(i); console.log(i);`.\n\nThere aren't such guarantees when the synchronous jobs belong to different agents. In the example below, the worker sends the main agent a `started` message and immediately starts incrementing the shared integer in a loop. Upon receipt of the message, the main agent runs the same loop at the same time. When the worker finishes, it sends a `finished` message, and the main agent logs the final value.\n\n```js\n// -- main.js --\nconst i = new Int32Array(sab, 0, 1);\n\nport1.addEventListener(\"message\", ({ data }) => {\n  if (data === \"started\") {\n    for (let n = 0; n < 10_000_000; n++) {\n      i[0] += 1;\n    }\n  } else if (data === \"finished\") {\n    console.log(i[0]); // Usually less than 20000000\n  }\n});\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-026",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics",
+    "texto": "```js\n// -- worker.js --\nconst i = new Int32Array(sab, 0, 1);\n\nport.postMessage(\"started\");\nfor (let n = 0; n < 10_000_000; n++) {\n  i[0] += 1;\n}\nport.postMessage(\"finished\");\n```\n\nBecause messages to a port are delivered in order, the `finished` handler always runs after the main agent's own loop has completed, so both agents have finished counting by the time the value is logged. Still, the logged value is probably less than `20000000`, and it differs between runs. This is because `i[0] += 1` is not a single step: it reads `i[0]`, adds 1, and writes the result back. There are at least two orders possible; the first one, which doesn't lose an increment, is:\n\n1. `main.js` reads `i[0]` as `currentI`\n2. `main.js` writes `i[0] = currentI + 1`\n3. `worker.js` reads `i[0]` as `currentI + 1`\n4. `worker.js` writes `i[0] = currentI + 2`\n\nThe second one, which loses an increment, is:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-027",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics",
+    "texto": "The second one, which loses an increment, is:\n\n1. `main.js` reads `i[0]` as `currentI`\n2. `worker.js` reads `i[0]` as `currentI`\n3. `main.js` writes `i[0] = currentI + 1`\n4. `worker.js` writes `i[0] = currentI + 1`\n\nTo solve this problem, we must use a mechanism to ensure execution order across agents, so a statement in `worker.js` cannot execute until a statement in `main.js` finishes and its effect becomes observable, and vice versa. Methods from the Atomics namespace provide this capability."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-028",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "### Reading and writing\n\nThe most basic `Atomics` primitives are Atomics.load() and Atomics.store(), which read and write at a particular index, respectively. They can be used with any signed or unsigned integer arrays (except `Uint8ClampedArray`).\n\nThe problem with the index read/write syntax is that the effect of a write is not required to be observable immediately to other agents. Consider the following indexed read/write:\n\n```js\n// -- main.js --\nconst a = new Int32Array(sab);\na[0] = 63;\nconsole.log(\"Main:\", a[1]);\n```\n\n```js\n// -- worker.js --\nconst a = new Int32Array(sab);\na[1] = 15;\nconsole.log(\"Worker:\", a[0]);\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-029",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "```js\n// -- worker.js --\nconst a = new Int32Array(sab);\na[1] = 15;\nconsole.log(\"Worker:\", a[0]);\n```\n\nTheoretically, no matter how these operations are ordered, as long as each agent executes its code in order, at least one log entry must be non-`0` (try listing all possible orderings of the four statements, with the constraint that `a[0] = 63` is before `console.log(a[1])`, and `a[1] = 15` is before `console.log(a[0])`!). However, in reality, both logs may print 0. This may arise from the following order:\n\n1. `main.js` reads `a[1]` as `0`.\n2. `worker.js` reads `a[0]` as `0`.\n3. `main.js` writes `a[0] = 63`.\n4. `worker.js` writes `a[1] = 15`.\n5. `main.js` and `worker.js` execute their `console.log` using already-retrieved `a[1]` and `a[0]` values, respectively."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-030",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "Note how the expressions that read `a[1]` and `a[0]`, which come towards the end of the source code, are reordered to be executed before the `a[0] = 63` and `a[1] = 15` statements. This kind of instruction reordering can happen in both the JavaScript compiler and the CPU in order to optimize consecutive memory operations. Within each single agent, this ordering perfectly preserves the sequential-execution guarantees you would expect. For example, for `main.js`, the `a[0] = 63` write is never read back, so it's perfectly fine to reorder it after the `a[1]` read. However, this causes problems with multiple agents.\n\nWith `Atomics.load()` and `Atomics.store()`, you explicitly tell the compiler and the CPU that such reordering is not permitted, and the order of memory read/write must be consistent with the order of JavaScript code execution.\n\n```js\n// -- main.js --\nconst a = new Int32Array(sab);\nAtomics.store(a, 0, 63);\nconsole.log(\"Main:\", Atomics.load(a, 1));\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-031",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "```js\n// -- main.js --\nconst a = new Int32Array(sab);\nAtomics.store(a, 0, 63);\nconsole.log(\"Main:\", Atomics.load(a, 1));\n```\n\n```js\n// -- worker.js --\nconst a = new Int32Array(sab);\nAtomics.store(a, 1, 15);\nconsole.log(\"Worker:\", Atomics.load(a, 0));\n```\n\nHere, although you may still see `0` in one of the logs (for example, because the main `load` happens before the worker `store`), they are guaranteed to never both be `0`.\n\n> [!NOTE]\n> If you want to go further and guarantee that both new values are observed, you need to make both agents [wait](#waiting_and_notifying) before the `Atomics.load()` call, such as using a `while (Atomics.load(a, 1) === 0);` loop."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-032",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "Furthermore, atomic load/store operations establish a partial ordering for other _non-atomic_ read/write operations. Specifically, if agent A runs `Atomics.store()`, and then agent B reads the same value with `Atomics.load()`, then all non-atomic writes executed by A before the atomic store must also become observable to all non-atomic reads executed by B after the atomic load. This essentially create a \"synchronization point\" between two threads, much like a `message` event. For example:\n\n```js\n// -- main.js --\na[0] = 63;\n// Set a \"Ready\" flag in a[1]; assume initially it's not 1.\nAtomics.store(a, 1, 1);\n```\n\n```js\n// -- worker.js --\n// Spin until a[1] receives the \"Ready\" flag\nwhile (Atomics.load(a, 1) !== 1);\nconsole.log(a[0]); // 63\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-033",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "```js\n// -- worker.js --\n// Spin until a[1] receives the \"Ready\" flag\nwhile (Atomics.load(a, 1) !== 1);\nconsole.log(a[0]); // 63\n```\n\n> [!NOTE]\n> Within a single agent, the `worker.js` code would definitely be a bug because it's not possible for `a[1]` to have changed in the loop if the loop is never updating the value. Many synchronous infinite loops only make sense with shared memory!\n>\n> In [Waiting and notifying](#waiting_and_notifying), we'll see how to make this code slightly more performant and less like a bug.\n\nThe only possible order is the following:\n\n1. `main.js` writes `a[0] = 63`. `worker.js` keeps spinning in the `while` loop because `a[1]` isn't the right value.\n2. `main.js` stores `a[1]` as `1`.\n3. `worker.js` loads the new `a[1]` value and exits the `while` loop.\n4. `worker.js` reads `a[0]` as `63`."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-034",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Reading and writing",
+    "texto": "We have successfully established an ordering from 1 to 4 with the help of the store/load pair, so `worker.js` can observe the new value of `a[0]` written by `main.js`, despite not using atomic operations."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-035",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Atomic updates",
+    "texto": "### Atomic updates\n\nThe next set of operations directly replace several [compound assignment](/en-US/docs/Web/JavaScript/Reference/Operators#assignment_operators) operators. As we already demonstrated, the `+=` operator is not atomic: other instructions may execute between the read and the write, causing the final write to not write the value you expect. To fix this, you can replace it with Atomics.add():\n\n```js\n// -- main.js --\nconst i = new Int32Array(sab, 0, 1);\n\nport1.addEventListener(\"message\", ({ data }) => {\n  if (data === \"started\") {\n    for (let n = 0; n < 10_000_000; n++) {\n      Atomics.add(i, 0, 1);\n    }\n  } else if (data === \"finished\") {\n    console.log(i[0]); // Guaranteed 20000000\n  }\n});\n```\n\n```js\n// -- worker.js --\nconst i = new Int32Array(sab, 0, 1);\n\nport.postMessage(\"started\");\nfor (let n = 0; n < 10_000_000; n++) {\n  Atomics.add(i, 0, 1);\n}\nport.postMessage(\"finished\");\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-036",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Atomic updates",
+    "texto": "The only difference from the previous data-race example is that we've replaced both `i[0] += 1` statements with `Atomics.add(i, 0, 1)`. But now, not only does it have the same \"sequentially consistent\" guarantee of `load`/`store`, but each block of read-modify-write sequence is also guaranteed to be atomic, so there are two atomic blocks that can be freely ordered but never interleaved:\n\n1. Atomic block:\n   1. `main.js` reads `i[0]` as `currentI`\n   2. `main.js` writes `i[0] = currentI + 1`\n2. Atomic block:\n   1. `worker.js` reads `i[0]` as `currentI + 1`\n   2. `worker.js` writes `i[0] = currentI + 2`\n\nA few other compound assignment operators have their respective `Atomics` methods:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-037",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Atomic updates",
+    "texto": "A few other compound assignment operators have their respective `Atomics` methods:\n\n| Operator | Method |\n| ----------------------------------------------------------------------------- | --------------------------- |\n| [`+=`](/en-US/docs/Web/JavaScript/Reference/Operators/Addition_assignment) | Atomics.add() |\n| [`-=`](/en-US/docs/Web/JavaScript/Reference/Operators/Subtraction_assignment) | Atomics.sub() |\n| [`&=`](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_AND_assignment) | Atomics.and() |\n| [`\\|=`](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_OR_assignment) | Atomics.or() |\n| [`^=`](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_XOR_assignment) | Atomics.xor() |\n\nIf your operation does not correspond to one of the methods above, you can still use the general Atomics.compareExchange() method instead. This method is a replacement for the following sequence:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-038",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Atomic updates",
+    "texto": "```js\nconst oldValue = array[index];\nif (oldValue === expectedValue) {\n  array[index] = newValue;\n}\nreturn oldValue;\n```\n\nFor example, if you have an operation `array[index] *= multiplier`, you can make it atomic using the following:\n\n```js\nfunction atomicMultiply(array, index, multiplier) {\n  let oldValue = Atomics.load(array, index);\n\n  while (true) {\n    const observed = Atomics.compareExchange(\n      array,\n      index,\n      oldValue,\n      oldValue * multiplier,\n    );\n\n    if (observed === oldValue) {\n      return oldValue;\n    }\n\n    oldValue = observed;\n  }\n}\n```\n\nThis function spins in a loop. Each time, it tries to write `oldValue * multiplier`, on the condition that at the time of its atomic block, the value at that index is still `oldValue`. If the value has changed, it re-attempts with the new `oldValue`.\n\nThere's also an unconditional exchange method, Atomics.exchange(). This method is a replacement for the following sequence:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-039",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Accessing shared memory with Atomics > Atomic updates",
+    "texto": "There's also an unconditional exchange method, Atomics.exchange(). This method is a replacement for the following sequence:\n\n```js\nconst oldValue = array[index];\narray[index] = newValue;\nreturn oldValue;\n```\n\nUse this method when you want to reset some memory while obtaining its value at the time of reset. For example, it can be used for a clock:\n\n```js\n// -- worker.js --\nwhile (true) {\n  Atomics.add(a, 0, 1);\n}\n```\n\n```js\n// -- main.js --\nconst ticksSinceLastCheck = Atomics.exchange(a, 0, 0);\n// ticksSinceLastCheck records how many times the worker has spun.\n```\n\nIf you split this into a `load` and a `store` operation, then the worker may have performed another `add` in the meantime, which is silently dropped."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-040",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "## Waiting and notifying\n\nIn the examples above, wherever an agent is waiting on another agent to complete its operation, we use an infinite loop, like the `while (Atomics.load(a, 1) !== 1);` example. This is called [busy waiting](https://en.wikipedia.org/wiki/Busy_waiting). Essentially, it blocks the entire thread from executing other jobs, until some other thread writes the value it expects. You can make this slightly more efficient by calling Atomics.pause() inside the `while` loop. This method may tell the CPU to allocate fewer resources because it's just waiting and not actually doing computation, without asking the CPU to be immediately yielded to other threads.\n\n```js\n// -- worker.js --\nwhile (Atomics.load(a, 1) !== 1) {\n  Atomics.pause();\n}\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-041",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "```js\n// -- worker.js --\nwhile (Atomics.load(a, 1) !== 1) {\n  Atomics.pause();\n}\n```\n\nAlternatively, you can change it to an explicit notification-based system while still keeping it sync. The Atomics.wait() and Atomics.notify() methods allow you to do so—the waiting thread doesn't have to keep checking the value; the writing thread notifies it whenever the writing is done.\n\n> [!NOTE]\n> Unlike the previously-introduced methods, `wait()`, `waitAsync()`, and `notify()` can only operate on `Int32Array` and `BigInt64Array` views.\n\nHere, the `worker.js` thread is halted if `a[1] === 0`.\n\n```js\n// -- worker.js --\nAtomics.wait(a, 1, 0);\nconsole.log(a[0]);\n```\n\nIt stays halted until another thread—in our case, `main.js`—notifies it:\n\n```js\n// -- main.js --\na[0] = 63;\nAtomics.store(a, 1, 1);\nAtomics.notify(a, 1);\n```\n\nSome important notes to call out:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-042",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "Some important notes to call out:\n\n- `Atomics.wait()` also blocks the thread from executing other jobs. On the web, the main thread cannot be blocked, so calling `Atomics.wait()` throws an error there.\n- `Atomics.wait()` returns whenever it has been notified, regardless of whether `a[1]` has actually changed.\n- Other than checking the initial value, the memory index that `store` and `wait` operate on is entirely arbitrary: they do not care what that value actually represents. The index serves as the ID of the list of waiting agents. The initial flag check ensures that if the worker `wait` happens after `notify` is already called, the `wait` continues immediately instead of sleeping forever, so you should set and only set `a[1]` to `1` (representing \"Ready\" in our case) immediately before calling `notify`.\n\nYou can also specify a `timeout`, after which the thread resumes despite not receiving a notification:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-043",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "You can also specify a `timeout`, after which the thread resumes despite not receiving a notification:\n\n```js\n// -- worker.js --\nconst result = Atomics.wait(a, 1, 0, 100); // Wait about 100ms\nif (result === \"timed-out\") {\n  // Decide what to do here: wait again? Throw an error?\n  // Change to an asynchronous wait instead?\n} else {\n  // result can be either \"not-equal\" - i.e., a[1] is already \"Ready\"\n  // without waiting or \"ok\" - i.e., some other thread notified it\n  console.log(a[0]);\n}\n```\n\nThe Atomics.waitAsync() method provides the same functionality as `wait()`, but in the form of a promise, thus allowing other asynchronous jobs to proceed in the meantime."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-044",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "```js\n// -- main.js --\nconst result = Atomics.waitAsync(a, 1, 0, 100); // Wait about 100ms\nif (!result.async) {\n  // Already ready\n  // (Note: because timeout is not 0, result.value is always \"not-equal\")\n  console.log(a[0]);\n} else {\n  const resultValue = await result.value;\n  if (resultValue === \"ok\") {\n    console.log(a[0]);\n  } else {\n    // resultValue is \"timed-out\" here; decide what to do\n  }\n}\n```\n\nYou must carefully weigh the impacts of the three waiting mechanisms:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-045",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "You must carefully weigh the impacts of the three waiting mechanisms:\n\n- Busy waiting blocks the thread without yielding the CPU. When it finishes, the CPU can immediately resume without [context switching](https://en.wikipedia.org/wiki/Context_switch), but while it's spinning, this core is occupied and cannot take other jobs (although the operating system may decide to schedule in some other thread if the current thread has used the CPU for too long). This is the fastest mechanism when you expect the wait to be very short, even shorter than the time taken by two context switches.\n- Synchronous `Atomics.wait()` blocks the thread but yields the CPU. The CPU core can take other threads and may need to context switch when this thread continues. This is the most efficient mechanism when you expect the wait to be longer than two context switches and it might be better to let other threads use the CPU in the meantime, but you prefer to keep the code synchronous."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-046",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Waiting and notifying",
+    "texto": "- Asynchronous `Atomics.waitAsync()` uses normal promise semantics: the code that waits for its completion comes back as another job in the agent, but other code in the same thread keeps executing. This is useful when the current thread has other jobs that are equally important and must proceed in the meantime, such as the main thread, which needs to render the page and respond to user interactions."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-047",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns",
+    "texto": "## Useful shared memory patterns\n\nLet's look at a few common techniques and concepts for ensuring the performance and correctness of multi-threading.\n\nA shared memory protocol needs to answer these questions:\n\n- Who may access each part of the memory?\n- Which operations must happen together without interleaving operations from other threads?\n- How does an agent know that data is ready to read or safe to overwrite?\n- How much work does the protocol require when an agent is working alone, and what happens when many agents compete for access?"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-048",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "### Locks and mutexes\n\nA [_lock_](<https://en.wikipedia.org/wiki/Lock_(computer_science)>), also called a _mutex_ (for \"mutual exclusion\"), is a mechanism that ensures that while a thread has access to a particular resource, no other thread can have access to the same resource. Each thread acquires the lock before accessing protected data and releases it afterwards. The code between acquisition and release is called a _critical section_.\n\n> [!NOTE]\n> A [_futex_](https://en.wikipedia.org/wiki/Futex) is short for a \"fast user-space mutex\", but somewhat confusingly, it is not a mutex—it is a waiting mechanism that can be used to implement a mutex. In JavaScript, futexes are the only built-in waiting mechanism, provided by `Atomics.wait()`/`Atomics.waitAsync()` and `Atomics.notify()`; our mutex examples build upon this mechanism."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-049",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "A mutex is merely a protocol and does not physically prevent another thread from accessing the memory. As long as the protocol is upheld, different threads will never have overlapping critical sections, thus protecting a whole sequence of operations without making each individual read and write atomic.\n\nFor example, create a buffer with space for a lock and a value. In our protocol, each participating agent will create an `Int32Array` view where the first element represents the lock (`1` means unlocked, `0` means locked) and the second holds the protected data.\n\n```js\nconst sab = new SharedArrayBuffer(8);\nconst shared = new Int32Array(sab);\nshared[0] = 1;\n```\n\nHere's how one participating agent may implement that protocol. When an agent calls `lock()` to try to acquire the lock:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-050",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "- `Atomics.compareExchange()` is called, attempting to set the first element to `0` (locked), but only if it's currently `1` (available).\n- If that fails—i.e., when it's already `0` because another agent is holding the lock—`Atomics.wait()` puts the caller to sleep, provided the lock still contains `0` (the lock may have been released between `compareExchange()` and `wait()`).\n- The agent will only wake up when the agent currently holding the lock calls `unlock()`, which both resets the lock element to `1` and wakes the earliest waiting agent in the queue with `Atomics.notify()`.\n- After waking, the agent tries to acquire the lock again, but it may still fail if there's a newcomer (for example, if the releasing agent immediately calls `lock()` again) who got the lock first, in which case this agent goes back to sleep again due to the `while()` loop.\n- The loop only exits when lock acquisition succeeds."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-051",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "```js\nfunction lock() {\n  while (Atomics.compareExchange(shared, 0, 1, 0) !== 1) {\n    Atomics.wait(shared, 0, 0);\n  }\n}\n\nfunction unlock() {\n  Atomics.store(shared, 0, 1);\n  Atomics.notify(shared, 0, 1);\n}\n```\n\nHere's how the lock-unlock pair can be called. The critical section must be wrapped in a try...finally block, with `unlock()` called in `finally`, so the lock is released even if the critical section throws an exception:\n\n```js\nlock();\ntry {\n  shared[1] *= 2;\n  shared[1] += 1;\n} finally {\n  unlock();\n}\n```\n\nAlthough the critical section uses ordinary indexed read/write, other agents will never observe stale values, because the atomic operations in `lock()`/`unlock()` establish a sequentially-consistent ordering.\n\nOne mutex around all shared data is a straightforward starting point, but it serializes all protected work. If agents can operate on independent regions, giving those regions separate locks—or assigning each region to a single writer—can allow more concurrency."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-052",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "This simple mutex has multiple opportunities for improvement:\n\n- What if an agent accidentally calls `unlock()` when the lock wasn't actually held by it?\n  - : We can solve this by replacing the boolean flag with a unique ID for each agent, so `unlock()` only proceeds if the ID in the lock matches the agent ID.\n- What if an agent accidentally calls `lock()` when it's already holding the lock (this is called _re-entry_)? This would cause it to wait on itself indefinitely, and all other agents waiting for the lock will also never get it.\n  - : We can solve this by making `lock()` only wait if the owner ID in the lock doesn't match the current ID.\n\n    > [!NOTE]\n    > Re-entry is commonly seen in nested function calls; for example if a critical section calls another function that also tries to establish a critical section using the same lock. If the lock is non-reentrant (it doesn't implement this mechanism), then each agent must ensure that the critical section is never re-entered."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-053",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Locks and mutexes",
+    "texto": "- What if the agent that re-enters the lock calls `unlock()`? This would cause the lock to be released early, despite there being another `lock()` call that expects the lock to still be held.\n  - : We need to add a counter that increments on each `lock()` and decrements on each `unlock()`, and only actually release the lock when the counter reaches zero.\n- What if the waiting agent always loses to a newcomer and never gets the lock?\n  - : We need some scheduling mechanism to ensure that the newcomer doesn't jump the queue."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-054",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Spinlocks",
+    "texto": "### Spinlocks\n\nIn the example above, an agent waiting for the lock goes to sleep and requires the other agent to notify it with `unlock()`. This is efficient when contention is high, because the lock may not be acquired quickly and it's best to yield the CPU to other processes not needing the lock. But when contention is low, scheduling the thread in and out of the CPU creates extra overhead compared to just occupying the CPU while waiting.\n\nA _spinlock_ uses busy waiting instead of putting contenders to sleep. To turn the previous mutex into a spinlock, replace its functions with:\n\n```js\nfunction lock() {\n  while (Atomics.compareExchange(shared, 0, 1, 0) !== 1) {\n    Atomics.pause();\n  }\n}\n\nfunction unlock() {\n  Atomics.store(shared, 0, 1);\n}\n```\n\nThe `Atomics.pause()` here is just a performance hint to the CPU. You can remove it and still keep the same functionality."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-055",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Spinlocks",
+    "texto": "The `Atomics.pause()` here is just a performance hint to the CPU. You can remove it and still keep the same functionality.\n\n> [!WARNING]\n> Using spinlocking on the main thread is not recommended, as it will freeze the entire page. In general, unless designed very carefully, spinlocks may not actually be more performant than a regular wait.\n\nSometimes, whether contention is high or low is not for you to decide while writing the code. The same code may run when there are only two contenders and busy-waiting is more efficient, or when there are a thousand contenders and it must use a regular wait. In this case, you can use a hybrid approach, which is to first spin for a little while (say, 10 iterations), and if the lock is still not acquired, then call `Atomics.wait()`. There's an example on the Atomics.pause() page."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-056",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Semaphores",
+    "texto": "### Semaphores\n\nA mutex only allows one agent to access the resource at a time; a [_semaphore_](<https://en.wikipedia.org/wiki/Semaphore_(programming)>), on the other hand, generalizes that to allow up to a specified number of simultaneous agents.\n\nTo implement this, the shared memory maintains a count of available _permits_: acquiring a permit decrements the count, releasing one increments it, and an agent waits if no permits are available.\n\n```js\nconst sab = new SharedArrayBuffer(4);\nconst permits = new Int32Array(sab);\npermits[0] = 3;\n```\n\nEach worker creates its own view of that buffer and uses the following functions:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-057",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Semaphores",
+    "texto": "Each worker creates its own view of that buffer and uses the following functions:\n\n```js\nconst permits = new Int32Array(sab);\n\nfunction acquire() {\n  while (true) {\n    const available = Atomics.load(permits, 0);\n    if (available === 0) {\n      Atomics.wait(permits, 0, 0);\n    } else if (\n      Atomics.compareExchange(permits, 0, available, available - 1) ===\n      available\n    ) {\n      return;\n    }\n  }\n}\n\nfunction release() {\n  Atomics.add(permits, 0, 1);\n  Atomics.notify(permits, 0, 1);\n}\n\nacquire();\ntry {\n  // Perform a task that requires one permit.\n} finally {\n  release();\n}\n```\n\nYou might notice that if we set the maximum number of permits to `1`, we arrive at essentially the same code as the mutex example—indeed, our simple mutex is just a _binary semaphore_ (at most 1 permit)."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-058",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Semaphores",
+    "texto": "A semaphore with multiple permits (called a _counting semaphore_) still runs into problems when the concurrent agents try to access the same resource. The goal of a semaphore is to moderate access to a limited resource pool (for example, if there are only 4 available buffers). You still need a separate mechanism to assign these resources to the agents to avoid simultaneous access."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-059",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Avoiding deadlocks",
+    "texto": "### Avoiding deadlocks\n\nA _deadlock_ occurs when agents wait on each other in a cycle, so none can make progress. For example:\n\n1. Agent A acquires lock X.\n2. Agent B acquires lock Y.\n3. Agent A waits to acquire Y, while still holding X.\n4. Agent B waits to acquire X, while still holding Y.\n\n```js\n// -- a.js --\nlockX.lock();\ntry {\n  lockY.lock(); // Waiting for lockY.unlock() in b.js...\n  try {\n    // Work requiring both locks\n  } finally {\n    lockY.unlock();\n  }\n} finally {\n  lockX.unlock();\n}\n```\n\n```js\n// -- b.js --\nlockY.lock();\ntry {\n  lockX.lock(); // Waiting for lockX.unlock() in a.js...\n  try {\n    // Work requiring both locks\n  } finally {\n    lockX.unlock();\n  }\n} finally {\n  lockY.unlock();\n}\n```\n\nNeither agent can reach the code that releases its lock.\n\nWaiting on a lock is just one way to enter a deadlock: two agents may also wait on a message from the other agent, etc."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-060",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Avoiding deadlocks",
+    "texto": "Waiting on a lock is just one way to enter a deadlock: two agents may also wait on a message from the other agent, etc.\n\nPreventing deadlocks requires very high discipline within each agent. For example, when an operation needs multiple locks, the protocol must specify the order in which these locks are acquired. Each agent must make sure that locks are eventually released, especially in case of errors (by using `try...finally`). How such protocols can be enforced at the compiler or static checker level is an active area of research."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-061",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Lock-free algorithms",
+    "texto": "### Lock-free algorithms\n\nLocks are powerful and convenient (when implemented correctly), but they are also a bit heavyweight, especially when there's no contention. For every critical section—which may be as short as a single read/write operation—the mutex above incurs the overhead of an `Atomics.compareExchange()`, an `Atomics.store()`, and—except when using spinlocks—an `Atomics.notify()`.\n\nIn fact, even something as simple as `Atomics.load(uint16, 0)` might need an internal lock! If you think about it, an element in a `Uint16Array` is comprised of two bytes. If an extremely simple CPU only allows reading memory byte-by-byte, it would look like the following (assuming little-endian byte order):\n\n```js\nconst firstByte = uint8[0]; // uint8 is the same memory span viewed as Uint8Array\nconst secondByte = uint8[1];\n\nconst value = firstByte + (secondByte << 8);\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-062",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Lock-free algorithms",
+    "texto": "If another agent writes a new two-byte value between the first and second statements, the final read may combine bytes from the old and new values, rather than being a coherent `uint16` value. This is called a _torn read_. Atomic reads and writes of the same element never tear, because the engine either puts a lock on the bytes of interest or uses native CPU instructions that provide the required atomicity. Locking involves two extra steps (acquisition and release) and can be much slower than a lock-free implementation; whether the former or the latter is used depends on the operating system, CPU architecture, JavaScript engine, etc., as well as the byte size of the operation. To know if atomic operations on a specific byte size in your current environment are implemented without locks, use Atomics.isLockFree().\n\n```js\nAtomics.isLockFree(4); // true: required for 4-byte atomic operations\nAtomics.isLockFree(7); // false: not a supported atomic element size\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-063",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Lock-free algorithms",
+    "texto": "```js\nAtomics.isLockFree(4); // true: required for 4-byte atomic operations\nAtomics.isLockFree(7); // false: not a supported atomic element size\n```\n\nNot all operations are _tear-free_. Read/write on `Int16`, `Uint16`, `Int32`, `Uint32` types never tear, whether using `Atomics` or indexed access. Other data types may tear if you use indexed access, so you need to use `Atomics` to avoid tears, or—for unsupported types like floating point—implement a lock yourself. `Atomics.isLockFree` tells you whether such tear-free guarantee comes from a lock or a native instruction.\n\nYou can also avoid locks in your own code. Recall the atomic multiplication code from above:"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-064",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Lock-free algorithms",
+    "texto": "You can also avoid locks in your own code. Recall the atomic multiplication code from above:\n\n```js\nfunction atomicMultiply(array, index, multiplier) {\n  let oldValue = Atomics.load(array, index);\n\n  while (true) {\n    const observed = Atomics.compareExchange(\n      array,\n      index,\n      oldValue,\n      oldValue * multiplier,\n    );\n\n    if (observed === oldValue) {\n      return oldValue;\n    }\n\n    oldValue = observed;\n  }\n}\n```\n\nThere's no explicit lock here. The agent doesn't actively enforce a critical section; it just repeatedly retries the read-write sequence until there turns out to be no contender in between. This makes the no-contender case as fast as possible, but may retry many times when contention is high."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-065",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Producer–consumer handoff",
+    "texto": "### Producer–consumer handoff\n\nA common case where two threads need to access the same memory is when one is a _producer_ and the other is a _consumer_. With a normal lock, each time, both agents compete for the lock, and if the data isn't ready yet (for example, the producer finds that the consumer hasn't read it, or the consumer finds that the producer hasn't written it; you also need a separate readiness flag to track this), that agent goes back to sleep and lets the other agent take the lock; this is inefficient. The _handoff_ pattern lets two agents take turns, coalescing the lock and the readiness flag into the same protocol.\n\nAgain, we start with a 2-element shared memory. The first element is a state flag: `0` means empty and `1` means full. The second element holds one value.\n\n```js\nconst sab = new SharedArrayBuffer(8);\nconst shared = new Int32Array(sab);\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-066",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Producer–consumer handoff",
+    "texto": "```js\nconst sab = new SharedArrayBuffer(8);\nconst shared = new Int32Array(sab);\n```\n\nThe producer waits while the value slot is \"full\" (i.e., the consumer has not read it). When the slot is \"empty\", it writes the new value and notifies the consumer.\n\n```js\n// -- producer.js --\nfunction produce(value) {\n  while (Atomics.load(shared, 0) !== 0) {\n    Atomics.wait(shared, 0, 1);\n  }\n\n  shared[1] = value;\n  Atomics.store(shared, 0, 1);\n  Atomics.notify(shared, 0, 1);\n}\n\nproduce(63);\nproduce(64);\n```\n\nConversely, the consumer waits while the value slot is \"empty\", and reads the new value when it becomes \"full\".\n\n```js\n// -- consumer.js --\nfunction consume() {\n  while (Atomics.load(shared, 0) !== 1) {\n    Atomics.wait(shared, 0, 0);\n  }\n\n  const value = shared[1];\n  Atomics.store(shared, 0, 0);\n  Atomics.notify(shared, 0, 1);\n  return value;\n}\n\nconsole.log(consume()); // 63\nconsole.log(consume()); // 64\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-067",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Useful shared memory patterns > Producer–consumer handoff",
+    "texto": "This protocol depends on having exactly one producer and one consumer. With multiple producers, two agents could both see an empty slot and overwrite each other's data, so you would still need a mutex among the producers. The same goes for consumers. This is still an improvement over a shared lock among all producers and consumers though: it lets control alternate between the _groups_ of producers and consumers without competition."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-068",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Number-guessing game using shared memory",
+    "texto": "## Number-guessing game using shared memory\n\nTo close off this guide, let's re-implement our [number-guessing game](#communication_via_messages) with this handoff pattern. Both agents alternate between producing and consuming: the worker produces a guess, and the main thread consumes it and produces feedback. They share two integers:\n\n- `shared[0]` indicates whose turn it is: `0` for the worker and `1` for the main thread.\n- `shared[1]` holds either the guess or the feedback, depending on whose turn it is. Feedback is `-1` for \"Too low\", `1` for \"Too high\", and `0` for \"Correct\"."
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-069",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Number-guessing game using shared memory",
+    "texto": "```js\n// -- main.js --\nconst worker = new Worker(\"./worker.js\", { type: \"module\" });\nconst sab = new SharedArrayBuffer(8);\nconst shared = new Int32Array(sab);\nconst secretNumber = 63;\n\n// The turn flag is initially 0, so the worker takes the first turn\nworker.postMessage(sab);\n\n// Wait until the worker has started. The browser may not start the\n// worker until the main thread returns to the event loop.\nawait new Promise((resolve) => {\n  worker.addEventListener(\"message\", resolve, { once: true });\n});\n\nwhile (true) {\n  // Wait until the worker finishes its turn\n  while (Atomics.load(shared, 0) !== 1) {\n    // We use busy waiting here because we expect the worker to come\n    // back very quickly and the main thread can't use Atomics.wait().\n    // In more complex scenarios, you probably want to use Atomics.waitAsync()\n    // to avoid blocking the main thread.\n    Atomics.pause();\n  }\n\n  const workerGuess = shared[1];\n  console.log(\"Worker guessed:\", workerGuess);\n  const feedback ="
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-070",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Number-guessing game using shared memory",
+    "texto": "    workerGuess < secretNumber ? -1 : workerGuess > secretNumber ? 1 : 0;\n\n  shared[1] = feedback;\n  Atomics.store(shared, 0, 0);\n  Atomics.notify(shared, 0, 1);\n\n  if (feedback === 0) {\n    console.log(\"Worker successfully guessed the secret number!\");\n    break;\n  }\n}\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-071",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Number-guessing game using shared memory",
+    "texto": "```js\n// -- worker.js --\nconst sab = await new Promise((resolve) => {\n  self.addEventListener(\"message\", (e) => resolve(e.data), { once: true });\n});\nconst shared = new Int32Array(sab);\nlet low = 0;\nlet high = 100;\n\n// Tell the main thread that the worker has started\nself.postMessage(\"ready\");\n\nwhile (true) {\n  const lastGuess = Math.floor((low + high) / 2);\n  // Worker initiates the handoff here by making a guess\n  shared[1] = lastGuess;\n  Atomics.store(shared, 0, 1);\n  Atomics.notify(shared, 0, 1);\n\n  // Wait until the main agent writes the feedback\n  while (Atomics.load(shared, 0) !== 0) {\n    Atomics.wait(shared, 0, 1);\n  }\n\n  const feedback = shared[1];\n  if (feedback === 0) {\n    console.log(\"Yay\");\n    break;\n  }\n  if (feedback === -1) {\n    low = lastGuess + 1;\n  } else if (feedback === 1) {\n    high = lastGuess - 1;\n  }\n  if (low > high) {\n    throw new Error(\n      \"Sorry, the feedback from main.js is inconsistent and I suspect main is cheating\",\n    );\n  }\n}\n```"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-072",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "Number-guessing game using shared memory",
+    "texto": "This implements the same functionality, and note how both loops are synchronous—this should be much more efficient than passing messages back and forth!"
+  },
+  {
+    "chunk_id": "agent_communication_and_coordination-073",
+    "documento": "agent_communication_and_coordination",
+    "seccion": "See also",
+    "texto": "## See also\n\n- [JavaScript execution model](/en-US/docs/Web/JavaScript/Reference/Execution_model)\n- [Web workers API](/en-US/docs/Web/API/Web_Workers_API)\n- SharedArrayBuffer\n- Atomics\n- Worker.postMessage()"
+  }
+]

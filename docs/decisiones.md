@@ -72,3 +72,12 @@
 - **Cambios respecto del notebook**: base permanente en `data/tickets.db`; tickets sin `AUTOINCREMENT` (con `ON CONFLICT DO NOTHING`, cada reintento "gastaba" un número); `contexto_recuperado` guarda el top-k que no alcanzó el umbral, como pide la consigna; la ruta RAG valida citas.
 - **Limitación conocida**: con Gemini caído, el plan B abre un ticket para cualquier consulta (también "¿cómo va mi ticket?" o un saludo), porque el router no llega a clasificar.
 - **Pendiente**: volver a medir los 10 casos (pass@1, pass^3) sobre `atender_consulta`.
+
+
+
+## Consigna nueva — Chunking por secciones e índice versionado
+
+- **Chunking**: por secciones de MDN y después por párrafos, 1000 caracteres con solapamiento 150. Reemplaza el corte fijo de 800: 645 de 1118 chunks empezaban a mitad de palabra; ahora ninguno, y cada uno guarda su sección para citarla.
+- **Índice**: un `.json` con los textos y un `.npy` con los vectores por página, en una carpeta con el nombre del modelo y la dimensión. Alternativa: Chroma, descartada porque modifica sus archivos al leerlos y la consigna pide versionar el índice.
+- **Por qué alcanza**: con 1137 chunks, comparar contra todos tarda menos de 1 ms.
+- **Pendiente**: medir con el dataset nuevo si el tamaño 1000 es el mejor.

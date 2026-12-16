@@ -1,0 +1,164 @@
+[
+  {
+    "chunk_id": "equality_comparisons_and_sameness-000",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Equality comparisons and sameness",
+    "texto": "# Equality comparisons and sameness\n\nJavaScript provides three different value-comparison operations:\n\n- [`===`](/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality) — strict equality (triple equals)\n- [`==`](/en-US/docs/Web/JavaScript/Reference/Operators/Equality) — loose equality (double equals)\n- [`Object.is()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/is)\n\nWhich operation you choose depends on what sort of comparison you are looking to perform. Briefly:"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-001",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Equality comparisons and sameness",
+    "texto": "Which operation you choose depends on what sort of comparison you are looking to perform. Briefly:\n\n- Double equals (`==`) will perform a type conversion when comparing two things, and will handle `NaN`, `-0`, and `+0` specially to conform to IEEE 754 (so `NaN != NaN`, and `-0 == +0`);\n- Triple equals (`===`) will do the same comparison as double equals (including the special handling for `NaN`, `-0`, and `+0`) but without type conversion; if the types differ, `false` is returned.\n- `Object.is()` does no type conversion and no special handling for `NaN`, `-0`, and `+0` (giving it the same behavior as `===` except on those special numeric values).\n\nThey correspond to three of four equality algorithms in JavaScript:"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-002",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Equality comparisons and sameness",
+    "texto": "They correspond to three of four equality algorithms in JavaScript:\n\n- [IsLooselyEqual](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-islooselyequal): `==`\n- [IsStrictlyEqual](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-isstrictlyequal): `===`\n- [SameValue](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-samevalue): `Object.is()`\n- [SameValueZero](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-samevaluezero): used by many built-in operations\n\nNote that the distinctions between these all have to do with their handling of primitives; none of them compares whether the parameters are conceptually similar in structure. For any non-primitive objects `x` and `y` which have the same structure but are distinct objects themselves, all of the above forms will evaluate to `false`."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-003",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Equality comparisons and sameness",
+    "texto": "Comparing the contents of distinct objects or arrays recursively is called deep equality. JavaScript does not provide a general deep comparison operator; libraries and host APIs can provide comparison utilities with different rules."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-004",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Strict equality using ===",
+    "texto": "## Strict equality using ===\n\nStrict equality compares two values for equality. Neither value is implicitly converted to some other value before being compared. If the values have different types, the values are considered unequal. If the values have the same type, are not numbers, and have the same value, they're considered equal. Finally, if both values are numbers, they're considered equal if they're both not `NaN` and are the same value, or if one is `+0` and one is `-0`.\n\n```js\nconst num = 0;\nconst obj = new String(\"0\");\nconst str = \"0\";\n\nconsole.log(num === num); // true\nconsole.log(obj === obj); // true\nconsole.log(str === str); // true\n\nconsole.log(num === obj); // false\nconsole.log(num === str); // false\nconsole.log(obj === str); // false\nconsole.log(null === undefined); // false\nconsole.log(obj === null); // false\nconsole.log(obj === undefined); // false\n```"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-005",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Strict equality using ===",
+    "texto": "Strict equality is almost always the correct comparison operation to use. For all values except numbers, it uses the obvious semantics: a value is only equal to itself. For numbers it uses slightly different semantics to gloss over two different edge cases. The first is that floating point zero is either positively or negatively signed. This is useful in representing certain mathematical solutions, but as most situations don't care about the difference between `+0` and `-0`, strict equality treats them as the same value. The second is that floating point includes the concept of a not-a-number value, `NaN`, to represent the solution to certain ill-defined mathematical problems: negative infinity added to positive infinity, for example. Strict equality treats `NaN` as unequal to every other value — including itself. (The only case in which `(x !== x)` is `true` is when `x` is `NaN`.)"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-006",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Strict equality using ===",
+    "texto": "Besides `===`, strict equality is also used by array index-finding methods including [`Array.prototype.indexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf), [`Array.prototype.lastIndexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf), [`TypedArray.prototype.indexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/indexOf), [`TypedArray.prototype.lastIndexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/lastIndexOf), and [`case`](/en-US/docs/Web/JavaScript/Reference/Statements/switch)-matching. This means you cannot use `indexOf(NaN)` to find the index of a `NaN` value in an array, or use `NaN` as a `case` value in a `switch` statement and make it match anything.\n\n```js\nconsole.log([NaN].indexOf(NaN)); // -1\nswitch (NaN) {\n  case NaN:\n    console.log(\"Surprise\"); // Nothing is logged\n}\n```"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-007",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Loose equality using ==",
+    "texto": "## Loose equality using ==\n\nLoose equality is _symmetric_: `A == B` always has identical semantics to `B == A` for any values of `A` and `B` (except for the order of applied conversions). The behavior for performing loose equality using `==` is as follows:"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-008",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Loose equality using ==",
+    "texto": "1. If the operands have the same type, they are compared as follows:\n   - Object: return `true` only if both operands reference the same object.\n   - String: return `true` only if both operands have the same characters in the same order.\n   - Number: return `true` only if both operands have the same value. `+0` and `-0` are treated as the same value. If either operand is `NaN`, return `false`; so `NaN` is never equal to `NaN`.\n   - Boolean: return `true` only if operands are both `true` or both `false`.\n   - BigInt: return `true` only if both operands have the same value.\n   - Symbol: return `true` only if both operands reference the same symbol.\n2. If one of the operands is `null` or `undefined`, the other must also be `null` or `undefined` to return `true`. Otherwise return `false`.\n3. If one of the operands is an object and the other is a primitive, [convert the object to a primitive](/en-US/docs/Web/JavaScript/Guide/Data_structures#primitive_coercion)."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-009",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Loose equality using ==",
+    "texto": "4. At this step, both operands are converted to primitives (one of String, Number, Boolean, Symbol, and BigInt). The rest of the conversion is done case-by-case.\n   - If they are of the same type, compare them using step 1.\n   - If one of the operands is a Symbol but the other is not, return `false`.\n   - If one of the operands is a Boolean but the other is not, [convert the boolean to a number](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion): `true` is converted to 1, and `false` is converted to 0. Then compare the two operands loosely again.\n   - Number to String: [convert the string to a number](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion). Conversion failure results in `NaN`, which will guarantee the equality to be `false`.\n   - Number to BigInt: compare by their mathematical value. If the number is ±Infinity or `NaN`, return `false`."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-010",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Loose equality using ==",
+    "texto": "   - String to BigInt: convert the string to a BigInt using the same algorithm as the [`BigInt()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt/BigInt) constructor. If conversion fails, return `false`.\n\nTraditionally, and according to ECMAScript, all primitives and objects are loosely unequal to `undefined` and `null`. But most browsers permit a very narrow class of objects (specifically, the `document.all` object for any page), in some contexts, to act as if they _emulate_ the value `undefined`. Loose equality is one such context: `null == A` and `undefined == A` evaluate to true if, and only if, A is an object that _emulates_ `undefined`. In all other cases an object is never loosely equal to `undefined` or `null`.\n\nIn most cases, using loose equality is discouraged. The result of a comparison using strict equality is easier to predict, and may evaluate more quickly due to the lack of type coercion."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-011",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Loose equality using ==",
+    "texto": "The following example demonstrates loose equality comparisons involving the number primitive `0`, the bigint primitive `0n`, the string primitive `'0'`, and an object whose `toString()` value is `'0'`.\n\n```js\nconst num = 0;\nconst big = 0n;\nconst str = \"0\";\nconst obj = new String(\"0\");\n\nconsole.log(num == str); // true\nconsole.log(big == num); // true\nconsole.log(str == big); // true\n\nconsole.log(num == obj); // true\nconsole.log(big == obj); // true\nconsole.log(str == obj); // true\n```\n\nLoose equality is only used by the `==` operator."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-012",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Same-value equality using Object.is()",
+    "texto": "## Same-value equality using Object.is()\n\nSame-value equality determines whether two values are _functionally identical_ in all contexts. (This use case demonstrates an instance of the [Liskov substitution principle](https://en.wikipedia.org/wiki/Liskov_substitution_principle).) One instance occurs when an attempt is made to mutate an immutable property:\n\n```js\n// Add an immutable NEGATIVE_ZERO property to the Number constructor.\nObject.defineProperty(Number, \"NEGATIVE_ZERO\", {\n  value: -0,\n  writable: false,\n  configurable: false,\n  enumerable: false,\n});\n\nfunction attemptMutation(v) {\n  Object.defineProperty(Number, \"NEGATIVE_ZERO\", { value: v });\n}\n```"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-013",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Same-value equality using Object.is()",
+    "texto": "`Object.defineProperty` will throw an exception when attempting to change an immutable property, but it does nothing if no actual change is requested. If `v` is `-0`, no change has been requested, and no error will be thrown. Internally, when an immutable property is redefined, the newly-specified value is compared against the current value using same-value equality.\n\nSame-value equality is provided by the Object.is method. It's used almost everywhere in the language where a value of equivalent identity is expected."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-014",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Same-value-zero equality",
+    "texto": "## Same-value-zero equality\n\nSimilar to same-value equality, but +0 and -0 are considered equal.\n\nSame-value-zero equality is not exposed as a JavaScript API, but can be implemented with custom code:\n\n```js\nfunction sameValueZero(x, y) {\n  if (typeof x === \"number\" && typeof y === \"number\") {\n    // x and y are equal (may be -0 and 0) or they are both NaN\n    return x === y || (x !== x && y !== y);\n  }\n  return x === y;\n}\n```"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-015",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Same-value-zero equality",
+    "texto": "Same-value-zero only differs from strict equality by treating `NaN` as equivalent, and only differs from same-value equality by treating `-0` as equivalent to `0`. This makes it usually have the most sensible behavior during searching, especially when working with `NaN`. It's used by [`Array.prototype.includes()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes), [`TypedArray.prototype.includes()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray/includes), as well as [`Map`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) and [`Set`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) methods for comparing key equality."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-016",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods",
+    "texto": "## Comparing equality methods\n\nPeople often compare double equals and triple equals by saying one is an \"enhanced\" version of the other. For example, double equals could be said as an extended version of triple equals, because the former does everything that the latter does, but with type conversion on its operands — for example, `6 == \"6\"`. Alternatively, it can be claimed that double equals is the baseline, and triple equals is an enhanced version, because it requires the two operands to be the same type, so it adds an extra constraint."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-017",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods",
+    "texto": "However, this way of thinking implies that the equality comparisons form a one-dimensional \"spectrum\" where \"totally strict\" lies on one end and \"totally loose\" lies on the other. This model falls short with Object.is, because it isn't \"looser\" than double equals or \"stricter\" than triple equals, nor does it fit somewhere in between (i.e., being both stricter than double equals, but looser than triple equals). We can see from the sameness comparisons table below that this is due to the way that Object.is handles NaN. Notice that if `Object.is(NaN, NaN)` evaluated to `false`, we _could_ say that it fits on the loose/strict spectrum as an even stricter form of triple equals, one that distinguishes between `-0` and `+0`. The NaN handling means this is untrue, however. Unfortunately, Object.is has to be thought of in terms of its specific characteristics, rather than its looseness or strictness with regard to the equality operators."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-018",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods",
+    "texto": "| x | y | `==` | `===` | `Object.is` | `SameValueZero` |\n| ------------------- | ------------------- | ---------- | ---------- | ----------- | --------------- |\n| `undefined` | `undefined` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `null` | `null` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `true` | `true` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `false` | `false` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `'foo'` | `'foo'` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `0` | `0` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `+0` | `-0` | `✅ true` | `✅ true` | `❌ false` | `✅ true` |\n| `+0` | `0` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `-0` | `0` | `✅ true` | `✅ true` | `❌ false` | `✅ true` |\n| `0n` | `-0n` | `✅ true` | `✅ true` | `✅ true` | `✅ true` |\n| `0` | `false` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `\"\"` | `false` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `\"\"` | `0` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-019",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods",
+    "texto": "| `'0'` | `0` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `'17'` | `17` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `[1, 2]` | `'1,2'` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `new String('foo')` | `'foo'` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `null` | `undefined` | `✅ true` | `❌ false` | `❌ false` | `❌ false` |\n| `null` | `false` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `undefined` | `false` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `{ foo: 'bar' }` | `{ foo: 'bar' }` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `new String('foo')` | `new String('foo')` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `0` | `null` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `0` | `NaN` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `'foo'` | `NaN` | `❌ false` | `❌ false` | `❌ false` | `❌ false` |\n| `NaN` | `NaN` | `❌ false` | `❌ false` | `✅ true` | `✅ true` |"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-020",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > When to use Object.is() versus triple equals",
+    "texto": "### When to use Object.is() versus triple equals\n\nIn general, the only time Object.is's special behavior towards zeros is likely to be of interest is in the pursuit of certain meta-programming schemes, especially regarding property descriptors, when it is desirable for your work to mirror some of the characteristics of Object.defineProperty. If your use case does not require this, it is suggested to avoid Object.is and use [`===`](/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality) instead. Even if your requirements involve having comparisons between two NaN values evaluate to `true`, generally it is easier to special-case the NaN checks (using the isNaN method available from previous versions of ECMAScript) than it is to work out how surrounding computations might affect the sign of any zeros you encounter in your comparison.\n\nHere's a non-exhaustive list of built-in methods and operators that might cause a distinction between `-0` and `+0` to manifest itself in your code:"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-021",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > When to use Object.is() versus triple equals",
+    "texto": "Here's a non-exhaustive list of built-in methods and operators that might cause a distinction between `-0` and `+0` to manifest itself in your code:\n\n- [`-` (unary negation)](/en-US/docs/Web/JavaScript/Reference/Operators/Unary_negation)\n  - : Consider the following example:\n\n    ```js\n    const stoppingForce = obj.mass * -obj.velocity;\n    ```\n\n    If `obj.velocity` is `0` (or computes to `0`), a `-0` is introduced at that place and propagates out into `stoppingForce`."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-022",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > When to use Object.is() versus triple equals",
+    "texto": "    If `obj.velocity` is `0` (or computes to `0`), a `-0` is introduced at that place and propagates out into `stoppingForce`.\n\n- Math.atan2, Math.ceil, Math.pow, Math.round\n  - : In some cases, it's possible for a `-0` to be introduced into an expression as a return value of these methods even when no `-0` exists as one of the parameters. For example, using Math.pow to raise -Infinity to the power of any negative, odd exponent evaluates to `-0`. Refer to the documentation for the individual methods.\n- Math.floor, Math.max, Math.min, Math.sin, Math.sqrt, Math.tan\n  - : It's possible to get a `-0` return value out of these methods in some cases where a `-0` exists as one of the parameters. E.g., `Math.min(-0, +0)` evaluates to `-0`. Refer to the documentation for the individual methods.\n- [`~`](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_NOT), [`<<`](/en-US/docs/Web/JavaScript/Reference/Operators/Left_shift), [`>>`](/en-US/docs/Web/JavaScript/Reference/Operators/Right_shift)"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-023",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > When to use Object.is() versus triple equals",
+    "texto": "  - : Each of these operators uses the ToInt32 algorithm internally. Since there is only one representation for 0 in the internal 32-bit integer type, `-0` will not survive a round trip after an inverse operation. E.g., both `Object.is(~~(-0), -0)` and `Object.is(-0 << 2 >> 2, -0)` evaluate to `false`.\n\nRelying on Object.is when the sign of zeros is not taken into account can be hazardous. Of course, when the intent is to distinguish between `-0` and `+0`, it does exactly what's desired."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-024",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > Caveat: Object.is() and NaN",
+    "texto": "### Caveat: Object.is() and NaN\n\nObject.is() treats all instances of NaN as the same value. However, since [typed arrays](/en-US/docs/Web/JavaScript/Guide/Typed_arrays) are available, we can have distinct floating point representations of `NaN` which don't behave identically in all contexts. For example:\n\n```js\nconst f2b = (x) => new Uint8Array(new Float64Array([x]).buffer);\nconst b2f = (x) => new Float64Array(x.buffer)[0];\n// Get a byte representation of NaN\nconst n = f2b(NaN);\n// Change the first bit, which is the sign bit and doesn't matter for NaN\nn[7] |= 0x80;\nconst nan2 = b2f(n);\nconsole.log(nan2); // NaN\nconsole.log(Object.is(nan2, NaN)); // true\nconsole.log(f2b(NaN)); // Uint8Array(8) [0, 0, 0, 0, 0, 0, 248, 127]\nconsole.log(f2b(nan2)); // Uint8Array(8) [0, 0, 0, 0, 0, 0, 248, 255]\n```"
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-025",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "Comparing equality methods > Caveat: Object.is() and NaN",
+    "texto": "> [!NOTE]\n> Implementations are allowed to canonicalize the bit representation of `NaN`, so `nan2`, when converted back to floating point, may have the same bit representation as the original `NaN`."
+  },
+  {
+    "chunk_id": "equality_comparisons_and_sameness-026",
+    "documento": "equality_comparisons_and_sameness",
+    "seccion": "See also",
+    "texto": "## See also\n\n- [JS Comparison Table](https://dorey.github.io/JavaScript-Equality-Table/) by [dorey](https://github.com/dorey)"
+  }
+]
