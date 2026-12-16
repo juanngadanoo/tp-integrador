@@ -83,10 +83,17 @@
 - **Pendiente**: medir con el dataset nuevo si el tamaño 1000 es el mejor.
 
 
-
 ## Consigna nueva — Dataset de evaluación
 
 - **Generadas**: 30 single-chunk y 14 multi-chunk. De 64 que pasaron los controles automáticos se descartaron 20 a mano; los motivos están en `evaluacion/revision.py`.
 - **Fijas**: 50, con casos de borde de cada tipo (`evaluacion/fijas.py`).
 - **Límite del dominio**: solo el lenguaje JavaScript. TypeScript, React, Express y la historia del lenguaje se rechazan sin ticket; un tema de la referencia de JavaScript que la guía no explica abre ticket.
 - **El umbral solo no alcanza**: "closures en Python" (fuera de dominio) dio 0.727 de similitud, más que cualquier pregunta sin respuesta (máximo 0.708). Hace falta clasificar la pregunta antes de buscar.
+
+
+## Consigna nueva — Tickets en el backend
+
+- **Un ticket por pregunta pendiente**: la clave combina usuario y pregunta normalizada. Repetir la pregunta devuelve el mismo ticket; si ese ya se resolvió, abre uno nuevo.
+- **Por qué no el id de turno de la Clase 9**: `/predict` no recibe ningún identificador de turno, así que no se podría reconocer un reintento.
+- **Escalado**: las condiciones (propio y abierto) van en el mismo `UPDATE`, para que el estado se verifique al ejecutar y no antes.
+- **Limitación**: la misma duda escrita con otras palabras abre otro ticket.
