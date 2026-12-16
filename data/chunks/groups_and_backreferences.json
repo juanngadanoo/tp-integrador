@@ -9,34 +9,70 @@
     "chunk_id": "groups_and_backreferences-001",
     "documento": "groups_and_backreferences",
     "seccion": "Types",
-    "texto": "            <strong>Note:</strong> <code>\\k</code> is used literally here to\n            indicate the beginning of a back reference to a Named capture group.\n          </p>\n        </div>\n      </td>\n    </tr>\n  </tbody>\n</table>"
+    "texto": "## Types\n\n<table class=\"standard-table\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Characters</th>\n      <th scope=\"col\">Meaning</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><code>(<em>x</em>)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Capturing_group\"><strong>Capturing group:</strong></a>\n          Matches <code><em>x</em></code> and\n          remembers the match. For example, <code>/(foo)/</code> matches and\n          remembers \"foo\" in \"foo bar\".\n        </p>\n        <p>\n          A regular expression may have multiple capturing groups. In results,\n          matches to capturing groups typically in an array whose members are in\n          the same order as the left parentheses in the capturing group. This is\n          usually just the order of the capturing groups themselves. This\n          becomes important when capturing groups are nested. Matches are"
   },
   {
     "chunk_id": "groups_and_backreferences-002",
+    "documento": "groups_and_backreferences",
+    "seccion": "Types",
+    "texto": "          accessed using the index of the result's elements (<code\n            >[1], …, [n]</code\n          >) or from the predefined <code>RegExp</code> object's properties\n          (<code>$1, …, $9</code>).\n        </p>\n        <p>\n          Capturing groups have a performance penalty. If you don't need the\n          matched substring to be recalled, prefer non-capturing parentheses\n          (see below).\n        </p>\n        <p>\n          <code\n            ><a\n              href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match\"\n              >String.prototype.match()</a\n            ></code\n          >\n          won't return groups if the <code>/.../g</code> flag is set. However,\n          you can still use\n          <code\n            ><a\n              href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll\"\n              >String.prototype.matchAll()</a\n            ></code\n          >\n          to get all matches.\n        </p>\n      </td>\n    </tr>"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-003",
+    "documento": "groups_and_backreferences",
+    "seccion": "Types",
+    "texto": "    <tr>\n      <td><code>(?&#x3C;Name>x)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group\"><strong>Named capturing group:</strong></a>\n          Matches \"x\" and stores it on\n          the groups property of the returned matches under the name specified\n          by <code>&#x3C;Name></code>. The angle brackets (<code>&#x3C;</code>\n          and <code>></code>) are required for group name.\n        </p>\n        <p>\n          For example, to extract the United States area code from a phone\n          number, we could use <code>/\\((?&#x3C;area>\\d\\d\\d)\\)/</code>. The\n          resulting number would appear under <code>matches.groups.area</code>.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>(?:<em>x</em>)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Non-capturing_group\"><strong>Non-capturing group:</strong></a>"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-004",
+    "documento": "groups_and_backreferences",
+    "seccion": "Types",
+    "texto": "          Matches \"x\" but does not remember\n          the match. The matched substring cannot be recalled from the resulting\n          array's elements (<code>[1], …, [n]</code>) or from the predefined\n          <code>RegExp</code> object's properties (<code>$1, …, $9</code>).\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>(?<em>flags</em>:<em>x</em>)</code>, <code>(?<em>flags</em>-<em>flags</em>:<em>x</em>)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Modifier\"><strong>Modifier:</strong></a>\n          Enables or disables the specified flags only to the enclosed pattern. Only the <code>i</code>, <code>m</code>, and <code>s</code> flags can be used in a modifier.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\<em>n</em></code>\n      </td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Backreference\"><strong>Backreference:</strong></a>"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-005",
+    "documento": "groups_and_backreferences",
+    "seccion": "Types",
+    "texto": "          Where \"n\" is a positive integer. Matches the same substring matched by\n          the nth capturing group in the regular expression\n          (counting left parentheses). For example,\n          <code>/apple(,)\\sorange\\1/</code> matches \"apple, orange,\" in \"apple,\n          orange, cherry, peach\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\k&#x3C;Name></code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_backreference\"><strong>Named backreference:</strong></a>\n          A back reference to the last substring matching the\n          <strong>Named capture group</strong> specified by\n          <code>&#x3C;Name></code>.\n        </p>\n        <p>\n          For example,\n          <code>/(?&#x3C;title>\\w+), yes \\k&#x3C;title>/</code> matches \"Sir,\n          yes Sir\" in \"Do you copy? Sir, yes Sir!\".\n        </p>\n        <div class=\"notecard note\">\n          <p>"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-006",
+    "documento": "groups_and_backreferences",
+    "seccion": "Types",
+    "texto": "            <strong>Note:</strong> <code>\\k</code> is used literally here to\n            indicate the beginning of a back reference to a Named capture group.\n          </p>\n        </div>\n      </td>\n    </tr>\n  </tbody>\n</table>"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-007",
     "documento": "groups_and_backreferences",
     "seccion": "Examples > Using groups",
     "texto": "### Using groups\n\nIn this example, we match two words in a structured format by using capturing groups to remember them. `\\w+` matches one or more word characters, and the parentheses `()` create a capturing group. The `g` flag is used to match all occurrences.\n\n```js\nconst personList = `First_Name: John, Last_Name: Doe\nFirst_Name: Jane, Last_Name: Smith`;\n\nconst regexpNames = /First_Name: (\\w+), Last_Name: (\\w+)/g;\nfor (const match of personList.matchAll(regexpNames)) {\n  console.log(`Hello ${match[1]} ${match[2]}`);\n}\n```\n\nSee more examples in the [capturing group](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Capturing_group) reference."
   },
   {
-    "chunk_id": "groups_and_backreferences-003",
+    "chunk_id": "groups_and_backreferences-008",
     "documento": "groups_and_backreferences",
     "seccion": "Examples > Using named groups",
     "texto": "### Using named groups\n\nThis example is the same as above, but we use named capturing groups to remember the matched words instead. This way, we can access the matched words by their meanings.\n\n```js\nconst personList = `First_Name: John, Last_Name: Doe\nFirst_Name: Jane, Last_Name: Smith`;\n\nconst regexpNames =\n  /First_Name: (?<firstName>\\w+), Last_Name: (?<lastName>\\w+)/g;\nfor (const match of personList.matchAll(regexpNames)) {\n  console.log(`Hello ${match.groups.firstName} ${match.groups.lastName}`);\n}\n```\n\nSee more examples in the [named capturing group](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group) reference."
   },
   {
-    "chunk_id": "groups_and_backreferences-004",
+    "chunk_id": "groups_and_backreferences-009",
     "documento": "groups_and_backreferences",
     "seccion": "Examples > Using groups and back references",
     "texto": "### Using groups and back references\n\nIn this example, we first match a single or double quote character with `['\"]`, remember it, match an arbitrary number of characters with `.*?` (`*?` is a [non-greedy quantifier](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)), until we match the remembered quote character again with `\\1`. The `\\1` is a backreference to the first capturing group, which matches the same type of quote. The result will therefore be two strings: `\"'\"` and `'\"'`.\n\n```js\nconst quote = `Single quote \"'\" and double quote '\"'`;\nconst regexpQuotes = /(['\"]).*?\\1/g;\nfor (const match of quote.matchAll(regexpQuotes)) {\n  console.log(match[0]);\n}\n```\n\nSee more examples in the [backreference](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Backreference) reference."
   },
   {
-    "chunk_id": "groups_and_backreferences-005",
+    "chunk_id": "groups_and_backreferences-010",
     "documento": "groups_and_backreferences",
     "seccion": "Examples > Using groups and match indices",
     "texto": "### Using groups and match indices\n\nBy providing the `d` flag, the indices of each capturing group is returned. This is especially useful if you are correlating each matched group with the original text — for example, to provide compiler diagnostics.\n\n```js\nconst code = `function add(x, y) {\n  return x + y;\n}`;\nconst functionRegexp =\n  /(function\\s+)(?<name>[$_\\p{ID_Start}][$\\p{ID_Continue}]*)/du;\nconst match = functionRegexp.exec(code);\nconst lines = code.split(\"\\n\");\nlines.splice(\n  1,\n  0,\n  \" \".repeat(match.indices[1][1] - match.indices[1][0]) +\n    \"^\".repeat(match.indices.groups.name[1] - match.indices.groups.name[0]),\n);\nconsole.log(lines.join(\"\\n\"));\n// function add(x, y) {\n// ^^^\n// return x + y;\n// }\n```"
   },
   {
-    "chunk_id": "groups_and_backreferences-006",
+    "chunk_id": "groups_and_backreferences-011",
+    "documento": "groups_and_backreferences",
+    "seccion": "See also",
+    "texto": "## See also\n\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) guide\n- [Character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes) guide\n- [Assertions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions) guide\n- [Quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers) guide\n- [`RegExp`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp)\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) reference\n- [Backreference: `\\1`, `\\2`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Backreference)\n- [Capturing group: `(...)`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Capturing_group)\n- [Named backreference: `\\k<name>`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_backreference)\n- [Named capturing group: `(?<name>...)`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Named_capturing_group)"
+  },
+  {
+    "chunk_id": "groups_and_backreferences-012",
     "documento": "groups_and_backreferences",
     "seccion": "See also",
     "texto": "- [Non-capturing group: `(?:...)`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Non-capturing_group)"

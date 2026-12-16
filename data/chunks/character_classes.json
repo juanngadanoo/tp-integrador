@@ -9,34 +9,118 @@
     "chunk_id": "character_classes-001",
     "documento": "character_classes",
     "seccion": "Types",
-    "texto": "          Matches either \"x\" or \"y\". Each component, separated by a pipe (<code>|</code>), is called an <em>alternative</em>. For example,\n          <code>/green|red/</code> matches \"green\" in \"green apple\" and \"red\" in\n          \"red apple\".\n        </p>\n        <div class=\"notecard note\">\n          <p>\n            <strong>Note:</strong> A disjunction is another way to specify \"a set of choices\", but it's not a character class. Disjunctions are not atoms — you need to use a <a href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences\">group</a> to make it part of a bigger pattern. <code>[abc]</code> is functionally equivalent to <code>(?:a|b|c)</code>.\n          </p>\n        </div>\n      </td>\n    </tr>\n  </tbody>\n</table>"
+    "texto": "## Types\n\n<table class=\"standard-table\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Characters</th>\n      <th scope=\"col\">Meaning</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <code>[xyz]<br />[a-c]</code>\n      </td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class\"><strong>Character class:</strong></a>\n          Matches any one of the enclosed characters. You can\n          specify a range of characters by using a hyphen, but if the hyphen\n          appears as the first or last character enclosed in the square brackets,\n          it is taken as a literal hyphen to be included in the character class\n          as a normal character.\n        </p>\n        <p>\n          For example, <code>[abcd]</code> is the same as <code>[a-d]</code>.\n          They match the \"b\" in \"brisket\", and the \"c\" in \"chop\".\n        </p>\n        <p>\n          For example, <code>[abcd-]</code> and <code>[-abcd]</code> match the"
   },
   {
     "chunk_id": "character_classes-002",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          \"b\" in \"brisket\", the \"c\" in \"chop\", and the \"-\" (hyphen) in\n          \"non-profit\".\n        </p>\n        <p>\n          For example, <code>[\\w-]</code> is the same as\n          <code>[A-Za-z0-9_-]</code>. They both match the \"b\" in \"brisket\", the\n          \"c\" in \"chop\", and the \"n\" in \"non-profit\".\n        </p>\n        <p>\n          When the <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicodeSets\"><code>unicodeSets</code></a> (<code>v</code>) flag is enabled, the character class has some additional features. See the <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class\">character class</a> reference for more information.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <p>\n          <code>[^xyz]<br />[^a-c]</code>\n        </p>\n      </td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class\"><strong>Negated character class:</strong></a>"
+  },
+  {
+    "chunk_id": "character_classes-003",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          Matches anything that is not enclosed in the square brackets. You can specify a range\n          of characters by using a hyphen, but if the hyphen appears as the\n          first character after the <code>^</code> or the last character enclosed in the square brackets, it is taken as\n          a literal hyphen to be included in the character class as a normal\n          character. For example, <code>[^abc]</code> is the same as\n          <code>[^a-c]</code>. They initially match \"o\" in \"bacon\" and \"h\" in\n          \"chop\".\n        </p>\n        <div class=\"notecard note\">\n          <p>\n            <strong>Note:</strong> The ^ character may also indicate the\n            <a\n              href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions\"\n              >beginning of input</a\n            >.\n          </p>\n        </div>\n      </td>\n    </tr>\n    <tr>\n      <td><code>.</code></td>\n      <td>\n        <p>"
+  },
+  {
+    "chunk_id": "character_classes-004",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Wildcard\"><strong>Wildcard:</strong></a>\n          Matches any single character <em>except</em> line terminators:\n          <code>\\n</code>, <code>\\r</code>, <code>\\u2028</code> or\n          <code>\\u2029</code>. For example, <code>/.y/</code> matches \"my\" and\n          \"ay\", but not \"yes\", in \"yes make my day\", as there is no character before \"y\" in \"yes\". If the <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/dotAll\"><code>dotAll</code></a> (s) flag is enabled, also matches line terminators.\n          Inside a character class, the dot loses its special meaning and\n          matches a literal dot.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\d</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>Digit character class escape:</strong></a>"
+  },
+  {
+    "chunk_id": "character_classes-005",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          Matches any digit (Arabic numeral). Equivalent to <code>[0-9]</code>.\n          For example, <code>/\\d/</code> or <code>/[0-9]/</code> matches \"2\" in\n          \"B2 is the suite number\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\D</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>Non-digit character class escape:</strong></a>\n          Matches any character that is not a digit (Arabic numeral). Equivalent\n          to <code>[^0-9]</code>. For example, <code>/\\D/</code> or\n          <code>/[^0-9]/</code> matches \"B\" in \"B2 is the suite number\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\w</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>Word character class escape:</strong></a>\n          Matches any alphanumeric character from the basic Latin alphabet,"
+  },
+  {
+    "chunk_id": "character_classes-006",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          including the underscore. Equivalent to <code>[A-Za-z0-9_]</code>. For\n          example, <code>/\\w/</code> matches \"a\" in \"apple\", \"5\" in \"$5.28\", \"3\"\n          in \"3D\" and \"m\" in \"Émanuel\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\W</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>Non-word character class escape:</strong></a>\n          Matches any character that is not a word character from the basic\n          Latin alphabet. Equivalent to <code>[^A-Za-z0-9_]</code>. For example,\n          <code>/\\W/</code> or <code>/[^A-Za-z0-9_]/</code> matches \"%\" in \"50%\"\n          and \"É\" in \"Émanuel\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\s</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>White space character class escape:</strong></a>"
+  },
+  {
+    "chunk_id": "character_classes-007",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          Matches a single white space character, including space, tab, form\n          feed, line feed, and other Unicode spaces. Equivalent to\n          <code>[\\f\\n\\r\\t\\v\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]</code>. For example, <code>/\\s\\w*/</code> matches \" bar\" in \"foo bar\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\S</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape\"><strong>Non-white space character class escape:</strong></a>\n          Matches a single character other than white space. Equivalent to\n          <code>[^\\f\\n\\r\\t\\v\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]</code>. For example, <code>/\\S\\w*/</code> matches \"foo\" in \"foo bar\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\t</code></td>\n      <td>Matches a horizontal tab.</td>\n    </tr>\n    <tr>\n      <td><code>\\r</code></td>"
+  },
+  {
+    "chunk_id": "character_classes-008",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "      <td>Matches a carriage return.</td>\n    </tr>\n    <tr>\n      <td><code>\\n</code></td>\n      <td>Matches a linefeed.</td>\n    </tr>\n    <tr>\n      <td><code>\\v</code></td>\n      <td>Matches a vertical tab.</td>\n    </tr>\n    <tr>\n      <td><code>\\f</code></td>\n      <td>Matches a form-feed.</td>\n    </tr>\n    <tr>\n      <td><code>[\\b]</code></td>\n      <td>\n        Matches a backspace. If you're looking for the word-boundary assertion\n        (<code>\\b</code>), see\n        <a\n          href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions\"\n          >Assertions</a\n        >.\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\0</code></td>\n      <td>Matches a NUL character. Do not follow this with another digit.</td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\c<em>X</em></code>\n      </td>\n      <td>\n        <p>\n          Matches a control character using\n          <a href=\"https://en.wikipedia.org/wiki/Caret_notation\"\n            >caret notation</a"
+  },
+  {
+    "chunk_id": "character_classes-009",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          >, where \"X\" is a letter from A–Z or a–z (corresponding to code points\n          <code>U+0001</code><em>–</em><code>U+001A</code>). For example,\n          <code>/\\cM\\cJ/</code> matches \"\\r\\n\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\x<em>hh</em></code>\n      </td>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape\"><strong>Hex escape:</strong></a>\n        Matches the character with the code <code><em>hh</em></code> (two\n        hexadecimal digits).\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\u<em>HHHH</em></code>\n      </td>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape\"><strong>Unicode escape:</strong></a>\n        Matches a UTF-16 code-unit with the value <code><em>HHHH</em></code> (four hexadecimal digits).\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\u{<em>H…H</em>}</code>\n      </td>\n      <td>"
+  },
+  {
+    "chunk_id": "character_classes-010",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "        <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape\"><strong>Unicode code point escape:</strong></a>\n        Matches the character with the Unicode value <code>U+<em>H…H</em></code> (1 to 6 hexadecimal digits).\n        Only valid in <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode\">Unicode-aware mode</a>.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>\\p{<em>UnicodeProperty</em>}</code>,\n        <code>\\P{<em>UnicodeProperty</em>}</code>\n      </td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Unicode_character_class_escape\"><strong>Unicode character class escape:</strong></a>\n          Matches a character based on its Unicode character properties: for example, emoji characters, or Japanese\n          <em>katakana</em> characters, or Chinese/Japanese Han/Kanji characters,\n          etc.)."
+  },
+  {
+    "chunk_id": "character_classes-011",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          Only valid in <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode\">Unicode-aware mode</a>.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\</code></td>\n      <td>\n        <p>\n          Indicates that the following character should be treated specially, or\n          \"escaped\". It behaves one of two ways.\n        </p>\n        <ul>\n          <li>\n            For characters that are usually treated literally, indicates that\n            the next character is special and not to be interpreted literally.\n            For example, <code>/b/</code> matches the character \"b\". By placing\n            a backslash in front of \"b\", that is by using <code>/\\b/</code>, the\n            character becomes special to mean match a word boundary.\n          </li>\n          <li>\n            For characters that are usually treated specially, indicates that\n            the next character is not special and should be interpreted"
+  },
+  {
+    "chunk_id": "character_classes-012",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "            literally. For example, \"*\" is a special character that means 0 or\n            more occurrences of the preceding character should be matched; for\n            example, <code>/a*/</code> means match 0 or more \"a\"s. To match\n            <code>*</code> literally, precede it with a backslash; for example,\n            <code>/a\\*/</code> matches \"a*\".\n          </li>\n        </ul>\n        <div class=\"notecard note\">\n          <p>\n            <strong>Note:</strong> To match this character literally, escape it\n            with itself. In other words to search for <code>\\</code> use\n            <code>/\\\\/</code>.\n          </p>\n        </div>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code><em>x</em>|<em>y</em></code>\n      </td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Disjunction\"><strong>Disjunction:</strong></a>"
+  },
+  {
+    "chunk_id": "character_classes-013",
+    "documento": "character_classes",
+    "seccion": "Types",
+    "texto": "          Matches either \"x\" or \"y\". Each component, separated by a pipe (<code>|</code>), is called an <em>alternative</em>. For example,\n          <code>/green|red/</code> matches \"green\" in \"green apple\" and \"red\" in\n          \"red apple\".\n        </p>\n        <div class=\"notecard note\">\n          <p>\n            <strong>Note:</strong> A disjunction is another way to specify \"a set of choices\", but it's not a character class. Disjunctions are not atoms — you need to use a <a href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences\">group</a> to make it part of a bigger pattern. <code>[abc]</code> is functionally equivalent to <code>(?:a|b|c)</code>.\n          </p>\n        </div>\n      </td>\n    </tr>\n  </tbody>\n</table>"
+  },
+  {
+    "chunk_id": "character_classes-014",
     "documento": "character_classes",
     "seccion": "Examples > Looking for a series of digits",
     "texto": "### Looking for a series of digits\n\nIn this example, we match a sequence of 4 digits with `\\d{4}`. `\\b` indicates a [word boundary](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions) (i.e., do not start or end matching in the middle of a number sequence).\n\n```js\nconst randomData = \"015 354 8787 687351 3512 8735\";\nconst regexpFourDigits = /\\b\\d{4}\\b/g;\n\nconsole.table(randomData.match(regexpFourDigits));\n// ['8787', '3512', '8735']\n```\n\nSee more examples in the [character class escape](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape) reference."
   },
   {
-    "chunk_id": "character_classes-003",
+    "chunk_id": "character_classes-015",
+    "documento": "character_classes",
+    "seccion": "Examples > Looking for a word (from the latin alphabet) starting with A",
+    "texto": "### Looking for a word (from the latin alphabet) starting with A\n\nIn this example, we match a word starting with the letter A. `\\b` indicates a [word boundary](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions) (i.e., do not start matching in the middle of a word). `[aA]` indicates the letter \"a\" or \"A\". `\\w+` indicates any character _from the Latin alphabet_, multiple times (`+` is a [quantifier](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)). Note that because we already match until there are no more word characters, an end `\\b` boundary is not necessary.\n\n```js\nconst aliceExcerpt =\n  \"I'm sure I'm not Ada,' she said, 'for her hair goes in such long ringlets, and mine doesn't go in ringlets at all.\";\nconst regexpWordStartingWithA = /\\b[aA]\\w+/g;\n\nconsole.table(aliceExcerpt.match(regexpWordStartingWithA));\n// ['Ada', 'and', 'at', 'all']\n```"
+  },
+  {
+    "chunk_id": "character_classes-016",
     "documento": "character_classes",
     "seccion": "Examples > Looking for a word (from the latin alphabet) starting with A",
     "texto": "See more examples in the [character class escape](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape) reference."
   },
   {
-    "chunk_id": "character_classes-004",
+    "chunk_id": "character_classes-017",
     "documento": "character_classes",
     "seccion": "Examples > Looking for a word (from Unicode characters)",
     "texto": "### Looking for a word (from Unicode characters)\n\nInstead of the Latin alphabet, we can use a range of Unicode characters to identify a word (thus being able to deal with text in other languages like Russian or Arabic). The \"Basic Multilingual Plane\" of Unicode contains most of the characters used around the world and we can use character classes and ranges to match words written with those characters.\n\n```js\nconst nonEnglishText = \"Приключения Алисы в Стране чудес\";\nconst regexpBMPWord = /([\\u0000-\\u0019\\u0021-\\uFFFF])+/gu;\n// BMP goes through U+0000 to U+FFFF but space is U+0020\n\nconsole.table(nonEnglishText.match(regexpBMPWord));\n[\"Приключения\", \"Алисы\", \"в\", \"Стране\", \"чудес\"];\n```\n\nSee more examples in the [Unicode character class escape](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Unicode_character_class_escape) reference."
   },
   {
-    "chunk_id": "character_classes-005",
+    "chunk_id": "character_classes-018",
     "documento": "character_classes",
     "seccion": "Examples > Counting vowels",
     "texto": "### Counting vowels\n\nIn this example, we count the number of vowels (A, E, I, O, U, Y) in a text. The `g` flag is used to match all occurrences of the pattern in the text. The `i` flag is used to make the pattern case-insensitive, so it matches both uppercase and lowercase vowels.\n\n```js\nconst aliceExcerpt =\n  \"There was a long silence after this, and Alice could only hear whispers now and then.\";\nconst regexpVowels = /[aeiouy]/gi;\n\nconsole.log(\"Number of vowels:\", aliceExcerpt.match(regexpVowels).length);\n// Number of vowels: 26\n```"
   },
   {
-    "chunk_id": "character_classes-006",
+    "chunk_id": "character_classes-019",
+    "documento": "character_classes",
+    "seccion": "See also",
+    "texto": "- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) guide\n- [Assertions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions) guide\n- [Quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers) guide\n- [Groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences) guide\n- [`RegExp`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp)\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) reference\n- [Character class: `[...]`, `[^...]`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class)\n- [Character class escape: `\\d`, `\\D`, `\\w`, `\\W`, `\\s`, `\\S`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_class_escape)\n- [Character escape: `\\n`, `\\u{...}`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Character_escape)\n- [Disjunction: `|`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Disjunction)"
+  },
+  {
+    "chunk_id": "character_classes-020",
     "documento": "character_classes",
     "seccion": "See also",
     "texto": "- [Unicode character class escape: `\\p{...}`, `\\P{...}`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Unicode_character_class_escape)\n- [Wildcard: `.`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Wildcard)"

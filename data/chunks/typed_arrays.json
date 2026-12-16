@@ -3,70 +3,142 @@
     "chunk_id": "typed_arrays-000",
     "documento": "typed_arrays",
     "seccion": "JavaScript typed arrays",
-    "texto": "To achieve maximum flexibility and efficiency, JavaScript typed arrays split the implementation into _buffers_ and _views_. A buffer is an object representing a chunk of data; it has no format to speak of, and offers no mechanism for accessing its contents. In order to access the memory contained in a buffer, you need to use a [view](#views). A view provides a _context_ — that is, a data type, starting offset, and number of elements.\n\n![A diagram showing how different typed arrays may be views of the same underlying buffer. Each one has a different element number and width.](typed_arrays.png)"
+    "texto": "# JavaScript typed arrays\n\nJavaScript typed arrays are array-like objects that provide a mechanism for reading and writing raw binary data in memory buffers.\n\nTyped arrays are not intended to replace arrays for any kind of functionality. Instead, they provide developers with a familiar interface for manipulating binary data. This is useful when interacting with platform features, such as audio and video manipulation, access to raw data using [WebSockets](/en-US/docs/Web/API/WebSockets_API), and so forth. Each entry in a JavaScript typed array is a raw binary value in one of a number of supported formats, from 8-bit integers to 64-bit floating-point numbers.\n\nTyped array objects share many of the same methods as arrays with similar semantics. However, typed arrays are _not_ to be confused with normal arrays, as calling Array.isArray() on a typed array returns `false`. Moreover, not all methods available for normal arrays are supported by typed arrays (e.g., push and pop)."
   },
   {
     "chunk_id": "typed_arrays-001",
+    "documento": "typed_arrays",
+    "seccion": "JavaScript typed arrays",
+    "texto": "To achieve maximum flexibility and efficiency, JavaScript typed arrays split the implementation into _buffers_ and _views_. A buffer is an object representing a chunk of data; it has no format to speak of, and offers no mechanism for accessing its contents. In order to access the memory contained in a buffer, you need to use a [view](#views). A view provides a _context_ — that is, a data type, starting offset, and number of elements.\n\n![A diagram showing how different typed arrays may be views of the same underlying buffer. Each one has a different element number and width.](typed_arrays.png)"
+  },
+  {
+    "chunk_id": "typed_arrays-002",
+    "documento": "typed_arrays",
+    "seccion": "Buffers",
+    "texto": "## Buffers\n\nThere are two types of buffers: ArrayBuffer and SharedArrayBuffer. Both are low-level representations of a memory span. They have \"array\" in their names, but they don't have much to do with arrays — you cannot read or write to them directly. Instead, buffers are generic objects that just contain raw data. In order to access the memory represented by a buffer, you need to use a view.\n\nBuffers support the following actions:"
+  },
+  {
+    "chunk_id": "typed_arrays-003",
+    "documento": "typed_arrays",
+    "seccion": "Buffers",
+    "texto": "- _Allocate_: As soon as a new buffer is created, a new memory span is allocated and initialized to `0`.\n- _Copy_: Using the slice() method, you can efficiently copy a portion of the memory without creating views to manually copy each byte.\n- _Transfer_: Using the transfer() and transferToFixedLength() methods, you can transfer ownership of the memory span to a new buffer object. This is useful when transferring data between different execution contexts without copying. After the transfer, the original buffer is no longer usable. A `SharedArrayBuffer` cannot be transferred (as the buffer is already shared by all execution contexts).\n- _Resize_: Using the resize() method, you can resize the memory span (either claim more memory space, as long as it doesn't pass the pre-set maxByteLength limit, or release some memory space). `SharedArrayBuffer` can only be [grown](/en-US/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer/grow) but not shrunk."
+  },
+  {
+    "chunk_id": "typed_arrays-004",
     "documento": "typed_arrays",
     "seccion": "Buffers",
     "texto": "The difference between `ArrayBuffer` and `SharedArrayBuffer` is that the former is always owned by a single execution context at a time. If you pass an `ArrayBuffer` to a different execution context, it is _transferred_ and the original `ArrayBuffer` becomes unusable. This ensures that only one execution context can access the memory at a time. A `SharedArrayBuffer` is not transferred when passed to a different execution context, so it can be accessed by multiple execution contexts at the same time. This may introduce race conditions when multiple threads access the same memory span, so operations such as Atomics methods become useful."
   },
   {
-    "chunk_id": "typed_arrays-002",
+    "chunk_id": "typed_arrays-005",
     "documento": "typed_arrays",
     "seccion": "Views",
     "texto": "## Views\n\nThere are currently two main kinds of views: typed array views and DataView. Typed arrays provide [utility methods](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray#instance_methods) that allow you to conveniently transform binary data. `DataView` is more low-level and allows granular control of how data is accessed. The ways to read and write data using the two views are very different.\n\nBoth kinds of views cause ArrayBuffer.isView() to return `true`. They both have the following properties:\n\n- `buffer`\n  - : The underlying buffer that the view references.\n- `byteOffset`\n  - : The offset, in bytes, of the view from the start of its buffer.\n- `byteLength`\n  - : The length, in bytes, of the view.\n\nBoth constructors accept the above three as separate arguments, although typed array constructors accept `length` as the number of elements rather than the number of bytes."
   },
   {
-    "chunk_id": "typed_arrays-003",
+    "chunk_id": "typed_arrays-006",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "### Typed array views\n\nTyped array views have self-descriptive names and provide views for all the usual numeric types like `Int8`, `Uint32`, `Float64` and so forth. There is one special typed array view, Uint8ClampedArray, which clamps the values between `0` and `255`. This is useful for [Canvas data processing](/en-US/docs/Web/API/ImageData), for example."
+  },
+  {
+    "chunk_id": "typed_arrays-007",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "| Type | Value Range | Size in bytes | Web IDL type |\n| ------------------------------- | ------------------------------------- | ------------- | --------------------- |\n| Int8Array | -128 to 127 | 1 | `byte` |\n| Uint8Array | 0 to 255 | 1 | `octet` |\n| Uint8ClampedArray | 0 to 255 | 1 | `octet` |\n| Int16Array | -32768 to 32767 | 2 | `short` |\n| Uint16Array | 0 to 65535 | 2 | `unsigned short` |\n| Int32Array | -2147483648 to 2147483647 | 4 | `long` |\n| Uint32Array | 0 to 4294967295 | 4 | `unsigned long` |\n| Float16Array | `-65504` to `65504` | 2 | N/A |\n| Float32Array | `-3.4e38` to `3.4e38` | 4 | `unrestricted float` |\n| Float64Array | `-1.8e308` to `1.8e308` | 8 | `unrestricted double` |\n| BigInt64Array | -2<sup>63</sup> to 2<sup>63</sup> - 1 | 8 | `bigint` |\n| BigUint64Array | 0 to 2<sup>64</sup> - 1 | 8 | `bigint` |"
+  },
+  {
+    "chunk_id": "typed_arrays-008",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "All typed array views have the same methods and properties, as defined by the TypedArray class. They only differ in the underlying data type and the size in bytes. This is discussed in more detail in [Value encoding and normalization](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray#value_encoding_and_normalization).\n\nTyped arrays are, in principle, fixed-length, so array methods that may change the length of an array are not available. This includes `pop`, `push`, `shift`, `splice`, and `unshift`. In addition, `flat` is unavailable because there are no nested typed arrays, and related methods including `concat` and `flatMap` do not have great use cases so are unavailable. As `splice` is unavailable, so too is `toSpliced`. All other array methods are shared between `Array` and `TypedArray`."
+  },
+  {
+    "chunk_id": "typed_arrays-009",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "On the other hand, `TypedArray` has the extra `set` and `subarray` methods that optimize working with multiple typed arrays that view the same buffer. The `set()` method allows setting multiple typed array indices at once, using data from another array or typed array. If the two typed arrays share the same underlying buffer, the operation may be more efficient as it's a fast memory move. The `subarray()` method creates a new typed array view that references the same buffer as the original typed array, but with a narrower span."
+  },
+  {
+    "chunk_id": "typed_arrays-010",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "There's no way to directly change the length of a typed array without changing the underlying buffer. However, when the typed array views a resizable buffer and does not have a fixed `byteLength`, it is _length-tracking_, and will automatically resize to fit the underlying buffer as the resizable buffer is resized. See [Behavior when viewing a resizable buffer](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypedArray#behavior_when_viewing_a_resizable_buffer) for details."
+  },
+  {
+    "chunk_id": "typed_arrays-011",
+    "documento": "typed_arrays",
+    "seccion": "Views > Typed array views",
+    "texto": "Similar to regular arrays, you can access typed array elements using [bracket notation](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors#bracket_notation). The corresponding bytes in the underlying buffer are retrieved and interpreted as a number. Any property access using a number (or the string representation of a number, since numbers are always converted to strings when accessing properties) will be proxied by the typed array — they never interact with the object itself. This means, for example:\n\n- Out-of-bounds index access always returns `undefined`, without actually accessing the property on the object.\n- Any attempt to write to such an out-of-bounds property has no effect: it does not throw an error but doesn't change the buffer or typed array either.\n- Typed array indices appear to be configurable and writable, but any attempt to change their attributes will fail."
+  },
+  {
+    "chunk_id": "typed_arrays-012",
     "documento": "typed_arrays",
     "seccion": "Views > Typed array views",
     "texto": "```js\nconst uint8 = new Uint8Array([1, 2, 3]);\nconsole.log(uint8[0]); // 1\n\n// For illustrative purposes only. Not for production code.\nuint8[-1] = 0;\nuint8[2.5] = 0;\nuint8[NaN] = 0;\nconsole.log(Object.keys(uint8)); // [\"0\", \"1\", \"2\"]\nconsole.log(uint8[NaN]); // undefined\n\n// Non-numeric access still works\nuint8[true] = 0;\nconsole.log(uint8[true]); // 0\n\nObject.freeze(uint8); // TypeError: Cannot freeze array buffer views with elements\n```"
   },
   {
-    "chunk_id": "typed_arrays-004",
+    "chunk_id": "typed_arrays-013",
+    "documento": "typed_arrays",
+    "seccion": "Views > DataView",
+    "texto": "### DataView\n\nThe DataView is a low-level interface that provides a getter/setter API to read and write arbitrary data to the buffer. This is useful when dealing with different types of data, for example. Typed array views are in the native byte-order (see [Endianness](/en-US/docs/Glossary/Endianness)) of your platform. With a `DataView`, the byte-order can be controlled. By default, it's big-endian—the bytes are ordered from most significant to least significant. This can be reversed, with the bytes ordered from least significant to most significant (little-endian), using getter/setter methods.\n\n`DataView` does not require alignment; multi-byte read and write can be started at any specified offset. The setter methods work the same way.\n\nThe following example uses a `DataView` to get the binary representation of any number:"
+  },
+  {
+    "chunk_id": "typed_arrays-014",
     "documento": "typed_arrays",
     "seccion": "Views > DataView",
     "texto": "The following example uses a `DataView` to get the binary representation of any number:\n\n```js\nfunction toBinary(\n  x,\n  { type = \"Float64\", littleEndian = false, separator = \" \", radix = 16 } = {},\n) {\n  const bytesNeeded = globalThis[`${type}Array`].BYTES_PER_ELEMENT;\n  const dv = new DataView(new ArrayBuffer(bytesNeeded));\n  dv[`set${type}`](0, x, littleEndian);\n  const bytes = Array.from({ length: bytesNeeded }, (_, i) =>\n    dv\n      .getUint8(i)\n      .toString(radix)\n      .padStart(8 / Math.log2(radix), \"0\"),\n  );\n  return bytes.join(separator);\n}\n\nconsole.log(toBinary(1.1)); // 3f f1 99 99 99 99 99 9a\nconsole.log(toBinary(1.1, { littleEndian: true })); // 9a 99 99 99 99 99 f1 3f\nconsole.log(toBinary(20, { type: \"Int8\", radix: 2 })); // 00010100\n```"
   },
   {
-    "chunk_id": "typed_arrays-005",
+    "chunk_id": "typed_arrays-015",
     "documento": "typed_arrays",
     "seccion": "Web APIs using typed arrays",
     "texto": "## Web APIs using typed arrays\n\nThese are some examples of APIs that make use of typed arrays; there are others, and more are being added all the time.\n\n- [`FileReader.prototype.readAsArrayBuffer()`](/en-US/docs/Web/API/FileReader/readAsArrayBuffer)\n  - : The `FileReader.prototype.readAsArrayBuffer()` method starts reading the contents of the specified [`Blob`](/en-US/docs/Web/API/Blob) or [`File`](/en-US/docs/Web/API/File).\n- [`fetch()`](/en-US/docs/Web/API/Window/fetch)\n  - : The [`body`](/en-US/docs/Web/API/RequestInit#body) option to `fetch()` can be a typed array or ArrayBuffer, enabling you to send these objects as the payload of a POST request.\n- [`ImageData.data`](/en-US/docs/Web/API/ImageData)\n  - : Is a Uint8ClampedArray representing a one-dimensional array containing the data in the RGBA order, with integer values between `0` and `255` inclusive."
   },
   {
-    "chunk_id": "typed_arrays-006",
+    "chunk_id": "typed_arrays-016",
     "documento": "typed_arrays",
     "seccion": "Examples > Using views with buffers",
     "texto": "### Using views with buffers\n\nFirst of all, we will need to create a buffer, here with a fixed length of 16-bytes:\n\n```js\nconst buffer = new ArrayBuffer(16);\n```\n\nAt this point, we have a chunk of memory whose bytes are all pre-initialized to 0. There's not a lot we can do with it, though. For example, we can confirm that the buffer is the right size:\n\n```js\nif (buffer.byteLength === 16) {\n  console.log(\"Yes, it's 16 bytes.\");\n} else {\n  console.log(\"Oh no, it's the wrong size!\");\n}\n```\n\nBefore we can really work with this buffer, we need to create a view. Let's create a view that treats the data in the buffer as an array of 32-bit signed integers:\n\n```js\nconst int32View = new Int32Array(buffer);\n```\n\nNow we can access the fields in the array just like a normal array:\n\n```js\nfor (let i = 0; i < int32View.length; i++) {\n  int32View[i] = i * 2;\n}\n```\n\nThis fills out the 4 entries in the array (4 entries at 4 bytes each makes 16 total bytes) with the values `0`, `2`, `4`, and `6`."
   },
   {
-    "chunk_id": "typed_arrays-007",
+    "chunk_id": "typed_arrays-017",
+    "documento": "typed_arrays",
+    "seccion": "Examples > Multiple views on the same data",
+    "texto": "### Multiple views on the same data\n\nThings start to get really interesting when you consider that you can create multiple views onto the same data. For example, given the code above, we can continue like this:\n\n```js\nconst int16View = new Int16Array(buffer);\n\nfor (let i = 0; i < int16View.length; i++) {\n  console.log(`Entry ${i}: ${int16View[i]}`);\n}\n```\n\nHere we create a 16-bit integer view that shares the same buffer as the existing 32-bit view and we output all the values in the buffer as 16-bit integers. Now we get the output `0`, `0`, `2`, `0`, `4`, `0`, `6`, `0` (assuming little-endian encoding):\n\n```plain\nInt16Array | 0 | 0 | 2 | 0 | 4 | 0 | 6 | 0 |\nInt32Array | 0 | 2 | 4 | 6 |\nArrayBuffer | 00 00 00 00 | 02 00 00 00 | 04 00 00 00 | 06 00 00 00 |\n```\n\nYou can go a step farther, though. Consider this:\n\n```js\nint16View[0] = 32;\nconsole.log(`Entry 0 in the 32-bit array is now ${int32View[0]}`);\n```\n\nThe output from this is `\"Entry 0 in the 32-bit array is now 32\"`."
+  },
+  {
+    "chunk_id": "typed_arrays-018",
     "documento": "typed_arrays",
     "seccion": "Examples > Multiple views on the same data",
     "texto": "The output from this is `\"Entry 0 in the 32-bit array is now 32\"`.\n\nIn other words, the two arrays are indeed viewed on the same data buffer, treating it as different formats.\n\n```plain\nInt16Array | 32 | 0 | 2 | 0 | 4 | 0 | 6 | 0 |\nInt32Array | 32 | 2 | 4 | 6 |\nArrayBuffer | 20 00 00 00 | 02 00 00 00 | 04 00 00 00 | 06 00 00 00 |\n```\n\nYou can do this with any view type, although if you set an integer and then read it as a floating-point number, you will probably get a strange result because the bits are interpreted differently.\n\n```js\nconst float32View = new Float32Array(buffer);\nconsole.log(float32View[0]); // 4.484155085839415e-44\n```"
   },
   {
-    "chunk_id": "typed_arrays-008",
+    "chunk_id": "typed_arrays-019",
     "documento": "typed_arrays",
     "seccion": "Examples > Reading text from a buffer",
     "texto": "### Reading text from a buffer\n\nBuffers don't always represent numbers. For example, reading a file can give you a text data buffer. You can read this data out of the buffer using a typed array.\n\nThe following reads UTF-8 text using the TextDecoder web API:\n\n```js\nconst buffer = new ArrayBuffer(8);\nconst uint8 = new Uint8Array(buffer);\n// Data manually written here, but pretend it was already in the buffer\nuint8.set([228, 189, 160, 229, 165, 189]);\nconst text = new TextDecoder().decode(uint8);\nconsole.log(text); // \"你好\"\n```\n\nThe following reads UTF-16 text using the String.fromCharCode() method:\n\n```js\nconst buffer = new ArrayBuffer(8);\nconst uint16 = new Uint16Array(buffer);\n// Data manually written here, but pretend it was already in the buffer\nuint16.set([0x4f60, 0x597d]);\nconst text = String.fromCharCode(...uint16);\nconsole.log(text); // \"你好\"\n```"
   },
   {
-    "chunk_id": "typed_arrays-009",
+    "chunk_id": "typed_arrays-020",
+    "documento": "typed_arrays",
+    "seccion": "Examples > Working with complex data structures",
+    "texto": "### Working with complex data structures\n\nBy combining a single buffer with multiple views of different types, starting at different offsets into the buffer, you can interact with data objects containing multiple data types. This lets you, for example, interact with complex data structures from [WebGL](/en-US/docs/Web/API/WebGL_API) or data files.\n\nConsider this C structure:\n\n```c\nstruct someStruct {\n    unsigned long id;\n    char username[16];\n    float amountDue;\n};\n```\n\nYou can access a buffer containing data in this format like this:\n\n```js\nconst buffer = new ArrayBuffer(24);\n\n// … read the data into the buffer …\n\nconst idView = new Uint32Array(buffer, 0, 1);\nconst usernameView = new Uint8Array(buffer, 4, 16);\nconst amountDueView = new Float32Array(buffer, 20, 1);\n```\n\nThen you can access, for example, the amount due with `amountDueView[0]`."
+  },
+  {
+    "chunk_id": "typed_arrays-021",
     "documento": "typed_arrays",
     "seccion": "Examples > Working with complex data structures",
     "texto": "Then you can access, for example, the amount due with `amountDueView[0]`.\n\n> [!NOTE]\n> The [data structure alignment](https://en.wikipedia.org/wiki/Data_structure_alignment) in a C structure is platform-dependent. Take precautions and considerations for these padding differences."
   },
   {
-    "chunk_id": "typed_arrays-010",
+    "chunk_id": "typed_arrays-022",
     "documento": "typed_arrays",
     "seccion": "Examples > Conversion to normal arrays",
     "texto": "### Conversion to normal arrays\n\nAfter processing a typed array, it is sometimes useful to convert it back to a normal array in order to benefit from the Array prototype. This can be done using Array.from():\n\n```js\nconst typedArray = new Uint8Array([1, 2, 3, 4]);\nconst normalArray = Array.from(typedArray);\n```\n\nas well as the [spread syntax](/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax):\n\n```js\nconst typedArray = new Uint8Array([1, 2, 3, 4]);\nconst normalArray = [...typedArray];\n```"
   },
   {
-    "chunk_id": "typed_arrays-011",
+    "chunk_id": "typed_arrays-023",
     "documento": "typed_arrays",
     "seccion": "See also",
     "texto": "## See also\n\n- [Faster Canvas Pixel Manipulation with Typed Arrays](https://hacks.mozilla.org/2011/12/faster-canvas-pixel-manipulation-with-typed-arrays/) on hacks.mozilla.org (2011)\n- [Typed arrays - Binary data in the browser](https://web.dev/articles/webgl-typed-arrays) on web.dev (2012)\n- [Endianness](/en-US/docs/Glossary/Endianness)\n- ArrayBuffer\n- DataView\n- TypedArray\n- SharedArrayBuffer"

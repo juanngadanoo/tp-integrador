@@ -27,70 +27,160 @@
     "chunk_id": "regular_expressions-004",
     "documento": "regular_expressions",
     "seccion": "Writing a regular expression pattern > Using special characters",
-    "texto": "        <code><em>x</em>{<em>n</em>,<em>m</em>}</code>\n      </td>\n      <td>\n        <p>\n          <a\n            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers\"\n            >Quantifiers</a\n          >\n        </p>\n      </td>\n    </tr>\n  </tbody>\n</table>\n\n> [!NOTE]\n> [A larger cheat sheet is also available](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet) (only aggregating parts of those individual articles)."
+    "texto": "### Using special characters\n\nWhen the search for a match requires something more than a direct match, such as finding one or more b's, or finding white space, you can include special characters in the pattern.\nFor example, to match _a single `\"a\"` followed by zero or more `\"b\"`s followed by `\"c\"`_, you'd use the pattern `/ab*c/`: the `*` after `\"b\"` means \"0 or more occurrences of the preceding item.\"\nIn the string `\"cbbabbbbcdebc\"`, this pattern will match the substring `\"abbbbc\"`.\n\nThe following pages provide lists of the different special characters that fit into each category, along with descriptions and examples."
   },
   {
     "chunk_id": "regular_expressions-005",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Using special characters",
+    "texto": "- [Assertions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions) guide\n  - : Assertions include boundaries, which indicate the beginnings and endings of lines and words, and other patterns indicating in some way that a match is possible (including look-ahead, look-behind, and conditional expressions).\n- [Character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes) guide\n  - : Distinguish different types of characters. For example, distinguishing between letters and digits.\n- [Groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences) guide\n  - : Groups group multiple patterns as a whole, and capturing groups provide extra submatch information when using a regular expression pattern to match against a string. Backreferences refer to a previously captured group in the same regular expression.\n- [Quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers) guide"
+  },
+  {
+    "chunk_id": "regular_expressions-006",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Using special characters",
+    "texto": "  - : Indicate numbers of characters or expressions to match.\n\nIf you want to look at all the special characters that can be used in regular expressions in a single table, see the following:"
+  },
+  {
+    "chunk_id": "regular_expressions-007",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Using special characters",
+    "texto": "<table class=\"standard-table\">\n  <caption>\n    Special characters in regular expressions.\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Characters / constructs</th>\n      <th scope=\"col\">Corresponding article</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <code>[xyz]</code>, <code>[^xyz]</code>, <code>.</code>,\n        <code>\\d</code>, <code>\\D</code>, <code>\\w</code>, <code>\\W</code>,\n        <code>\\s</code>, <code>\\S</code>, <code>\\t</code>, <code>\\r</code>,\n        <code>\\n</code>, <code>\\v</code>, <code>\\f</code>, <code>[\\b]</code>,\n        <code>\\0</code>, <code>\\c<em>X</em></code>, <code>\\x<em>HH</em></code>,\n        <code>\\u<em>HHHH</em></code>, <code>\\u<em>{H…H}</em></code>,\n        <code><em>x</em>|<em>y</em></code>\n      </td>\n      <td>\n        <p>\n          <a\n            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes\"\n            >Character classes</a\n          >\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>"
+  },
+  {
+    "chunk_id": "regular_expressions-008",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Using special characters",
+    "texto": "        <code>^</code>, <code>$</code>, <code>\\b</code>, <code>\\B</code>,\n        <code>x(?=y)</code>, <code>x(?!y)</code>, <code>(?&#x3C;=y)x</code>,\n        <code>(?&#x3C;!y)x</code>\n      </td>\n      <td>\n        <p>\n          <a\n            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions\"\n            >Assertions</a\n          >\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code>(<em>x</em>)</code>, <code>(?&#x3C;Name>x)</code>, <code>(?:<em>x</em>)</code>,\n        <code>\\<em>n</em></code>, <code>\\k&#x3C;Name></code>\n      </td>\n      <td>\n        <p>\n          <a\n            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences\"\n            >Groups and backreferences</a\n          >\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <code><em>x</em>*</code>, <code><em>x</em>+</code>, <code><em>x</em>?</code>,\n        <code><em>x</em>{<em>n</em>}</code>, <code><em>x</em>{<em>n</em>,}</code>,"
+  },
+  {
+    "chunk_id": "regular_expressions-009",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Using special characters",
+    "texto": "        <code><em>x</em>{<em>n</em>,<em>m</em>}</code>\n      </td>\n      <td>\n        <p>\n          <a\n            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers\"\n            >Quantifiers</a\n          >\n        </p>\n      </td>\n    </tr>\n  </tbody>\n</table>\n\n> [!NOTE]\n> [A larger cheat sheet is also available](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Cheatsheet) (only aggregating parts of those individual articles)."
+  },
+  {
+    "chunk_id": "regular_expressions-010",
+    "documento": "regular_expressions",
+    "seccion": "Writing a regular expression pattern > Escaping",
+    "texto": "### Escaping\n\nIf you need to use any of the special characters literally (actually searching for a `\"*\"`, for instance), you should escape it by putting a backslash in front of it. For instance, to search for `\"a\"` followed by `\"*\"` followed by `\"b\"`, you'd use `/a\\*b/` — the backslash \"escapes\" the `\"*\"`, making it literal instead of special.\n\n> [!NOTE]\n> In many cases, when trying match a special character, you can wrap it in a [character class](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes) as an alternative to escaping, for example `/a[*]b/`.\n\nSimilarly, if you're writing a regular expression literal and need to match a slash (\"/\"), you need to escape that (otherwise, it terminates the pattern).\nFor instance, to search for the string \"/example/\" followed by one or more alphabetic characters, you'd use `/\\/example\\/[a-z]+/i`—the backslashes before each slash make them literal."
+  },
+  {
+    "chunk_id": "regular_expressions-011",
     "documento": "regular_expressions",
     "seccion": "Writing a regular expression pattern > Escaping",
     "texto": "To match a literal backslash, you need to escape the backslash.\nFor instance, to match the string \"C:\\\\\" where \"C\" can be any letter, you'd use `/[A-Z]:\\\\/` — the first backslash escapes the one after it, so the expression searches for a single literal backslash.\n\nIf using the `RegExp` constructor with a string literal, remember that the backslash is an escape in string literals, so to use it in the regular expression, you need to escape it at the string literal level.\n`/a\\*b/` and `new RegExp(\"a\\\\*b\")` create the same expression, which searches for \"a\" followed by a literal \"\\*\" followed by \"b\".\n\nThe RegExp.escape() function returns a new string where all special characters in regex syntax are escaped. This allows you to do `new RegExp(RegExp.escape(\"a*b\"))` to create a regular expression that matches only the string `\"a*b\"`."
   },
   {
-    "chunk_id": "regular_expressions-006",
+    "chunk_id": "regular_expressions-012",
     "documento": "regular_expressions",
     "seccion": "Writing a regular expression pattern > Using parentheses",
     "texto": "### Using parentheses\n\nParentheses around any part of the regular expression pattern causes that part of the matched substring to be remembered.\nOnce remembered, the substring can be recalled for other use. See [Groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences#using_groups) for more details."
   },
   {
-    "chunk_id": "regular_expressions-007",
+    "chunk_id": "regular_expressions-013",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "## Using regular expressions in JavaScript\n\nRegular expressions are used with the RegExp methods test() and exec() and with the String methods match(), matchAll(), replace(), replaceAll(), search(), and split()."
+  },
+  {
+    "chunk_id": "regular_expressions-014",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "| Method | Description |\n| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |\n| exec() | Executes a search for a match in a string. It returns an array of information or `null` on a mismatch. |\n| test() | Tests for a match in a string. It returns `true` or `false`. |\n| match() | Returns an array containing all of the matches, including capturing groups, or `null` if no match is found. |\n| matchAll() | Returns an iterator containing all of the matches, including capturing groups. |\n| search() | Tests for a match in a string. It returns the index of the match, or `-1` if the search fails. |\n| replace() | Executes a search for a match in a string, and replaces the matched substring with a replacement substring. |\n| replaceAll() | Executes a search for all matches in a string, and replaces the matched substrings with a replacement substring. |"
+  },
+  {
+    "chunk_id": "regular_expressions-015",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "| split() | Uses a regular expression or a fixed string to break a string into an array of substrings. |\n\nWhen you want to know whether a pattern is found in a string, use the `test()` or `search()` methods; for more information (but slower execution) use the `exec()` or `match()` methods.\nIf you use `exec()` or `match()` and if the match succeeds, these methods return an array and update properties of the associated regular expression object and also of the predefined regular expression object, `RegExp`.\nIf the match fails, the `exec()` method returns `null` (which coerces to `false`).\n\nIn the following example, the script uses the `exec()` method to find a match in a string.\n\n```js\nconst myRe = /d(b+)d/g;\nconst myArray = myRe.exec(\"cdbbdbsbz\");\n```\n\nIf you do not need to access the properties of the regular expression, an alternative way of creating `myArray` is with this script:"
+  },
+  {
+    "chunk_id": "regular_expressions-016",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "If you do not need to access the properties of the regular expression, an alternative way of creating `myArray` is with this script:\n\n```js\nconst myArray = /d(b+)d/g.exec(\"cdbbdbsbz\");\n// similar to 'cdbbdbsbz'.match(/d(b+)d/g); however,\n// 'cdbbdbsbz'.match(/d(b+)d/g) outputs [ \"dbbd\" ]\n// while /d(b+)d/g.exec('cdbbdbsbz') outputs [ 'dbbd', 'bb', index: 1, input: 'cdbbdbsbz' ]\n```\n\n(See [Using the global search flag with `exec()`](#using_the_global_search_flag_with_exec) for further info about the different behaviors.)\n\nIf you want to construct the regular expression from a string, yet another alternative is this script:\n\n```js\nconst myRe = new RegExp(\"d(b+)d\", \"g\");\nconst myArray = myRe.exec(\"cdbbdbsbz\");\n```\n\nWith these scripts, the match succeeds and returns the array and updates the properties shown in the following table."
+  },
+  {
+    "chunk_id": "regular_expressions-017",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "<table class=\"standard-table\">\n  <caption>\n    Results of regular expression execution.\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Object</th>\n      <th scope=\"col\">Property or index</th>\n      <th scope=\"col\">Description</th>\n      <th scope=\"col\">In this example</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td rowspan=\"4\"><code>myArray</code></td>\n      <td></td>\n      <td>The matched string and all remembered substrings.</td>\n      <td><code>['dbbd', 'bb', index: 1, input: 'cdbbdbsbz']</code></td>\n    </tr>\n    <tr>\n      <td><code>index</code></td>\n      <td>The 0-based index of the match in the input string.</td>\n      <td><code>1</code></td>\n    </tr>\n    <tr>\n      <td><code>input</code></td>\n      <td>The original string.</td>\n      <td><code>'cdbbdbsbz'</code></td>\n    </tr>\n    <tr>\n      <td><code>[0]</code></td>\n      <td>The last matched characters.</td>\n      <td><code>'dbbd'</code></td>\n    </tr>\n    <tr>\n      <td rowspan=\"2\"><code>myRe</code></td>"
+  },
+  {
+    "chunk_id": "regular_expressions-018",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript",
+    "texto": "      <td><code>lastIndex</code></td>\n      <td>The index at which to start the next match.\n        (This property is set only if the regular expression uses the g option, described in\n        <a href=\"#advanced_searching_with_flags\">Advanced Searching With Flags</a>.)\n      </td>\n      <td><code>5</code></td>\n    </tr>\n    <tr>\n      <td><code>source</code></td>\n      <td>\n        The text of the pattern. Updated at the time that the regular expression is created, not executed.\n      </td>\n      <td><code>'d(b+)d'</code></td>\n    </tr>\n  </tbody>\n</table>\n\nAs shown in the second form of this example, you can use a regular expression created with an object initializer without assigning it to a variable.\nIf you do, however, every occurrence is a new regular expression.\nFor this reason, if you use this form without assigning it to a variable, you cannot subsequently access the properties of that regular expression.\nFor example, assume you have this script:"
+  },
+  {
+    "chunk_id": "regular_expressions-019",
     "documento": "regular_expressions",
     "seccion": "Using regular expressions in JavaScript",
     "texto": "```js\nconst myRe = /d(b+)d/g;\nconst myArray = myRe.exec(\"cdbbdbsbz\");\nconsole.log(`The value of lastIndex is ${myRe.lastIndex}`);\n\n// \"The value of lastIndex is 5\"\n```\n\nHowever, if you have this script:\n\n```js\nconst myArray = /d(b+)d/g.exec(\"cdbbdbsbz\");\nconsole.log(`The value of lastIndex is ${/d(b+)d/g.lastIndex}`);\n\n// \"The value of lastIndex is 0\"\n```\n\nThe occurrences of `/d(b+)d/g` in the two statements are different regular expression objects and hence have different values for their `lastIndex` property.\nIf you need to access the properties of a regular expression created with an object initializer, you should first assign it to a variable."
   },
   {
-    "chunk_id": "regular_expressions-008",
+    "chunk_id": "regular_expressions-020",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript > Advanced searching with flags",
+    "texto": "### Advanced searching with flags\n\nRegular expressions have optional flags that allow for functionality like global searching and case-insensitive searching.\nThese flags can be used separately or together in any order, and are included as part of the regular expression."
+  },
+  {
+    "chunk_id": "regular_expressions-021",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript > Advanced searching with flags",
+    "texto": "| Flag | Description | Corresponding property |\n| ---- | --------------------------------------------------------------------------------------------- | ----------------------------------------------- |\n| `d` | Generate indices for substring matches. | hasIndices |\n| `g` | Global search. | global |\n| `i` | Case-insensitive search. | ignoreCase |\n| `m` | Makes `^` and `$` match the start and end of each line instead of those of the entire string. | multiline |\n| `s` | Allows `.` to match newline characters. | dotAll |\n| `u` | \"Unicode\"; treat a pattern as a sequence of Unicode code points. | unicode |\n| `v` | An upgrade to the `u` mode with more Unicode features. | unicodeSets |\n| `y` | Perform a \"sticky\" search that matches starting at the current position in the target string. | sticky |\n\nTo include a flag with the regular expression, use this syntax:\n\n```js\nconst re = /pattern/flags;\n```\n\nor\n\n```js\nconst re = new RegExp(\"pattern\", \"flags\");\n```"
+  },
+  {
+    "chunk_id": "regular_expressions-022",
+    "documento": "regular_expressions",
+    "seccion": "Using regular expressions in JavaScript > Advanced searching with flags",
+    "texto": "```js\nconst re = new RegExp(\"pattern\", \"flags\");\n```\n\nNote that the flags are an integral part of a regular expression. They cannot be added or removed later.\n\nFor example, `re = /\\w+\\s/g` creates a regular expression that looks for one or more characters followed by a space, and it looks for this combination throughout the string.\n\n```js\nconst re = /\\w+\\s/g;\nconst str = \"fee fi fo fum\";\nconst myArray = str.match(re);\nconsole.log(myArray);\n\n// [\"fee \", \"fi \", \"fo \"]\n```\n\nYou could replace the line:\n\n```js\nconst re = /\\w+\\s/g;\n```\n\nwith:\n\n```js\nconst re = new RegExp(\"\\\\w+\\\\s\", \"g\");\n```\n\nand get the same result.\n\nThe `m` flag is used to specify that a multiline input string should be treated as multiple lines.\nIf the `m` flag is used, `^` and `$` match at the start or end of any line within the input string instead of the start or end of the entire string."
+  },
+  {
+    "chunk_id": "regular_expressions-023",
     "documento": "regular_expressions",
     "seccion": "Using regular expressions in JavaScript > Advanced searching with flags",
     "texto": "The `i`, `m`, and `s` flags can be enabled or disabled for specific parts of a regex using the [modifier](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Modifier) syntax."
   },
   {
-    "chunk_id": "regular_expressions-009",
+    "chunk_id": "regular_expressions-024",
     "documento": "regular_expressions",
     "seccion": "Using regular expressions in JavaScript > Advanced searching with flags > Using the global search flag with exec()",
     "texto": "#### Using the global search flag with exec()\n\nRegExp.prototype.exec() method with the `g` flag returns each match and its position iteratively.\n\n```js\nconst str = \"fee fi fo fum\";\nconst re = /\\w+\\s/g;\n\nconsole.log(re.exec(str)); // [\"fee \", index: 0, input: \"fee fi fo fum\"]\nconsole.log(re.exec(str)); // [\"fi \", index: 4, input: \"fee fi fo fum\"]\nconsole.log(re.exec(str)); // [\"fo \", index: 7, input: \"fee fi fo fum\"]\nconsole.log(re.exec(str)); // null\n```\n\nIn contrast, String.prototype.match() method returns all matches at once, but without their position.\n\n```js\nconsole.log(str.match(re)); // [\"fee \", \"fi \", \"fo \"]\n```"
   },
   {
-    "chunk_id": "regular_expressions-010",
+    "chunk_id": "regular_expressions-025",
     "documento": "regular_expressions",
     "seccion": "Using regular expressions in JavaScript > Advanced searching with flags > Using unicode regular expressions",
     "texto": "#### Using unicode regular expressions\n\nThe `u` flag is used to create \"unicode\" regular expressions; that is, regular expressions which support matching against unicode text. An important feature that's enabled in unicode mode is [Unicode property escapes](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Unicode_character_class_escape). For example, the following regular expression might be used to match against an arbitrary unicode \"word\":\n\n```js\n/\\p{L}*/u;\n```\n\nUnicode regular expressions have different execution behavior as well. [`RegExp.prototype.unicode`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode) contains more explanation about this."
   },
   {
-    "chunk_id": "regular_expressions-011",
+    "chunk_id": "regular_expressions-026",
     "documento": "regular_expressions",
     "seccion": "Examples",
     "texto": "## Examples\n\n> [!NOTE]\n> Several examples are also available in:\n>\n> - The reference pages for exec(), test(), match(), matchAll(), search(), replace(), split()\n> - The guide articles: [character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes), [assertions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Assertions), [groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences), [quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers)"
   },
   {
-    "chunk_id": "regular_expressions-012",
+    "chunk_id": "regular_expressions-027",
     "documento": "regular_expressions",
     "seccion": "Examples > Using special characters to verify input",
     "texto": "### Using special characters to verify input\n\nIn the following example, the user is expected to enter a phone number.\nWhen the user presses the \"Check\" button, the script checks the validity of the number.\nIf the number is valid (matches the character sequence specified by the regular expression), the script shows a message thanking the user and confirming the number.\nIf the number is invalid, the script informs the user that the phone number is not valid.\n\nThe regular expression looks for:\n\n1. the beginning of the line of data: `^`\n2. followed by three numeric characters `\\d{3}` OR `|` a left parenthesis `\\(`, followed by three digits `\\d{3}`, followed by a close parenthesis `\\)`, in a non-capturing group `(?:)`\n3. followed by one dash, forward slash, or decimal point in a capturing group `()`\n4. followed by three digits `\\d{3}`\n5. followed by the match remembered in the (first) captured group `\\1`\n6. followed by four digits `\\d{4}`\n7. followed by the end of the line of data: `$`"
   },
   {
-    "chunk_id": "regular_expressions-013",
+    "chunk_id": "regular_expressions-028",
     "documento": "regular_expressions",
     "seccion": "Examples > Using special characters to verify input > HTML",
     "texto": "#### HTML\n\n```html\n<p>\n  Enter your phone number (with area code) and then click \"Check\".\n  <br />\n  The expected format is like ###-###-####.\n</p>\n<form id=\"form\">\n  <input id=\"phone\" />\n  <button type=\"submit\">Check</button>\n</form>\n<p id=\"output\"></p>\n```"
   },
   {
-    "chunk_id": "regular_expressions-014",
+    "chunk_id": "regular_expressions-029",
     "documento": "regular_expressions",
     "seccion": "Examples > Using special characters to verify input > JavaScript",
     "texto": "#### JavaScript\n\n```js\nconst form = document.querySelector(\"#form\");\nconst input = document.querySelector(\"#phone\");\nconst output = document.querySelector(\"#output\");\n\nconst re = /^(?:\\d{3}|\\(\\d{3}\\))([-/.])\\d{3}\\1\\d{4}$/;\n\nfunction testInfo(phoneInput) {\n  const ok = re.exec(phoneInput.value);\n\n  output.textContent = ok\n    ? `Thanks, your phone number is ${ok[0]}`\n    : `${phoneInput.value} isn't a phone number with area code!`;\n}\n\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  testInfo(input);\n});\n```"
   },
   {
-    "chunk_id": "regular_expressions-015",
+    "chunk_id": "regular_expressions-030",
     "documento": "regular_expressions",
     "seccion": "Tools",
     "texto": "## Tools\n\n- [RegExr](https://regexr.com/)\n  - : An online tool to learn, build, & test Regular Expressions.\n- [Regex tester](https://regex101.com/)\n  - : An online regex builder/debugger\n- [Regex interactive tutorial](https://regexlearn.com/)\n  - : An online interactive tutorials, Cheat sheet, & Playground.\n- [Regex visualizer](https://extendsclass.com/regex-tester.html)\n  - : An online visual regex tester."

@@ -3,76 +3,232 @@
     "chunk_id": "indexed_collections-000",
     "documento": "indexed_collections",
     "seccion": "Indexed collections",
-    "texto": "We will be focusing on arrays in this article, but many of the same concepts apply to typed arrays as well, since arrays and typed arrays share many similar methods. For more information on typed arrays, see the [typed array guide](/en-US/docs/Web/JavaScript/Guide/Typed_arrays)."
+    "texto": "# Indexed collections\n\nThis chapter introduces collections of data which are ordered by an index value. This includes arrays and array-like constructs such as Array objects and TypedArray objects.\n\nAn _array_ is an ordered list of values that you refer to with a name and an index.\n\nFor example, consider an array called `emp`, which contains employees' names indexed by their numerical employee number. So `emp[0]` would be employee number zero, `emp[1]` employee number one, and so on.\n\nJavaScript does not have an explicit array data type. However, you can use the predefined `Array` object and its methods to work with arrays in your applications. The `Array` object has methods for manipulating arrays in various ways, such as joining, reversing, and sorting them. It has a property for determining the array length and other properties for use with regular expressions."
   },
   {
     "chunk_id": "indexed_collections-001",
+    "documento": "indexed_collections",
+    "seccion": "Indexed collections",
+    "texto": "We will be focusing on arrays in this article, but many of the same concepts apply to typed arrays as well, since arrays and typed arrays share many similar methods. For more information on typed arrays, see the [typed array guide](/en-US/docs/Web/JavaScript/Guide/Typed_arrays)."
+  },
+  {
+    "chunk_id": "indexed_collections-002",
+    "documento": "indexed_collections",
+    "seccion": "Creating an array",
+    "texto": "## Creating an array\n\nThe following statements create equivalent arrays:\n\n```js\nconst arr1 = new Array(element0, element1, /* …, */ elementN);\nconst arr2 = Array(element0, element1, /* …, */ elementN);\nconst arr3 = [element0, element1, /* …, */ elementN];\n```\n\n`element0, element1, …, elementN` is a list of values for the array's elements. When these values are specified, the array is initialized with them as the array's elements. The array's `length` property is set to the number of arguments.\n\nThe bracket syntax is called an \"array literal\" or \"array initializer.\" It's shorter than other forms of array creation, and so is generally preferred. See [Array literals](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#array_literals) for details.\n\nTo create an array with non-zero length, but without any items, either of the following can be used:"
+  },
+  {
+    "chunk_id": "indexed_collections-003",
+    "documento": "indexed_collections",
+    "seccion": "Creating an array",
+    "texto": "To create an array with non-zero length, but without any items, either of the following can be used:\n\n```js\n// This...\nconst arr1 = new Array(arrayLength);\n\n// … results in the same array as this\nconst arr2 = Array(arrayLength);\n\n// This has exactly the same effect\nconst arr3 = [];\narr3.length = arrayLength;\n```\n\n> [!NOTE]\n> In the above code, `arrayLength` must be a `Number`. Otherwise, an array with a single element (the provided value) will be created. Calling `arr.length` will return `arrayLength`, but the array doesn't contain any elements. A for...in loop will not find any property on the array.\n\nIn addition to a newly defined variable as shown above, arrays can also be assigned as a property of a new or an existing object:\n\n```js\nconst obj = {};\n// …\nobj.prop = [element0, element1, /* …, */ elementN];\n\n// OR\nconst obj = { prop: [element0, element1, /* …, */ elementN] };\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-004",
+    "documento": "indexed_collections",
+    "seccion": "Creating an array",
+    "texto": "If you wish to initialize an array with a single element, and the element happens to be a `Number`, you must use the bracket syntax. When a single `Number` value is passed to the `Array()` constructor or function, it is interpreted as an `arrayLength`, not as a single element.\n\nThis creates an array with only one element: the number 42.\n\n```js\nconst arr = [42];\n```\n\nThis creates an array with no elements and `arr.length` set to 42.\n\n```js\nconst arr = Array(42);\n```\n\nThis is equivalent to:\n\n```js\nconst arr = [];\narr.length = 42;\n```\n\nCalling `Array(N)` results in a `RangeError`, if `N` is a non-whole number whose fractional portion is non-zero. The following example illustrates this behavior.\n\n```js\nconst arr = Array(9.3); // RangeError: Invalid array length\n```\n\nIf your code needs to create arrays with single elements of an arbitrary data type, it is safer to use array literals. Alternatively, create an empty array first before adding the single element to it."
+  },
+  {
+    "chunk_id": "indexed_collections-005",
     "documento": "indexed_collections",
     "seccion": "Creating an array",
     "texto": "You can also use the Array.of static method to create arrays with single element.\n\n```js\nconst arr = Array.of(9.3); // arr contains only one element 9.3\n```"
   },
   {
-    "chunk_id": "indexed_collections-002",
+    "chunk_id": "indexed_collections-006",
     "documento": "indexed_collections",
     "seccion": "Referring to array elements",
     "texto": "## Referring to array elements\n\nBecause elements are also properties, you can access them using [property accessors](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors). Suppose you define the following array:\n\n```js\nconst myArray = [\"Wind\", \"Rain\", \"Fire\"];\n```\n\nYou can refer to the first element of the array as `myArray[0]`, the second element of the array as `myArray[1]`, etc. The index of the elements begins with zero.\n\n> [!NOTE]\n> You can also use [property accessors](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors) to access other properties of the array, like with an object.\n>\n> ```js\n> const arr = [\"one\", \"two\", \"three\"];\n> arr[2]; // three\n> arr[\"length\"]; // 3\n> ```"
   },
   {
-    "chunk_id": "indexed_collections-003",
+    "chunk_id": "indexed_collections-007",
     "documento": "indexed_collections",
     "seccion": "Populating an array",
     "texto": "## Populating an array\n\nYou can populate an array by assigning values to its elements. For example:\n\n```js\nconst emp = [];\nemp[0] = \"Casey Jones\";\nemp[1] = \"Phil Lesh\";\nemp[2] = \"August West\";\n```\n\n> [!NOTE]\n> If you supply a non-integer value to the array operator in the code above, a property will be created in the object representing the array, instead of an array element.\n>\n> ```js\n> const arr = [];\n> arr[3.4] = \"Oranges\";\n> console.log(arr.length); // 0\n> console.log(Object.hasOwn(arr, 3.4)); // true\n> ```\n\nYou can also populate an array when you create it:\n\n```js\nconst myArray = new Array(\"Hello\", myVar, 3.14159);\n// OR\nconst myArray = [\"Mango\", \"Apple\", \"Orange\"];\n```"
   },
   {
-    "chunk_id": "indexed_collections-004",
+    "chunk_id": "indexed_collections-008",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Understanding length",
+    "texto": "### Understanding length\n\nAt the implementation level, JavaScript's arrays actually store their elements as standard object properties, using the array index as the property name.\n\nThe `length` property is special. Its value is always a positive integer greater than the index of the last element if one exists. (In the example below, `'Dusty'` is indexed at `30`, so `cats.length` returns `30 + 1`).\n\nRemember, JavaScript Array indexes are 0-based: they start at `0`, not `1`. This means that the `length` property will be one more than the highest index stored in the array:\n\n```js\nconst cats = [];\ncats[30] = [\"Dusty\"];\nconsole.log(cats.length); // 31\n```\n\nYou can also assign to the `length` property.\n\nWriting a value that is shorter than the number of stored items truncates the array. Writing `0` empties it entirely:"
+  },
+  {
+    "chunk_id": "indexed_collections-009",
     "documento": "indexed_collections",
     "seccion": "Populating an array > Understanding length",
     "texto": "Writing a value that is shorter than the number of stored items truncates the array. Writing `0` empties it entirely:\n\n```js\nconst cats = [\"Dusty\", \"Misty\", \"Twiggy\"];\nconsole.log(cats.length); // 3\n\ncats.length = 2;\nconsole.log(cats); // [ 'Dusty', 'Misty' ] - Twiggy has been removed\n\ncats.length = 0;\nconsole.log(cats); // []; the cats array is empty\n\ncats.length = 3;\nconsole.log(cats); // [ <3 empty items> ]\n```"
   },
   {
-    "chunk_id": "indexed_collections-005",
+    "chunk_id": "indexed_collections-010",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Iterating over arrays",
+    "texto": "### Iterating over arrays\n\nA common operation is to iterate over the values of an array, processing each one in some way, as follows:\n\n```js\nconst colors = [\"red\", \"green\", \"blue\"];\nfor (let i = 0; i < colors.length; i++) {\n  console.log(colors[i]);\n}\n```\n\nIf you know that none of the elements in your array evaluate to `false` in a boolean context—if your array consists only of [DOM](/en-US/docs/Web/API/Document_Object_Model) nodes, for example—you can use a more efficient idiom:\n\n```js\nconst divs = document.getElementsByTagName(\"div\");\nfor (let i = 0, div; (div = divs[i]); i++) {\n  /* Process div in some way */\n}\n```\n\nThis avoids the overhead of checking the length of the array, and ensures that the `div` variable is reassigned to the current item each time around the loop for added convenience.\n\nThe [`forEach()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method provides another way of iterating over an array:"
+  },
+  {
+    "chunk_id": "indexed_collections-011",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Iterating over arrays",
+    "texto": "The [`forEach()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method provides another way of iterating over an array:\n\n```js\nconst colors = [\"red\", \"green\", \"blue\"];\ncolors.forEach((color) => console.log(color));\n// red\n// green\n// blue\n```\n\nThe function passed to `forEach` is executed once for every item in the array, with the array item passed as the argument to the function. Unassigned values are not iterated in a `forEach` loop.\n\nNote that the elements of an array that are omitted when the array is defined are not listed when iterating by `forEach`, but _are_ listed when `undefined` has been manually assigned to the element:"
+  },
+  {
+    "chunk_id": "indexed_collections-012",
     "documento": "indexed_collections",
     "seccion": "Populating an array > Iterating over arrays",
     "texto": "```js\nconst sparseArray = [\"first\", \"second\", , \"fourth\"];\n\nsparseArray.forEach((element) => {\n  console.log(element);\n});\n// Logs:\n// first\n// second\n// fourth\n\nif (sparseArray[2] === undefined) {\n  console.log(\"sparseArray[2] is undefined\"); // true\n}\n\nconst nonsparseArray = [\"first\", \"second\", undefined, \"fourth\"];\n\nnonsparseArray.forEach((element) => {\n  console.log(element);\n});\n// Logs:\n// first\n// second\n// undefined\n// fourth\n```\n\nSince JavaScript array elements are saved as standard object properties, it is not advisable to iterate through JavaScript arrays using for...in loops, because normal elements and all enumerable properties will be listed."
   },
   {
-    "chunk_id": "indexed_collections-006",
+    "chunk_id": "indexed_collections-013",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "### Array methods\n\nThe Array object has the following methods:\n\nThe [`concat()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat) method joins two or more arrays and returns a new array.\n\n```js\nlet myArray = [\"1\", \"2\", \"3\"];\nmyArray = myArray.concat(\"a\", \"b\", \"c\");\n// myArray is now [\"1\", \"2\", \"3\", \"a\", \"b\", \"c\"]\n```\n\nThe [`join()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join) method joins all elements of an array into a string.\n\n```js\nconst myArray = [\"Wind\", \"Rain\", \"Fire\"];\nconst list = myArray.join(\" - \"); // list is \"Wind - Rain - Fire\"\n```\n\nThe [`push()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push) method adds one or more elements to the end of an array and returns the resulting `length` of the array.\n\n```js\nconst myArray = [\"1\", \"2\"];\nmyArray.push(\"3\"); // myArray is now [\"1\", \"2\", \"3\"]\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-014",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst myArray = [\"1\", \"2\"];\nmyArray.push(\"3\"); // myArray is now [\"1\", \"2\", \"3\"]\n```\n\nThe [`pop()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop) method removes the last element from an array and returns that element.\n\n```js\nconst myArray = [\"1\", \"2\", \"3\"];\nconst last = myArray.pop();\n// myArray is now [\"1\", \"2\"], last = \"3\"\n```\n\nThe [`shift()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift) method removes the first element from an array and returns that element.\n\n```js\nconst myArray = [\"1\", \"2\", \"3\"];\nconst first = myArray.shift();\n// myArray is now [\"2\", \"3\"], first is \"1\"\n```\n\nThe [`unshift()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/unshift) method adds one or more elements to the front of an array and returns the new length of the array.\n\n```js\nconst myArray = [\"1\", \"2\", \"3\"];\nmyArray.unshift(\"4\", \"5\");\n// myArray becomes [\"4\", \"5\", \"1\", \"2\", \"3\"]\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-015",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst myArray = [\"1\", \"2\", \"3\"];\nmyArray.unshift(\"4\", \"5\");\n// myArray becomes [\"4\", \"5\", \"1\", \"2\", \"3\"]\n```\n\nThe [`slice()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) method extracts a section of an array and returns a new array.\n\n```js\nlet myArray = [\"a\", \"b\", \"c\", \"d\", \"e\"];\nmyArray = myArray.slice(1, 4); // [ \"b\", \"c\", \"d\"]\n// starts at index 1 and extracts all elements\n// until index 3\n```\n\nThe [`at()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/at) method returns the element at the specified index in the array, or `undefined` if the index is out of range. It's notably used for negative indices that access elements from the end of the array.\n\n```js\nconst myArray = [\"a\", \"b\", \"c\", \"d\", \"e\"];\nmyArray.at(-2); // \"d\", the second-last element of myArray\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-016",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst myArray = [\"a\", \"b\", \"c\", \"d\", \"e\"];\nmyArray.at(-2); // \"d\", the second-last element of myArray\n```\n\nThe [`splice()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice) method removes elements from an array and (optionally) replaces them. It returns the items which were removed from the array.\n\n```js\nconst myArray = [\"1\", \"2\", \"3\", \"4\", \"5\"];\nmyArray.splice(1, 3, \"a\", \"b\", \"c\", \"d\");\n// myArray is now [\"1\", \"a\", \"b\", \"c\", \"d\", \"5\"]\n// This code started at index one (or where the \"2\" was),\n// removed 3 elements there, and then inserted all consecutive\n// elements in its place.\n```\n\nThe [`reverse()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse) method transposes the elements of an array, in place: the first array element becomes the last and the last becomes the first. It returns a reference to the array.\n\n```js\nconst myArray = [\"1\", \"2\", \"3\"];\nmyArray.reverse();\n// transposes the array so that myArray = [\"3\", \"2\", \"1\"]\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-017",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst myArray = [\"1\", \"2\", \"3\"];\nmyArray.reverse();\n// transposes the array so that myArray = [\"3\", \"2\", \"1\"]\n```\n\nThe [`flat()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat) method returns a new array with all sub-array elements concatenated into it recursively up to the specified depth.\n\n```js\nlet myArray = [1, 2, [3, 4]];\nmyArray = myArray.flat();\n// myArray is now [1, 2, 3, 4], since the [3, 4] subarray is flattened\n```\n\nThe [`sort()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) method sorts the elements of an array in place, and returns a reference to the array.\n\n```js\nconst myArray = [\"Wind\", \"Rain\", \"Fire\"];\nmyArray.sort();\n// sorts the array so that myArray = [\"Fire\", \"Rain\", \"Wind\"]\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-018",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst myArray = [\"Wind\", \"Rain\", \"Fire\"];\nmyArray.sort();\n// sorts the array so that myArray = [\"Fire\", \"Rain\", \"Wind\"]\n```\n\n`sort()` can also take a callback function to determine how array elements are compared. The callback function is called with two arguments, which are two values from the array. The function compares these two values and returns a positive number, negative number, or zero, indicating the order of the two values. For instance, the following will sort the array by the last letter of a string:\n\n```js\nconst sortFn = (a, b) => {\n  if (a[a.length - 1] < b[b.length - 1]) {\n    return -1; // Negative number => a < b, a comes before b\n  } else if (a[a.length - 1] > b[b.length - 1]) {\n    return 1; // Positive number => a > b, a comes after b\n  }\n  return 0; // Zero => a = b, a and b keep their original order\n};\nmyArray.sort(sortFn);\n// sorts the array so that myArray = [\"Wind\",\"Fire\",\"Rain\"]\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-019",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "- if `a` is less than `b` by the sorting system, return `-1` (or any negative number)\n- if `a` is greater than `b` by the sorting system, return `1` (or any positive number)\n- if `a` and `b` are considered equivalent, return `0`.\n\nThe [`indexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) method searches the array for `searchElement` and returns the index of the first match.\n\n```js\nconst a = [\"a\", \"b\", \"a\", \"b\", \"a\"];\nconsole.log(a.indexOf(\"b\")); // 1\n\n// Now try again, starting from after the last match\nconsole.log(a.indexOf(\"b\", 2)); // 3\nconsole.log(a.indexOf(\"z\")); // -1, because 'z' was not found\n```\n\nThe [`lastIndexOf()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf) method works like `indexOf`, but starts at the end and searches backwards."
+  },
+  {
+    "chunk_id": "indexed_collections-020",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst a = [\"a\", \"b\", \"c\", \"d\", \"a\", \"b\"];\nconsole.log(a.lastIndexOf(\"b\")); // 5\n\n// Now try again, starting from before the last match\nconsole.log(a.lastIndexOf(\"b\", 4)); // 1\nconsole.log(a.lastIndexOf(\"z\")); // -1\n```\n\nThe [`forEach()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method executes `callback` on every array item and returns `undefined`.\n\n```js\nconst a = [\"a\", \"b\", \"c\"];\na.forEach((element) => {\n  console.log(element);\n});\n// Logs:\n// a\n// b\n// c\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-021",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst a = [\"a\", \"b\", \"c\"];\na.forEach((element) => {\n  console.log(element);\n});\n// Logs:\n// a\n// b\n// c\n```\n\nThe `forEach` method (and others below) that take a callback are known as _iterative methods_, because they iterate over the entire array in some fashion. Each one takes an optional second argument called `thisArg`. If provided, `thisArg` becomes the value of the `this` keyword inside the body of the callback function. If not provided, as with other cases where a function is invoked outside of an explicit object context, `this` will refer to the global object ([`window`](/en-US/docs/Web/API/Window), [`globalThis`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/globalThis), etc.) when the function is [not strict](/en-US/docs/Web/JavaScript/Reference/Strict_mode), or `undefined` when the function is strict."
+  },
+  {
+    "chunk_id": "indexed_collections-022",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "> [!NOTE]\n> The `sort()` method introduced above is not an iterative method, because its callback function is only used for comparison and may not be called in any particular order based on element order. `sort()` does not accept the `thisArg` parameter either.\n\nThe [`map()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) method returns a new array of the return value from executing `callback` on every array item.\n\n```js\nconst a1 = [\"a\", \"b\", \"c\"];\nconst a2 = a1.map((item) => item.toUpperCase());\nconsole.log(a2); // ['A', 'B', 'C']\n```\n\nThe [`flatMap()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap) method runs `map()` followed by a `flat()` of depth 1.\n\n```js\nconst a1 = [\"a\", \"b\", \"c\"];\nconst a2 = a1.flatMap((item) => [item.toUpperCase(), item.toLowerCase()]);\nconsole.log(a2); // ['A', 'a', 'B', 'b', 'C', 'c']\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-023",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "The [`filter()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter) method returns a new array containing the items for which `callback` returned `true`.\n\n```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst a2 = a1.filter((item) => typeof item === \"number\");\nconsole.log(a2); // [10, 20, 30]\n```\n\nThe [`find()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find) method returns the first item for which `callback` returned `true`.\n\n```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst i = a1.find((item) => typeof item === \"number\");\nconsole.log(i); // 10\n```\n\nThe [`findLast()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLast) method returns the last item for which `callback` returned `true`.\n\n```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst i = a1.findLast((item) => typeof item === \"number\");\nconsole.log(i); // 30\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-024",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst i = a1.findLast((item) => typeof item === \"number\");\nconsole.log(i); // 30\n```\n\nThe [`findIndex()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) method returns the index of the first item for which `callback` returned `true`.\n\n```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst i = a1.findIndex((item) => typeof item === \"number\");\nconsole.log(i); // 1\n```\n\nThe [`findLastIndex()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) method returns the index of the last item for which `callback` returned `true`.\n\n```js\nconst a1 = [\"a\", 10, \"b\", 20, \"c\", 30];\nconst i = a1.findLastIndex((item) => typeof item === \"number\");\nconsole.log(i); // 5\n```\n\nThe [`every()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every) method returns `true` if `callback` returns `true` for every item in the array."
+  },
+  {
+    "chunk_id": "indexed_collections-025",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "```js\nfunction isNumber(value) {\n  return typeof value === \"number\";\n}\nconst a1 = [1, 2, 3];\nconsole.log(a1.every(isNumber)); // true\nconst a2 = [1, \"2\", 3];\nconsole.log(a2.every(isNumber)); // false\n```\n\nThe [`some()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some) method returns `true` if `callback` returns `true` for at least one item in the array.\n\n```js\nfunction isNumber(value) {\n  return typeof value === \"number\";\n}\nconst a1 = [1, 2, 3];\nconsole.log(a1.some(isNumber)); // true\nconst a2 = [1, \"2\", 3];\nconsole.log(a2.some(isNumber)); // true\nconst a3 = [\"1\", \"2\", \"3\"];\nconsole.log(a3.some(isNumber)); // false\n```\n\nThe [`reduce()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) method applies `callback(accumulator, currentValue, currentIndex, array)` for each value in the array for the purpose of reducing the list of items down to a single value. The `reduce` function returns the final value returned by `callback` function."
+  },
+  {
+    "chunk_id": "indexed_collections-026",
+    "documento": "indexed_collections",
+    "seccion": "Populating an array > Array methods",
+    "texto": "If `initialValue` is specified, then `callback` is called with `initialValue` as the first parameter value and the value of the first item in the array as the second parameter value.\n\nIf `initialValue` is _not_ specified, then `callback`'s first two parameter values will be the first and second elements of the array. On _every_ subsequent call, the first parameter's value will be whatever `callback` returned on the previous call, and the second parameter's value will be the next value in the array.\n\nIf `callback` needs access to the index of the item being processed, or access to the entire array, they are available as optional parameters.\n\n```js\nconst a = [10, 20, 30];\nconst total = a.reduce(\n  (accumulator, currentValue) => accumulator + currentValue,\n  0,\n);\nconsole.log(total); // 60\n```\n\nThe [`reduceRight()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) method works like `reduce()`, but starts with the last element."
+  },
+  {
+    "chunk_id": "indexed_collections-027",
     "documento": "indexed_collections",
     "seccion": "Populating an array > Array methods",
     "texto": "`reduce` and `reduceRight` are the least obvious of the iterative array methods. They should be used for algorithms that combine two values recursively in order to reduce a sequence down to a single value."
   },
   {
-    "chunk_id": "indexed_collections-007",
+    "chunk_id": "indexed_collections-028",
     "documento": "indexed_collections",
     "seccion": "Array transformations",
     "texto": "## Array transformations\n\nYou can transform back and forth between arrays and other data structures."
   },
   {
-    "chunk_id": "indexed_collections-008",
+    "chunk_id": "indexed_collections-029",
+    "documento": "indexed_collections",
+    "seccion": "Array transformations > Grouping the elements of an array",
+    "texto": "### Grouping the elements of an array\n\nThe Object.groupBy() method can be used to group the elements of an array, using a test function that returns a string indicating the group of the current element.\n\nHere we have an inventory array that contains \"food\" objects that have a `name` and a `type`.\n\n```js\nconst inventory = [\n  { name: \"asparagus\", type: \"vegetables\" },\n  { name: \"bananas\", type: \"fruit\" },\n  { name: \"goat\", type: \"meat\" },\n  { name: \"cherries\", type: \"fruit\" },\n  { name: \"fish\", type: \"meat\" },\n];\n```\n\nTo use `Object.groupBy()`, you supply a callback function that is called with the current element, and optionally the current index and array, and returns a string indicating the group of the element."
+  },
+  {
+    "chunk_id": "indexed_collections-030",
+    "documento": "indexed_collections",
+    "seccion": "Array transformations > Grouping the elements of an array",
+    "texto": "The code below uses an arrow function to return the `type` of each array element (this uses [object destructuring syntax for function arguments](/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring#unpacking_properties_from_objects_passed_as_a_function_parameter) to unpack the `type` element from the passed object). The result is an object that has properties named after the unique strings returned by the callback. Each property is assigned an array containing the elements in the group.\n\n```js\nconst result = Object.groupBy(inventory, ({ type }) => type);\nconsole.log(result);\n// Logs\n// {\n// vegetables: [{ name: 'asparagus', type: 'vegetables' }],\n// fruit: [\n// { name: 'bananas', type: 'fruit' },\n// { name: 'cherries', type: 'fruit' }\n// ],\n// meat: [\n// { name: 'goat', type: 'meat' },\n// { name: 'fish', type: 'meat' }\n// ]\n// }\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-031",
     "documento": "indexed_collections",
     "seccion": "Array transformations > Grouping the elements of an array",
     "texto": "Note that the returned object references the _same_ elements as the original array (not deep copies). Changing the internal structure of these elements will be reflected in both the original array and the returned object.\n\nIf you can't use a string as the key, for example, if the information to group is associated with an object that might change, then you can instead use Map.groupBy(). This is very similar to `Object.groupBy()` except that it groups the elements of the array into a Map that can use an arbitrary value (object or primitive) as a key."
   },
   {
-    "chunk_id": "indexed_collections-009",
+    "chunk_id": "indexed_collections-032",
+    "documento": "indexed_collections",
+    "seccion": "Sparse arrays",
+    "texto": "## Sparse arrays\n\nArrays can contain \"empty slots\", which are not the same as slots filled with the value `undefined`. Empty slots can be created in one of the following ways:\n\n```js\n// Array constructor:\nconst a = Array(5); // [ <5 empty items> ]\n\n// Consecutive commas in array literal:\nconst b = [1, 2, , , 5]; // [ 1, 2, <2 empty items>, 5 ]\n\n// Directly setting a slot with index greater than array.length:\nconst c = [1, 2];\nc[4] = 5; // [ 1, 2, <2 empty items>, 5 ]\n\n// Elongating an array by directly setting .length:\nconst d = [1, 2];\nd.length = 5; // [ 1, 2, <3 empty items> ]\n\n// Deleting an element:\nconst e = [1, 2, 3, 4, 5];\ndelete e[2]; // [ 1, 2, <1 empty item>, 4, 5 ]\n```\n\nIn some operations, empty slots behave as if they are filled with `undefined`."
+  },
+  {
+    "chunk_id": "indexed_collections-033",
+    "documento": "indexed_collections",
+    "seccion": "Sparse arrays",
+    "texto": "In some operations, empty slots behave as if they are filled with `undefined`.\n\n```js\nconst arr = [1, 2, , , 5]; // Create a sparse array\n\n// Indexed access\nconsole.log(arr[2]); // undefined\n\n// For...of\nfor (const i of arr) {\n  console.log(i);\n}\n// Logs: 1 2 undefined undefined 5\n\n// Spreading\nconst another = [...arr]; // \"another\" is [ 1, 2, undefined, undefined, 5 ]\n```\n\nBut in others (most notably array iteration methods), empty slots are skipped.\n\n```js\nconst mapped = arr.map((i) => i + 1); // [ 2, 3, <2 empty items>, 6 ]\narr.forEach((i) => console.log(i)); // 1 2 5\nconst filtered = arr.filter(() => true); // [ 1, 2, 5 ]\nconst hasFalsy = arr.some((k) => !k); // false\n\n// Property enumeration\nconst keys = Object.keys(arr); // [ '0', '1', '4' ]\nfor (const key in arr) {\n  console.log(key);\n}\n// Logs: '0' '1' '4'\n// Spreading into an object uses property enumeration, not the array's iterator\nconst objectSpread = { ...arr }; // { '0': 1, '1': 2, '4': 5 }\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-034",
     "documento": "indexed_collections",
     "seccion": "Sparse arrays",
     "texto": "For a complete list of how array methods behave with sparse arrays, see [the `Array` reference page](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array#array_methods_and_empty_slots)."
   },
   {
-    "chunk_id": "indexed_collections-010",
+    "chunk_id": "indexed_collections-035",
     "documento": "indexed_collections",
     "seccion": "Multi-dimensional arrays",
     "texto": "## Multi-dimensional arrays\n\nArrays can be nested, meaning that an array can contain another array as an element. Using this characteristic of JavaScript arrays, multi-dimensional arrays can be created.\n\nThe following code creates a two-dimensional array.\n\n```js\nconst a = new Array(4);\nfor (let i = 0; i < 4; i++) {\n  a[i] = new Array(4);\n  for (let j = 0; j < 4; j++) {\n    a[i][j] = `[${i}, ${j}]`;\n  }\n}\n```\n\nThis example creates an array with the following rows:\n\n```plain\nRow 0: [0, 0] [0, 1] [0, 2] [0, 3]\nRow 1: [1, 0] [1, 1] [1, 2] [1, 3]\nRow 2: [2, 0] [2, 1] [2, 2] [2, 3]\nRow 3: [3, 0] [3, 1] [3, 2] [3, 3]\n```"
   },
   {
-    "chunk_id": "indexed_collections-011",
+    "chunk_id": "indexed_collections-036",
     "documento": "indexed_collections",
     "seccion": "Using arrays to store other properties",
     "texto": "## Using arrays to store other properties\n\nArrays can also be used like objects, to store related information.\n\n```js\nconst arr = [1, 2, 3];\narr.property = \"value\";\nconsole.log(arr.property); // \"value\"\n```\n\nFor example, when an array is the result of a match between a regular expression and a string, the array returns properties and elements that provide information about the match. An array is the return value of [`RegExp.prototype.exec()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/exec), [`String.prototype.match()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/match), and [`String.prototype.split()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split). For information on using arrays with regular expressions, see [Regular Expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions)."
   },
   {
-    "chunk_id": "indexed_collections-012",
+    "chunk_id": "indexed_collections-037",
+    "documento": "indexed_collections",
+    "seccion": "Working with array-like objects",
+    "texto": "## Working with array-like objects\n\nSome JavaScript objects, such as the [`NodeList`](/en-US/docs/Web/API/NodeList) returned by [`document.getElementsByTagName()`](/en-US/docs/Web/API/Document/getElementsByTagName) or the arguments object made available within the body of a function, look and behave like arrays on the surface but do not share all of their methods. The `arguments` object provides a length attribute but does not implement array methods like [`forEach()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach).\n\nArray methods cannot be called directly on array-like objects.\n\n```js example-bad\nfunction printArguments() {\n  arguments.forEach((item) => {\n    console.log(item);\n  }); // TypeError: arguments.forEach is not a function\n}\n```\n\nBut you can call them indirectly using Function.prototype.call().\n\n```js example-good\nfunction printArguments() {\n  Array.prototype.forEach.call(arguments, (item) => {\n    console.log(item);\n  });\n}\n```"
+  },
+  {
+    "chunk_id": "indexed_collections-038",
     "documento": "indexed_collections",
     "seccion": "Working with array-like objects",
     "texto": "```js example-good\nfunction printArguments() {\n  Array.prototype.forEach.call(arguments, (item) => {\n    console.log(item);\n  });\n}\n```\n\nArray prototype methods can be used on strings as well, since they provide sequential access to their characters in a similar way to arrays:\n\n```js\nArray.prototype.forEach.call(\"a string\", (chr) => {\n  console.log(chr);\n});\n```"

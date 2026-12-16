@@ -3,28 +3,76 @@
     "chunk_id": "enumerability_and_ownership_of_properties-000",
     "documento": "enumerability_and_ownership_of_properties",
     "seccion": "Enumerability and ownership of properties",
-    "texto": "Ownership of properties is determined by whether the property belongs to the object directly and not to its prototype chain.\n\nAll properties, enumerable or not, string or symbol, own or inherited, can be accessed with [dot notation or bracket notation](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors). In this section, we will focus on the means provided by JavaScript to visit a group of object properties one-by-one."
+    "texto": "# Enumerability and ownership of properties\n\nEvery property in JavaScript objects can be classified by three factors:\n\n- Enumerable or non-enumerable;\n- String or [symbol](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol);\n- Own property or inherited property from the prototype chain.\n\n_Enumerable properties_ are those properties whose internal enumerable flag is set to true, which is the default for properties created via simple assignment or via a property initializer. Properties defined via [`Object.defineProperty`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty) and such are not enumerable by default. Most iteration means (such as [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in) loops and [`Object.keys`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys)) only visit enumerable keys.\n\nOwnership of properties is determined by whether the property belongs to the object directly and not to its prototype chain."
   },
   {
     "chunk_id": "enumerability_and_ownership_of_properties-001",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Enumerability and ownership of properties",
+    "texto": "Ownership of properties is determined by whether the property belongs to the object directly and not to its prototype chain.\n\nAll properties, enumerable or not, string or symbol, own or inherited, can be accessed with [dot notation or bracket notation](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors). In this section, we will focus on the means provided by JavaScript to visit a group of object properties one-by-one."
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-002",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Querying object properties",
+    "texto": "## Querying object properties\n\nThere are four built-in ways to query a property of an object. They all support both string and symbol keys. The following table summarizes when each method returns `true`."
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-003",
     "documento": "enumerability_and_ownership_of_properties",
     "seccion": "Querying object properties",
     "texto": "| | Enumerable, own | Enumerable, inherited | Non-enumerable, own | Non-enumerable, inherited |\n| ----------------------------------------------------------------------------------------------------------- | --------------- | --------------------- | ------------------- | ------------------------- |\n| [`propertyIsEnumerable()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/propertyIsEnumerable) | `true ✅` | `false ❌` | `false ❌` | `false ❌` |\n| [`hasOwnProperty()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwnProperty) | `true ✅` | `false ❌` | `true ✅` | `false ❌` |\n| [`Object.hasOwn()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn) | `true ✅` | `false ❌` | `true ✅` | `false ❌` |\n| [`in`](/en-US/docs/Web/JavaScript/Reference/Operators/in) | `true ✅` | `true ✅` | `true ✅` | `true ✅` |"
   },
   {
-    "chunk_id": "enumerability_and_ownership_of_properties-002",
+    "chunk_id": "enumerability_and_ownership_of_properties-004",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Traversing object properties",
+    "texto": "## Traversing object properties\n\nThere are many methods in JavaScript that traverse a group of properties of an object. Sometimes, these properties are returned as an array; sometimes, they are iterated one-by-one in a loop; sometimes, they are used for constructing or mutating another object. The following table summarizes when a property may be visited.\n\nMethods that only visit string properties or only symbol properties will have an extra note. ✅ means a property of this type will be visited; ❌ means it will not."
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-005",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Traversing object properties",
+    "texto": "| | Enumerable, own | Enumerable, inherited | Non-enumerable, own | Non-enumerable, inherited |\n| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | --------------------- | ------------------- | ------------------------- |\n| [`Object.keys`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys)<br />[`Object.values`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/values)<br />[`Object.entries`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) | ✅<br />(strings) | ❌ | ❌ | ❌ |\n| [`Object.getOwnPropertyNames`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames) | ✅<br />(strings) | ❌ | ✅<br />(strings) | ❌ |"
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-006",
     "documento": "enumerability_and_ownership_of_properties",
     "seccion": "Traversing object properties",
     "texto": "| [`Object.getOwnPropertySymbols`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) | ✅<br />(symbols) | ❌ | ✅<br />(symbols) | ❌ |\n| [`Object.getOwnPropertyDescriptors`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptors) | ✅ | ❌ | ✅ | ❌ |\n| [`Reflect.ownKeys`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) | ✅ | ❌ | ✅ | ❌ |\n| [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in) | ✅<br />(strings) | ✅<br />(strings) | ❌ | ❌ |\n| [`Object.assign`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign)<br />(After the first parameter) | ✅ | ❌ | ❌ | ❌ |\n| [Object spread](/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) | ✅ | ❌ | ❌ | ❌ |"
   },
   {
-    "chunk_id": "enumerability_and_ownership_of_properties-003",
+    "chunk_id": "enumerability_and_ownership_of_properties-007",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Obtaining properties by enumerability/ownership",
+    "texto": "## Obtaining properties by enumerability/ownership\n\nNote that this is not the most efficient algorithm for all cases, but useful for a quick demonstration.\n\n- Detection can occur by `SimplePropertyRetriever.theGetMethodYouWant(obj).includes(prop)`\n- Iteration can occur by `SimplePropertyRetriever.theGetMethodYouWant(obj).forEach((value, prop) => {});` (or use `filter()`, `map()`, etc.)"
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-008",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Obtaining properties by enumerability/ownership",
+    "texto": "```js\nconst SimplePropertyRetriever = {\n  getOwnEnumProps(obj) {\n    return this._getPropertyNames(obj, true, false, this._enumerable);\n    // Or could use for...in filtered with Object.hasOwn or just this: return Object.keys(obj);\n  },\n  getOwnNonEnumProps(obj) {\n    return this._getPropertyNames(obj, true, false, this._notEnumerable);\n  },\n  getOwnProps(obj) {\n    return this._getPropertyNames(\n      obj,\n      true,\n      false,\n      this._enumerableAndNotEnumerable,\n    );\n    // Or just use: return Object.getOwnPropertyNames(obj);\n  },\n  getPrototypeEnumProps(obj) {\n    return this._getPropertyNames(obj, false, true, this._enumerable);\n  },\n  getPrototypeNonEnumProps(obj) {\n    return this._getPropertyNames(obj, false, true, this._notEnumerable);\n  },\n  getPrototypeProps(obj) {\n    return this._getPropertyNames(\n      obj,\n      false,\n      true,\n      this._enumerableAndNotEnumerable,\n    );\n  },\n  getOwnAndPrototypeEnumProps(obj) {"
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-009",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "Obtaining properties by enumerability/ownership",
+    "texto": "    return this._getPropertyNames(obj, true, true, this._enumerable);\n    // Or could use unfiltered for...in\n  },\n  getOwnAndPrototypeNonEnumProps(obj) {\n    return this._getPropertyNames(obj, true, true, this._notEnumerable);\n  },\n  getOwnAndPrototypeEnumAndNonEnumProps(obj) {\n    return this._getPropertyNames(\n      obj,\n      true,\n      true,\n      this._enumerableAndNotEnumerable,\n    );\n  },\n  // Private static property checker callbacks\n  _enumerable(obj, prop) {\n    return Object.prototype.propertyIsEnumerable.call(obj, prop);\n  },\n  _notEnumerable(obj, prop) {\n    return !Object.prototype.propertyIsEnumerable.call(obj, prop);\n  },\n  _enumerableAndNotEnumerable(obj, prop) {\n    return true;\n  },\n  // Inspired by http://stackoverflow.com/a/8024294/271577\n  _getPropertyNames(obj, iterateSelf, iteratePrototype, shouldInclude) {\n    const props = [];\n    do {\n      if (iterateSelf) {\n        Object.getOwnPropertyNames(obj).forEach((prop) => {"
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-010",
     "documento": "enumerability_and_ownership_of_properties",
     "seccion": "Obtaining properties by enumerability/ownership",
     "texto": "          if (props.indexOf(prop) === -1 && shouldInclude(obj, prop)) {\n            props.push(prop);\n          }\n        });\n      }\n      if (!iteratePrototype) {\n        break;\n      }\n      iterateSelf = true;\n      obj = Object.getPrototypeOf(obj);\n    } while (obj);\n    return props;\n  },\n};\n```"
   },
   {
-    "chunk_id": "enumerability_and_ownership_of_properties-004",
+    "chunk_id": "enumerability_and_ownership_of_properties-011",
+    "documento": "enumerability_and_ownership_of_properties",
+    "seccion": "See also",
+    "texto": "## See also\n\n- [`in`](/en-US/docs/Web/JavaScript/Reference/Operators/in)\n- [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in)\n- [`Object.prototype.hasOwnProperty()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwnProperty)\n- [`Object.prototype.propertyIsEnumerable()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/propertyIsEnumerable)\n- [`Object.getOwnPropertyNames()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames)\n- [`Object.getOwnPropertySymbols()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols)\n- [`Object.keys()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys)\n- [`Object.getOwnPropertyDescriptors()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptors)\n- [`Object.hasOwn()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwn)"
+  },
+  {
+    "chunk_id": "enumerability_and_ownership_of_properties-012",
     "documento": "enumerability_and_ownership_of_properties",
     "seccion": "See also",
     "texto": "- [`Reflect.ownKeys()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys)"

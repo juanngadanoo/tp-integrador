@@ -9,16 +9,40 @@
     "chunk_id": "representing_dates_times-001",
     "documento": "representing_dates_times",
     "seccion": "Date object",
-    "texto": "```js\nconst dateObjectName = new Date([parameters]);\n```\n\nwhere `dateObjectName` is the name of the `Date` object being created; it can be a new object or a property of an existing object.\n\nCalling `Date` without the `new` keyword returns a string representing the current date and time.\n\nThe `parameters` in the preceding syntax can be any of the following:\n\n- Nothing: creates today's date and time. For example, `today = new Date();`.\n- A string representing a date, in many different forms. The exact forms supported differ among engines, but the following form is always supported: `YYYY-MM-DDTHH:mm:ss.sssZ`. For example, `xmas95 = new Date(\"1995-12-25\")`. If you omit hours, minutes, or seconds, the value will be set to zero.\n- A set of integer values for year, month, and day. For example, `xmas95 = new Date(1995, 11, 25)`.\n- A set of integer values for year, month, day, hour, minute, and seconds. For example, `xmas95 = new Date(1995, 11, 25, 9, 30, 0);`."
+    "texto": "## Date object\n\nJavaScript does not have a date data type. However, you can use the Date object and its methods to work with dates and times in your applications. The `Date` object has a large number of methods for setting, getting, and manipulating dates. It does not have any properties.\n\nJavaScript handles dates similarly to Java. The two languages have many of the same date methods, and both languages store dates as the number of milliseconds since midnight at the beginning of January 1, 1970, UTC, with a Unix Timestamp being the number of seconds since the same instant. The instant at the midnight at the beginning of January 1, 1970, UTC is called the [epoch](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date#the_epoch_timestamps_and_invalid_date).\n\nThe `Date` object range is -100,000,000 days to 100,000,000 days relative to the epoch.\n\nTo create a `Date` object:\n\n```js\nconst dateObjectName = new Date([parameters]);\n```"
   },
   {
     "chunk_id": "representing_dates_times-002",
+    "documento": "representing_dates_times",
+    "seccion": "Date object",
+    "texto": "```js\nconst dateObjectName = new Date([parameters]);\n```\n\nwhere `dateObjectName` is the name of the `Date` object being created; it can be a new object or a property of an existing object.\n\nCalling `Date` without the `new` keyword returns a string representing the current date and time.\n\nThe `parameters` in the preceding syntax can be any of the following:\n\n- Nothing: creates today's date and time. For example, `today = new Date();`.\n- A string representing a date, in many different forms. The exact forms supported differ among engines, but the following form is always supported: `YYYY-MM-DDTHH:mm:ss.sssZ`. For example, `xmas95 = new Date(\"1995-12-25\")`. If you omit hours, minutes, or seconds, the value will be set to zero.\n- A set of integer values for year, month, and day. For example, `xmas95 = new Date(1995, 11, 25)`.\n- A set of integer values for year, month, day, hour, minute, and seconds. For example, `xmas95 = new Date(1995, 11, 25, 9, 30, 0);`."
+  },
+  {
+    "chunk_id": "representing_dates_times-003",
+    "documento": "representing_dates_times",
+    "seccion": "Date object > Methods of the Date object",
+    "texto": "### Methods of the Date object\n\nThe `Date` object methods for handling dates and times fall into these broad categories:\n\n- \"set\" methods, for setting date and time values in `Date` objects.\n- \"get\" methods, for getting date and time values from `Date` objects.\n- \"to\" methods, for returning string values from `Date` objects.\n- parse and UTC methods, for parsing `Date` strings.\n\nWith the \"get\" and \"set\" methods you can get and set seconds, minutes, hours, day of the month, day of the week, months, and years separately. There is a `getDay` method that returns the day of the week, but no corresponding `setDay` method, because the day of the week is set automatically. These methods use integers to represent these values as follows:\n\n- Seconds and minutes: 0 to 59\n- Hours: 0 to 23\n- Day: 0 (Sunday) to 6 (Saturday)\n- Date: 1 to 31 (day of the month)\n- Months: 0 (January) to 11 (December)\n- Year: years since 1900\n\nFor example, suppose you define the following date:"
+  },
+  {
+    "chunk_id": "representing_dates_times-004",
+    "documento": "representing_dates_times",
+    "seccion": "Date object > Methods of the Date object",
+    "texto": "For example, suppose you define the following date:\n\n```js\nconst xmas95 = new Date(\"1995-12-25\");\n```\n\nThen `xmas95.getMonth()` returns 11, and `xmas95.getFullYear()` returns 1995.\n\nThe `getTime` and `setTime` methods are useful for comparing dates. The `getTime` method returns the number of milliseconds since the epoch for a `Date` object.\n\nFor example, the following code displays the number of days left in the current year:\n\n```js\nconst today = new Date();\nconst endYear = new Date(1995, 11, 31, 23, 59, 59, 999); // Set day and month\nendYear.setFullYear(today.getFullYear()); // Set year to this year\nconst msPerDay = 24 * 60 * 60 * 1000; // Number of milliseconds per day\nlet daysLeft = (endYear.getTime() - today.getTime()) / msPerDay;\ndaysLeft = Math.round(daysLeft); // Returns days left in the year\n```"
+  },
+  {
+    "chunk_id": "representing_dates_times-005",
     "documento": "representing_dates_times",
     "seccion": "Date object > Methods of the Date object",
     "texto": "This example creates a `Date` object named `today` that contains today's date. It then creates a `Date` object named `endYear` and sets the year to the current year. Then, using the number of milliseconds per day, it computes the number of days between `today` and `endYear`, using `getTime` and rounding to a whole number of days.\n\nThe `parse` method is useful for assigning values from date strings to existing `Date` objects. For example, the following code uses `parse` and `setTime` to assign a date value to the `ipoDate` object:\n\n```js\nconst ipoDate = new Date();\nipoDate.setTime(Date.parse(\"Aug 9, 1995\"));\n```"
   },
   {
-    "chunk_id": "representing_dates_times-003",
+    "chunk_id": "representing_dates_times-006",
+    "documento": "representing_dates_times",
+    "seccion": "Date object > Example",
+    "texto": "### Example\n\nIn the following example, the function `JSClock()` returns the time in the format of a digital clock.\n\n```js\nfunction JSClock() {\n  const time = new Date();\n  const hour = time.getHours();\n  const minute = time.getMinutes();\n  const second = time.getSeconds();\n  let temp = String(hour % 12);\n  if (temp === \"0\") {\n    temp = \"12\";\n  }\n  temp += (minute < 10 ? \":0\" : \":\") + minute;\n  temp += (second < 10 ? \":0\" : \":\") + second;\n  temp += hour >= 12 ? \" P.M.\" : \" A.M.\";\n  return temp;\n}\n```\n\nThe `JSClock` function first creates a new `Date` object called `time`; since no arguments are given, time is created with the current date and time. Then calls to the `getHours`, `getMinutes`, and `getSeconds` methods assign the value of the current hour, minute, and second to `hour`, `minute`, and `second`."
+  },
+  {
+    "chunk_id": "representing_dates_times-007",
     "documento": "representing_dates_times",
     "seccion": "Date object > Example",
     "texto": "The following statements build a string value based on the time. The first statement creates a variable `temp`. Its value is `hour % 12`, which is `hour` in the 12-hour system. Then, if the hour is `0`, it gets re-assigned to `12`, so that midnights and noons are displayed as `12:00` instead of `0:00`.\n\nThe next statement appends a `minute` value to `temp`. If the value of `minute` is less than 10, the conditional expression adds a string with a preceding zero; otherwise it adds a string with a demarcating colon. Then a statement appends a seconds value to `temp` in the same way.\n\nFinally, a conditional expression appends \"P.M.\" to `temp` if `hour` is 12 or greater; otherwise, it appends \"A.M.\" to `temp`."

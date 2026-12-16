@@ -27,88 +27,130 @@
     "chunk_id": "control_flow_and_error_handling-004",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > if...else statement",
-    "texto": "```js\nif (condition1) {\n  statement1;\n} else if (condition2) {\n  statement2;\n} else if (conditionN) {\n  statementN;\n} else {\n  statementLast;\n}\n```\n\nIn the case of multiple conditions, only the first logical condition which evaluates to\n`true` will be executed. To execute multiple statements, group them within a\nblock statement (`{ /* … */ }`)."
+    "texto": "### if...else statement\n\nUse the `if` statement to execute a statement if a logical condition is\n`true`. Use the optional `else` clause to execute a statement if\nthe condition is `false`.\n\nAn `if` statement looks like this:\n\n```js\nif (condition) {\n  statement1;\n} else {\n  statement2;\n}\n```\n\nHere, the `condition` can be any expression that evaluates to\n`true` or `false`. (See [Boolean](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Boolean#description)\nfor an explanation of what evaluates to `true` and `false`.)\n\nIf `condition` evaluates to `true`,\n`statement1` is executed. Otherwise,\n`statement2` is executed. `statement1` and\n`statement2` can be any statement, including further nested\n`if` statements.\n\nYou can also compound the statements using `else if` to have multiple\nconditions tested in sequence, as follows:\n\n```js\nif (condition1) {\n  statement1;\n} else if (condition2) {\n  statement2;\n} else if (conditionN) {\n  statementN;\n} else {\n  statementLast;\n}\n```"
   },
   {
     "chunk_id": "control_flow_and_error_handling-005",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Conditional statements > if...else statement",
+    "texto": "```js\nif (condition1) {\n  statement1;\n} else if (condition2) {\n  statement2;\n} else if (conditionN) {\n  statementN;\n} else {\n  statementLast;\n}\n```\n\nIn the case of multiple conditions, only the first logical condition which evaluates to\n`true` will be executed. To execute multiple statements, group them within a\nblock statement (`{ /* … */ }`)."
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-006",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > if...else statement > Best practice",
     "texto": "#### Best practice\n\nIn general, it's good practice to always use block statements—_especially_ when\nnesting `if` statements:\n\n```js\nif (condition) {\n  // Statements for when condition is true\n  // …\n} else {\n  // Statements for when condition is false\n  // …\n}\n```\n\nIn general it's good practice to not have an `if...else` with an assignment like `x = y` as a condition:\n\n```js-nolint example-bad\nif (x = y) {\n  // statements here\n}\n```\n\nHowever, in the rare case you find yourself wanting to do something like that, the [`while`](/en-US/docs/Web/JavaScript/Reference/Statements/while) documentation has a [Using an assignment as a condition](/en-US/docs/Web/JavaScript/Reference/Statements/while#using_an_assignment_as_a_condition) section with guidance on a general best-practice syntax you should know about and follow."
   },
   {
-    "chunk_id": "control_flow_and_error_handling-006",
+    "chunk_id": "control_flow_and_error_handling-007",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > if...else statement > Falsy values",
     "texto": "#### Falsy values\n\nThe following values evaluate to `false` (also known as [Falsy](/en-US/docs/Glossary/Falsy) values):\n\n- `false`\n- `undefined`\n- `null`\n- `0`\n- `NaN`\n- the empty string (`\"\"`)\n\nAll other values—including all objects—evaluate to `true` when passed to a\nconditional statement.\n\n> [!NOTE]\n> Do not confuse the primitive boolean values\n> `true` and `false` with the true and false values of the\n> Boolean object!\n>\n> For example:\n>\n> ```js\n> const b = new Boolean(false);\n> if (b) {\n> // this condition evaluates to true\n> }\n> if (b == true) {\n> // this condition evaluates to false\n> }\n> ```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-007",
+    "chunk_id": "control_flow_and_error_handling-008",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > if...else statement > Example",
     "texto": "#### Example\n\nIn the following example, the function `checkData` returns `true`\nif the number of characters in a `Text` object is three. Otherwise, it\ndisplays an alert and returns `false`.\n\n```js\nfunction checkData() {\n  if (document.form1.threeChar.value.length === 3) {\n    return true;\n  }\n  alert(\n    `Enter exactly three characters. ${document.form1.threeChar.value} is not valid.`,\n  );\n  return false;\n}\n```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-008",
+    "chunk_id": "control_flow_and_error_handling-009",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Conditional statements > switch statement",
+    "texto": "### switch statement\n\nA `switch` statement allows a program to evaluate an expression and attempt\nto match the expression's value to a `case` label. If a match is found, the\nprogram executes the associated statement.\n\nA `switch` statement looks like this:\n\n```js\nswitch (expression) {\n  case label1:\n    statements1;\n    break;\n  case label2:\n    statements2;\n    break;\n  // …\n  default:\n    statementsDefault;\n}\n```\n\nJavaScript evaluates the above switch statement as follows:"
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-010",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > switch statement",
     "texto": "JavaScript evaluates the above switch statement as follows:\n\n- The program first looks for a `case` clause with a label matching the\n  value of expression and then transfers control to that clause, executing the\n  associated statements.\n- If no matching label is found, the program looks for the optional\n  `default` clause:\n  - If a `default` clause is found, the program transfers control to that\n    clause, executing the associated statements.\n  - If no `default` clause is found, the program resumes execution at the\n    statement following the end of `switch`.\n  - (By convention, the `default` clause is written as the last clause,\n    but it does not need to be so.)"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-009",
+    "chunk_id": "control_flow_and_error_handling-011",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > switch statement > break statements",
     "texto": "#### break statements\n\nThe optional `break` statement associated with each `case` clause\nensures that the program breaks out of `switch` once the matched statement is\nexecuted, and then continues execution at the statement following `switch`.\nIf `break` is omitted, the program continues execution inside the\n`switch` statement (and will execute statements under the next `case`, and so on)."
   },
   {
-    "chunk_id": "control_flow_and_error_handling-010",
+    "chunk_id": "control_flow_and_error_handling-012",
     "documento": "control_flow_and_error_handling",
     "seccion": "Conditional statements > switch statement > break statements > Example",
     "texto": "##### Example\n\nIn the following example, if `fruitType` evaluates to\n`\"Bananas\"`, the program matches the value with `case \"Bananas\"`\nand executes the associated statement. When `break` is encountered, the\nprogram exits the `switch` and continues execution from the statement\nfollowing `switch`. If `break` were omitted, the statement for\n`case \"Cherries\"` would also be executed.\n\n```js\nswitch (fruitType) {\n  case \"Oranges\":\n    console.log(\"Oranges are $0.59 a pound.\");\n    break;\n  case \"Apples\":\n    console.log(\"Apples are $0.32 a pound.\");\n    break;\n  case \"Bananas\":\n    console.log(\"Bananas are $0.48 a pound.\");\n    break;\n  case \"Cherries\":\n    console.log(\"Cherries are $3.00 a pound.\");\n    break;\n  case \"Mangoes\":\n    console.log(\"Mangoes are $0.56 a pound.\");\n    break;\n  case \"Papayas\":\n    console.log(\"Papayas are $2.79 a pound.\");\n    break;\n  default:\n    console.log(`Sorry, we are out of ${fruitType}.`);\n}\nconsole.log(\"Is there anything else you'd like?\");\n```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-011",
+    "chunk_id": "control_flow_and_error_handling-013",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements",
     "texto": "## Exception handling statements\n\nYou can throw exceptions using the `throw` statement and handle them using\nthe `try...catch` statements.\n\n- [`throw` statement](#throw_statement)\n- [`try...catch` statement](#try...catch_statement)"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-012",
+    "chunk_id": "control_flow_and_error_handling-014",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > Exception types",
     "texto": "### Exception types\n\nJust about any object can be thrown in JavaScript. Nevertheless, not all thrown objects\nare created equal. While it is common to throw numbers or strings as errors, it is\nfrequently more effective to use one of the exception types specifically created for\nthis purpose:\n\n- [ECMAScript exceptions](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error#error_types)\n- [`DOMException`](/en-US/docs/Web/API/DOMException)"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-013",
+    "chunk_id": "control_flow_and_error_handling-015",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > throw statement",
     "texto": "### throw statement\n\nUse the `throw` statement to throw an exception. A `throw`\nstatement specifies the value to be thrown:\n\n```js\nthrow expression;\n```\n\nYou may throw any expression, not just expressions of a specific type. The following\ncode throws several exceptions of varying types:\n\n```js\nthrow \"Error2\"; // String type\nthrow 42; // Number type\nthrow true; // Boolean type\nthrow {\n  toString() {\n    return \"I'm an object!\";\n  },\n};\n```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-014",
+    "chunk_id": "control_flow_and_error_handling-016",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Exception handling statements > try...catch statement",
+    "texto": "### try...catch statement\n\nThe `try...catch` statement marks a block of statements to try, and\nspecifies one or more responses should an exception be thrown. If an exception is\nthrown, the `try...catch` statement catches it.\n\nThe `try...catch` statement consists of a `try` block, which\ncontains one or more statements, and a `catch` block, containing statements\nthat specify what to do if an exception is thrown in the `try` block.\n\nIn other words, you want the `try` block to succeed—but if it does not, you\nwant control to pass to the `catch` block. If any statement within the\n`try` block (or in a function called from within the `try` block)\nthrows an exception, control _immediately_ shifts to the `catch`\nblock. If no exception is thrown in the `try` block, the `catch`\nblock is skipped. The `finally` block executes after the `try` and\n`catch` blocks execute but before the statements following the\n`try...catch` statement."
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-017",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > try...catch statement",
     "texto": "The following example uses a `try...catch` statement. The example calls a\nfunction that retrieves a month name from an array based on the value passed to the\nfunction. If the value does not correspond to a month number\n(`1` – `12`), an exception is thrown with the value\n`'Invalid month code'` and the statements in the `catch` block set the\n`monthName` variable to `'unknown'`.\n\n```js\nfunction getMonthName(mo) {\n  mo--; // Adjust month number for array index (so that 0 = Jan, 11 = Dec)\n  // prettier-ignore\n  const months = [\n    \"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\",\n    \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\",\n  ];\n  if (!months[mo]) {\n    throw new Error(\"Invalid month code\"); // throw keyword is used here\n  }\n  return months[mo];\n}\n\ntry {\n  // statements to try\n  monthName = getMonthName(myMonth); // function could throw exception\n} catch (e) {\n  monthName = \"unknown\";\n  logMyErrors(e); // pass exception object to error handler (i.e. your own function)\n}\n```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-015",
+    "chunk_id": "control_flow_and_error_handling-018",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Exception handling statements > try...catch statement > The catch block",
+    "texto": "#### The catch block\n\nYou can use a `catch` block to handle all exceptions that may be generated\nin the `try` block.\n\n```js-nolint\ncatch (exception) {\n  statements\n}\n```\n\nThe `catch` block specifies an identifier (`exception`\nin the preceding syntax) that holds the value specified by the `throw`\nstatement. You can use this identifier to get information about the exception that was\nthrown.\n\nJavaScript creates this identifier when the `catch` block is entered. The\nidentifier lasts only for the duration of the `catch` block. Once the\n`catch` block finishes executing, the identifier no longer exists.\n\nFor example, the following code throws an exception. When the exception occurs, control\ntransfers to the `catch` block.\n\n```js\ntry {\n  throw \"myException\"; // generates an exception\n} catch (err) {\n  // statements to handle any exceptions\n  logMyErrors(err); // pass exception object to error handler\n}\n```"
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-019",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > try...catch statement > The catch block",
     "texto": "> [!NOTE]\n> When logging errors to the console inside\n> a `catch` block, using `console.error()` rather than\n> `console.log()` is advised for debugging. It formats the message as an\n> error, and adds it to the list of error messages generated by the page."
   },
   {
-    "chunk_id": "control_flow_and_error_handling-016",
+    "chunk_id": "control_flow_and_error_handling-020",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Exception handling statements > try...catch statement > The finally block",
+    "texto": "#### The finally block\n\nThe `finally` block contains statements to be executed _after_ the\n`try` and `catch` blocks execute. Additionally, the\n`finally` block executes _before_ the code that follows the\n`try...catch...finally` statement.\n\nIt is also important to note that the `finally` block will execute\n_whether or not_ an exception is thrown. If an exception is thrown, however, the\nstatements in the `finally` block execute even if no `catch` block\nhandles the exception that was thrown.\n\nYou can use the `finally` block to make your script fail gracefully when an\nexception occurs. For example, you may need to release a resource that your script has\ntied up."
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-021",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Exception handling statements > try...catch statement > The finally block",
+    "texto": "The following example opens a file and then executes statements that use the file.\n(Server-side JavaScript allows you to access files.) If an exception is thrown while the\nfile is open, the `finally` block closes the file before the script fails.\nUsing `finally` here _ensures_ that the file is never left open, even\nif an error occurs.\n\n```js\nopenMyFile();\ntry {\n  writeMyFile(theData); // This may throw an error\n} catch (e) {\n  handleError(e); // If an error occurred, handle it\n} finally {\n  closeMyFile(); // Always close the resource\n}\n```\n\nIf the `finally` block returns a value, this value becomes the return value\nof the entire `try...catch...finally` production, regardless of any\n`return` statements in the `try` and `catch` blocks:"
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-022",
+    "documento": "control_flow_and_error_handling",
+    "seccion": "Exception handling statements > try...catch statement > The finally block",
+    "texto": "```js\nfunction f() {\n  try {\n    console.log(0);\n    throw \"bogus\";\n  } catch (e) {\n    console.log(1);\n    // This return statement is suspended\n    // until finally block has completed\n    return true;\n    console.log(2); // not reachable\n  } finally {\n    console.log(3);\n    return false; // overwrites the previous \"return\"\n    // `f` exits here\n    console.log(4); // not reachable\n  }\n  console.log(5); // not reachable\n}\nconsole.log(f()); // 0, 1, 3, false\n```\n\nOverwriting of return values by the `finally` block also applies to\nexceptions thrown or re-thrown inside of the `catch` block:"
+  },
+  {
+    "chunk_id": "control_flow_and_error_handling-023",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > try...catch statement > The finally block",
     "texto": "Overwriting of return values by the `finally` block also applies to\nexceptions thrown or re-thrown inside of the `catch` block:\n\n```js\nfunction f() {\n  try {\n    throw \"bogus\";\n  } catch (e) {\n    console.log('caught inner \"bogus\"');\n    // This throw statement is suspended until\n    // finally block has completed\n    throw e;\n  } finally {\n    return false; // overwrites the previous \"throw\"\n    // `f` exits here\n  }\n}\n\ntry {\n  console.log(f());\n} catch (e) {\n  // this is never reached!\n  // while f() executes, the `finally` block returns false,\n  // which overwrites the `throw` inside the above `catch`\n  console.log('caught outer \"bogus\"');\n}\n\n// Logs:\n// caught inner \"bogus\"\n// false\n```"
   },
   {
-    "chunk_id": "control_flow_and_error_handling-017",
+    "chunk_id": "control_flow_and_error_handling-024",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > try...catch statement > Nesting try...catch statements",
     "texto": "#### Nesting try...catch statements\n\nYou can nest one or more `try...catch` statements.\n\nIf an inner `try` block does _not_ have a corresponding\n`catch` block:\n\n1. it _must_ contain a `finally` block, and\n2. the enclosing `try...catch` statement's `catch` block is\n   checked for a match.\n\nFor more information, see [nested try-blocks](/en-US/docs/Web/JavaScript/Reference/Statements/try...catch#nested_try_blocks)\non the [`try...catch`](/en-US/docs/Web/JavaScript/Reference/Statements/try...catch)\nreference page."
   },
   {
-    "chunk_id": "control_flow_and_error_handling-018",
+    "chunk_id": "control_flow_and_error_handling-025",
     "documento": "control_flow_and_error_handling",
     "seccion": "Exception handling statements > Utilizing Error objects",
     "texto": "### Utilizing Error objects\n\nDepending on the type of error, you may be able to use the `name` and\n`message` properties to get a more refined message.\n\nThe `name` property provides the general class of `Error` (such\nas `DOMException` or `Error`), while `message`\ngenerally provides a more succinct message than one would get by converting the error\nobject to a string.\n\nIf you are throwing your own exceptions, in order to take advantage of these properties\n(such as if your `catch` block doesn't discriminate between your own\nexceptions and system ones), you can use the `Error` constructor.\n\nFor example:\n\n```js\nfunction doSomethingErrorProne() {\n  if (ourCodeMakesAMistake()) {\n    throw new Error(\"The message\");\n  }\n  doSomethingToGetAJavaScriptError();\n}\n\ntry {\n  doSomethingErrorProne();\n} catch (e) {\n  // Now, we actually use `console.error()`\n  console.error(e.name); // 'Error'\n  console.error(e.message); // 'The message', or a JavaScript error message\n}\n```"

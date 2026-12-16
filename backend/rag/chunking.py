@@ -110,9 +110,9 @@ def chunkear(documento: str, texto: str, tamano: int, solapamiento: int) -> list
                     grupo.append(ultimo)
             grupo.append(pieza)
         for g in grupos:
-                        contenido = re.sub(r"<[^>]*>", "", " ".join(p for p in g if not p.startswith("#")))
-        if not re.search(r"\w", contenido):
-                continue                             # solo un título o etiquetas HTML sueltas: no aporta nada                         # quedó el título solo: no aporta nada
-        chunks.append(Chunk(chunk_id=f"{documento}-{len(chunks):03d}", texto="\n\n".join(g),
+            contenido = re.sub(r"<[^>]*>", "", " ".join(p for p in g if not p.startswith("#")))
+            if not re.search(r"\w", contenido):
+                continue                             # solo un título o etiquetas HTML sueltas: no aporta nada
+            chunks.append(Chunk(chunk_id=f"{documento}-{len(chunks):03d}", texto="\n\n".join(g),
                                 documento=documento, seccion=seccion))
     return chunks

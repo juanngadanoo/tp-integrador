@@ -3,124 +3,142 @@
     "chunk_id": "loops_and_iteration-000",
     "documento": "loops_and_iteration",
     "seccion": "Loops and iteration",
-    "texto": "The statements for loops provided in JavaScript are:\n\n- [for statement](#for_statement)\n- [do...while statement](#do...while_statement)\n- [while statement](#while_statement)\n- [labeled statement](#labeled_statement)\n- [break statement](#break_statement)\n- [continue statement](#continue_statement)\n- [for...in statement](#for...in_statement)\n- [for...of statement](#for...of_statement)"
+    "texto": "# Loops and iteration\n\nLoops offer a quick and easy way to do something repeatedly. This\nchapter of the [JavaScript Guide](/en-US/docs/Web/JavaScript/Guide)\nintroduces the different iteration statements available to JavaScript.\n\nYou can think of a loop as a computerized version of the game where you tell someone to\ntake _X_ steps in one direction, then _Y_ steps in another. For example,\nthe idea \"Go five steps to the east\" could be expressed this way as a loop:\n\n```js\nfor (let step = 0; step < 5; step++) {\n  // Runs 5 times, with values of step 0 through 4.\n  console.log(\"Walking east one step\");\n}\n```\n\nThere are many different kinds of loops, but they all essentially do the same thing:\nthey repeat an action some number of times. (Note that it's possible that number could\nbe zero!)\n\nThe various loop mechanisms offer different ways to determine the start and end points\nof the loop. There are various situations that are more easily served by one type of\nloop over the others."
   },
   {
     "chunk_id": "loops_and_iteration-001",
+    "documento": "loops_and_iteration",
+    "seccion": "Loops and iteration",
+    "texto": "The statements for loops provided in JavaScript are:\n\n- [for statement](#for_statement)\n- [do...while statement](#do...while_statement)\n- [while statement](#while_statement)\n- [labeled statement](#labeled_statement)\n- [break statement](#break_statement)\n- [continue statement](#continue_statement)\n- [for...in statement](#for...in_statement)\n- [for...of statement](#for...of_statement)"
+  },
+  {
+    "chunk_id": "loops_and_iteration-002",
+    "documento": "loops_and_iteration",
+    "seccion": "for statement",
+    "texto": "## for statement\n\nA for loop repeats until a specified condition evaluates to false. The JavaScript `for` loop is similar to the Java and C `for` loop.\n\nA `for` statement looks as follows:\n\n```js-nolint\nfor (initialization; condition; afterthought)\n  statement\n```\n\nWhen a `for` loop executes, the following occurs:"
+  },
+  {
+    "chunk_id": "loops_and_iteration-003",
     "documento": "loops_and_iteration",
     "seccion": "for statement",
     "texto": "When a `for` loop executes, the following occurs:\n\n1. The initializing expression `initialization`, if any, is executed. This expression usually initializes one or more loop counters, but the syntax allows an expression of any degree of complexity. This expression can also declare variables.\n2. The `condition` expression is evaluated. If the value of `condition` is true, the loop statements execute. Otherwise, the `for` loop terminates. (If the `condition` expression is omitted entirely, the condition is assumed to be true.)\n3. The `statement` executes. To execute multiple statements, use a [block statement](/en-US/docs/Web/JavaScript/Reference/Statements/block) (`{ }`) to group those statements.\n4. If present, the update expression `afterthought` is executed.\n5. Control returns to Step 2."
   },
   {
-    "chunk_id": "loops_and_iteration-002",
+    "chunk_id": "loops_and_iteration-004",
     "documento": "loops_and_iteration",
     "seccion": "for statement > Example",
     "texto": "### Example\n\nIn the example below, the function contains a `for` statement that counts\nthe number of selected options in a scrolling list (a [`<select>`](/en-US/docs/Web/HTML/Reference/Elements/select)\nelement that allows multiple selections)."
   },
   {
-    "chunk_id": "loops_and_iteration-003",
+    "chunk_id": "loops_and_iteration-005",
     "documento": "loops_and_iteration",
     "seccion": "for statement > Example > HTML",
     "texto": "#### HTML\n\n```html\n<form name=\"selectForm\">\n  <label for=\"musicTypes\"\n    >Choose some music types, then click the button below:</label\n  >\n  <select id=\"musicTypes\" name=\"musicTypes\" multiple>\n    <option selected>R&amp;B</option>\n    <option>Jazz</option>\n    <option>Blues</option>\n    <option>New Age</option>\n    <option>Classical</option>\n    <option>Opera</option>\n  </select>\n  <button id=\"btn\" type=\"button\">How many are selected?</button>\n</form>\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-004",
+    "chunk_id": "loops_and_iteration-006",
     "documento": "loops_and_iteration",
     "seccion": "for statement > Example > JavaScript",
     "texto": "#### JavaScript\n\nHere, the `for` statement declares the variable `i` and initializes it to `0`. It checks that `i` is less than the number of options in the `<select>` element, performs the succeeding `if` statement, and increments `i` by 1 after each pass through the loop.\n\n```js\nfunction countSelected(selectObject) {\n  let numberSelected = 0;\n  for (let i = 0; i < selectObject.options.length; i++) {\n    if (selectObject.options[i].selected) {\n      numberSelected++;\n    }\n  }\n  return numberSelected;\n}\n\nconst btn = document.getElementById(\"btn\");\n\nbtn.addEventListener(\"click\", () => {\n  const musicTypes = document.selectForm.musicTypes;\n  console.log(`You have selected ${countSelected(musicTypes)} option(s).`);\n});\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-005",
+    "chunk_id": "loops_and_iteration-007",
     "documento": "loops_and_iteration",
     "seccion": "do...while statement",
     "texto": "## do...while statement\n\nThe do...while statement repeats until a\nspecified condition evaluates to false.\n\nA `do...while` statement looks as follows:\n\n```js-nolint\ndo\n  statement\nwhile (condition);\n```\n\n`statement` is always executed once before the condition is\nchecked. (To execute multiple statements, use a block statement (`{ }`)\nto group those statements.)\n\nIf `condition` is `true`, the statement executes again. At the\nend of every execution, the condition is checked. When the condition is\n`false`, execution stops, and control passes to the statement following\n`do...while`."
   },
   {
-    "chunk_id": "loops_and_iteration-006",
+    "chunk_id": "loops_and_iteration-008",
     "documento": "loops_and_iteration",
     "seccion": "do...while statement > Example",
     "texto": "### Example\n\nIn the following example, the `do` loop iterates at least once and\nreiterates until `i` is no longer less than `5`.\n\n```js\nlet i = 0;\ndo {\n  i += 1;\n  console.log(i);\n} while (i < 5);\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-007",
+    "chunk_id": "loops_and_iteration-009",
     "documento": "loops_and_iteration",
     "seccion": "while statement",
     "texto": "## while statement\n\nA while statement executes its statements as long as a\nspecified condition evaluates to `true`. A `while` statement looks\nas follows:\n\n```js-nolint\nwhile (condition)\n  statement\n```\n\nIf the `condition` becomes `false`,\n`statement` within the loop stops executing and control passes to the\nstatement following the loop.\n\nThe condition test occurs _before_ `statement` in the loop is\nexecuted. If the condition returns `true`, `statement` is executed\nand the `condition` is tested again. If the condition returns\n`false`, execution stops, and control is passed to the statement following\n`while`.\n\nTo execute multiple statements, use a block statement (`{ }`) to group\nthose statements."
   },
   {
-    "chunk_id": "loops_and_iteration-008",
+    "chunk_id": "loops_and_iteration-010",
     "documento": "loops_and_iteration",
     "seccion": "while statement > Example 1",
     "texto": "### Example 1\n\nThe following `while` loop iterates as long as `n` is\nless than `3`:\n\n```js\nlet n = 0;\nlet x = 0;\nwhile (n < 3) {\n  n++;\n  x += n;\n}\n```\n\nWith each iteration, the loop increments `n` and adds that value to\n`x`. Therefore, `x` and `n` take on the following\nvalues:\n\n- After the first pass: `n` = `1` and `x` =\n  `1`\n- After the second pass: `n` = `2` and `x` =\n  `3`\n- After the third pass: `n` = `3` and `x` =\n  `6`\n\nAfter completing the third pass, the condition `n < 3` is no longer\n`true`, so the loop terminates."
   },
   {
-    "chunk_id": "loops_and_iteration-009",
+    "chunk_id": "loops_and_iteration-011",
     "documento": "loops_and_iteration",
     "seccion": "while statement > Example 2",
     "texto": "### Example 2\n\nAvoid infinite loops. Make sure the condition in a loop eventually becomes\n`false`—otherwise, the loop will never terminate! The statements in the\nfollowing `while` loop execute forever because the condition never becomes\n`false`:\n\n```js example-bad\n// Infinite loops are bad!\nwhile (true) {\n  console.log(\"Hello, world!\");\n}\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-010",
+    "chunk_id": "loops_and_iteration-012",
     "documento": "loops_and_iteration",
     "seccion": "labeled statement",
     "texto": "## labeled statement\n\nA label provides a statement with an identifier that\nlets you refer to it elsewhere in your program. For example, you can use a label to\nidentify a loop, and then use the `break` or `continue` statements\nto indicate whether a program should interrupt the loop or continue its execution.\n\nThe syntax of the labeled statement looks like the following:\n\n```js-nolint\nlabel:\n  statement\n```\n\nThe value of `label` may be any JavaScript identifier that is not a\nreserved word. The `statement` that you identify with a label may be\nany statement. For examples of using labeled statements, see the examples of `break` and `continue` below."
   },
   {
-    "chunk_id": "loops_and_iteration-011",
+    "chunk_id": "loops_and_iteration-013",
     "documento": "loops_and_iteration",
     "seccion": "break statement",
     "texto": "## break statement\n\nUse the break statement to terminate a loop,\n`switch`, or in conjunction with a labeled statement.\n\n- When you use `break` without a label, it terminates the innermost\n  enclosing `while`, `do-while`, `for`, or\n  `switch` immediately and transfers control to the following statement.\n- When you use `break` with a label, it terminates the specified labeled\n  statement.\n\nThe syntax of the `break` statement looks like this:\n\n```js-nolint\nbreak;\nbreak label;\n```\n\n1. The first form of the syntax terminates the innermost enclosing loop or `switch`.\n2. The second form of the syntax terminates the specified enclosing labeled statement."
   },
   {
-    "chunk_id": "loops_and_iteration-012",
+    "chunk_id": "loops_and_iteration-014",
     "documento": "loops_and_iteration",
     "seccion": "break statement > Example 1",
     "texto": "### Example 1\n\nThe following example iterates through the elements in an array until it finds the\nindex of an element whose value is `theValue`:\n\n```js\nfor (let i = 0; i < a.length; i++) {\n  if (a[i] === theValue) {\n    break;\n  }\n}\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-013",
+    "chunk_id": "loops_and_iteration-015",
     "documento": "loops_and_iteration",
     "seccion": "break statement > Example 2: Breaking to a label",
     "texto": "### Example 2: Breaking to a label\n\n```js\nlet x = 0;\nlet z = 0;\nlabelCancelLoops: while (true) {\n  console.log(\"Outer loops:\", x);\n  x += 1;\n  z = 1;\n  while (true) {\n    console.log(\"Inner loops:\", z);\n    z += 1;\n    if (z === 10 && x === 10) {\n      break labelCancelLoops;\n    } else if (z === 10) {\n      break;\n    }\n  }\n}\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-014",
+    "chunk_id": "loops_and_iteration-016",
     "documento": "loops_and_iteration",
     "seccion": "continue statement",
     "texto": "## continue statement\n\nThe continue statement can be used to restart a\n`while`, `do-while`, `for`, or `label`\nstatement.\n\n- When you use `continue` without a label, it terminates the current\n  iteration of the innermost enclosing `while`, `do-while`, or\n  `for` statement and continues execution of the loop with the next\n  iteration. In contrast to the `break` statement, `continue` does\n  not terminate the execution of the loop entirely. In a `while` loop, it\n  jumps back to the condition. In a `for` loop, it jumps to the\n  `increment-expression`.\n- When you use `continue` with a label, it applies to the looping statement\n  identified with that label.\n\nThe syntax of the `continue` statement looks like the following:\n\n```js-nolint\ncontinue;\ncontinue label;\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-015",
+    "chunk_id": "loops_and_iteration-017",
     "documento": "loops_and_iteration",
     "seccion": "continue statement > Example 1",
     "texto": "### Example 1\n\nThe following example shows a `while` loop with a `continue`\nstatement that executes when the value of `i` is `3`. Thus,\n`n` takes on the values `1`, `3`, `7`, and\n`12`.\n\n```js\nlet i = 0;\nlet n = 0;\nwhile (i < 5) {\n  i++;\n  if (i === 3) {\n    continue;\n  }\n  n += i;\n  console.log(n);\n}\n// Logs:\n// 1 3 7 12\n```\n\nIf you comment out the `continue;`, the loop would run till the end and you would see `1,3,6,10,15`."
   },
   {
-    "chunk_id": "loops_and_iteration-016",
+    "chunk_id": "loops_and_iteration-018",
     "documento": "loops_and_iteration",
     "seccion": "continue statement > Example 2",
     "texto": "### Example 2\n\nA statement labeled `checkIandJ` contains a statement labeled\n`checkJ`. If `continue` is encountered, the program\nterminates the current iteration of `checkJ` and begins the next\niteration. Each time `continue` is encountered, `checkJ`\nreiterates until its condition returns `false`. When `false` is\nreturned, the remainder of the `checkIandJ` statement is completed,\nand `checkIandJ` reiterates until its condition returns\n`false`. When `false` is returned, the program continues at the\nstatement following `checkIandJ`.\n\nIf `continue` had a label of `checkIandJ`, the program\nwould continue at the top of the `checkIandJ` statement.\n\n```js\nlet i = 0;\nlet j = 10;\ncheckIandJ: while (i < 4) {\n  console.log(i);\n  i += 1;\n  checkJ: while (j > 4) {\n    console.log(j);\n    j -= 1;\n    if (j % 2 === 0) {\n      continue;\n    }\n    console.log(j, \"is odd.\");\n  }\n  console.log(\"i =\", i);\n  console.log(\"j =\", j);\n}\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-017",
+    "chunk_id": "loops_and_iteration-019",
     "documento": "loops_and_iteration",
     "seccion": "for...in statement",
     "texto": "## for...in statement\n\nThe for...in statement iterates a specified\nvariable over all the enumerable properties of an object. For each distinct property,\nJavaScript executes the specified statements. A `for...in` statement looks as\nfollows:\n\n```js-nolint\nfor (variable in object)\n  statement\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-018",
+    "chunk_id": "loops_and_iteration-020",
     "documento": "loops_and_iteration",
     "seccion": "for...in statement > Example",
     "texto": "### Example\n\nThe following function takes as its argument an object and the object's name. It then\niterates over all the object's properties and returns a string that lists the property\nnames and their values.\n\n```js\nfunction dumpProps(obj, objName) {\n  let result = \"\";\n  for (const i in obj) {\n    result += `${objName}.${i} = ${obj[i]}<br>`;\n  }\n  result += \"<hr>\";\n  return result;\n}\n```\n\nFor an object `car` with properties `make` and `model`, `result` would be:\n\n```plain\ncar.make = Ford\ncar.model = Mustang\n```"
   },
   {
-    "chunk_id": "loops_and_iteration-019",
+    "chunk_id": "loops_and_iteration-021",
     "documento": "loops_and_iteration",
     "seccion": "for...in statement > Arrays",
     "texto": "### Arrays\n\nAlthough it may be tempting to use this as a way to iterate over Array\nelements, the `for...in` statement will return the name of your user-defined\nproperties in addition to the numeric indexes.\n\nTherefore, it is better to use a traditional for loop\nwith a numeric index when iterating over arrays, because the `for...in`\nstatement iterates over user-defined properties in addition to the array elements, if\nyou modify the Array object (such as adding custom properties or methods)."
   },
   {
-    "chunk_id": "loops_and_iteration-020",
+    "chunk_id": "loops_and_iteration-022",
+    "documento": "loops_and_iteration",
+    "seccion": "for...of statement",
+    "texto": "## for...of statement\n\nThe for...of statement creates a loop Iterating\nover [iterable objects](/en-US/docs/Web/JavaScript/Reference/Iteration_protocols) (including\nArray, Map, Set,\narguments object and so on), invoking a custom\niteration hook with statements to be executed for the value of each distinct property.\n\n```js-nolint\nfor (variable of iterable)\n  statement\n```\n\nThe following example shows the difference between a `for...of` loop and a\nfor...in loop. While `for...in` iterates\nover property names, `for...of` iterates over property values:\n\n```js\nconst arr = [3, 5, 7];\narr.foo = \"hello\";\n\nfor (const i in arr) {\n  console.log(i);\n}\n// \"0\" \"1\" \"2\" \"foo\"\n\nfor (const i of arr) {\n  console.log(i);\n}\n// Logs: 3 5 7\n```\n\nThe `for...of` and `for...in` statements can also be used with [destructuring](/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring). For example, you can simultaneously loop over the keys and values of an object using Object.entries()."
+  },
+  {
+    "chunk_id": "loops_and_iteration-023",
     "documento": "loops_and_iteration",
     "seccion": "for...of statement",
     "texto": "```js\nconst obj = { foo: 1, bar: 2 };\n\nfor (const [key, val] of Object.entries(obj)) {\n  console.log(key, val);\n}\n// \"foo\" 1\n// \"bar\" 2\n```"

@@ -8,53 +8,119 @@
   {
     "chunk_id": "assertions-001",
     "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "### Boundary-type assertions\n\n<table class=\"standard-table\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Characters</th>\n      <th scope=\"col\">Meaning</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><code>^</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion\"><strong>Input boundary beginning assertion:</strong></a>\n          Matches the beginning of input. If the <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/multiline\"><code>multiline</code></a> (m) flag is enabled,\n          also matches immediately after a line break character. For example,\n          <code>/^A/</code> does not match the \"A\" in \"an A\", but does match the\n          first \"A\" in \"An A\".\n        </p>\n        <div class=\"notecard note\">\n          <p>\n            <strong>Note:</strong> This character has a different meaning when\n            it appears at the start of a\n            <a"
+  },
+  {
+    "chunk_id": "assertions-002",
+    "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "              href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes\"\n              >character class</a\n            >.\n          </p>\n        </div>\n      </td>\n    </tr>\n    <tr>\n      <td><code>$</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion\"><strong>Input boundary end assertion:</strong></a>\n          Matches the end of input. If the <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/multiline\"><code>multiline</code></a> (m) flag is enabled, also\n          matches immediately before a line break character. For example,\n          <code>/t$/</code> does not match the \"t\" in \"eater\", but does match it\n          in \"eat\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\A</code></td>\n      <td>\n        <p>"
+  },
+  {
+    "chunk_id": "assertions-003",
+    "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Buffer_boundary_assertion\"><strong>Buffer boundary start assertion:</strong></a> Matches the start of the entire string regardless of the presence of the <code>m</code> flag.\n          Only valid in <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode\">Unicode-aware mode</a>.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\z</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Buffer_boundary_assertion\"><strong>Buffer boundary end assertion:</strong></a> Matches the end of the entire string regardless of the presence of the <code>m</code> flag.\n          Only valid in <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode\">Unicode-aware mode</a>.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\Z</code></td>\n      <td>\n        <p>"
+  },
+  {
+    "chunk_id": "assertions-004",
+    "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Buffer_boundary_assertion\"><strong>Buffer boundary end assertion with optional newline:</strong></a> Matches the end of the entire string, but allows an optional trailing newline character sequence (either a <a href=\"/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#line_terminators\">line terminator</a> or a <code>\\r\\n</code> sequence).\n          Only valid in <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp/unicode#unicode-aware_mode\">Unicode-aware mode</a>.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\b</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Word_boundary_assertion\"><strong>Word boundary assertion:</strong></a>\n          Matches a word boundary. This is the position where a word character\n          is not followed or preceded by another word-character, such as between"
+  },
+  {
+    "chunk_id": "assertions-005",
+    "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "          a letter and a space. Note that a matched word boundary is not\n          included in the match. In other words, the length of a matched word\n          boundary is zero.\n        </p>\n        <p>Examples:</p>\n        <ul>\n          <li><code>/\\bm/</code> matches the \"m\" in \"moon\".</li>\n          <li>\n            <code>/oo\\b/</code> does not match the \"oo\" in \"moon\", because \"oo\"\n            is followed by \"n\" which is a word character.\n          </li>\n          <li>\n            <code>/oon\\b/</code> matches the \"oon\" in \"moon\", because \"oon\" is\n            the end of the string, thus not followed by a word character.\n          </li>\n          <li>\n            <code>/\\w\\b\\w/</code> will never match anything, because a word\n            character can never be followed by both a non-word and a word\n            character.\n          </li>\n        </ul>\n        <p>\n          To match a backspace character (<code>[\\b]</code>), see\n          <a"
+  },
+  {
+    "chunk_id": "assertions-006",
+    "documento": "assertions",
+    "seccion": "Types > Boundary-type assertions",
+    "texto": "            href=\"/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes\"\n            >Character Classes</a\n          >.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>\\B</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Word_boundary_assertion\"><strong>Non-word-boundary assertion:</strong></a>\n          Matches a non-word boundary. This is a position where the previous and\n          next character are of the same type: Either both must be words, or\n          both must be non-words, for example between two letters or between two\n          spaces. The beginning and end of a string are considered non-words.\n          Same as the matched word boundary, the matched non-word boundary is\n          also not included in the match. For example,\n          <code>/\\Bon/</code> matches \"on\" in \"at noon\", and\n          <code>/ye\\B/</code> matches \"ye\" in \"possibly yesterday\".\n        </p>\n      </td>\n    </tr>"
+  },
+  {
+    "chunk_id": "assertions-007",
+    "documento": "assertions",
+    "seccion": "Types > Other assertions",
+    "texto": "### Other assertions\n\n> [!NOTE]\n> The `?` character may also be used as a quantifier."
+  },
+  {
+    "chunk_id": "assertions-008",
+    "documento": "assertions",
+    "seccion": "Types > Other assertions",
+    "texto": "<table class=\"standard-table\">\n  <thead>\n    <tr>\n      <th scope=\"col\">Characters</th>\n      <th scope=\"col\">Meaning</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><code>x(?=y)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion\"><strong>Lookahead assertion:</strong></a>\n          Matches \"x\" only if \"x\" is\n          followed by \"y\". For example, <code>/Jack(?=Sprat)/</code> matches\n          \"Jack\" only if it is followed by \"Sprat\".<br /><code\n            >/Jack(?=Sprat|Frost)/</code\n          >\n          matches \"Jack\" only if it is followed by \"Sprat\" or \"Frost\". However,\n          neither \"Sprat\" nor \"Frost\" is part of the match results.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>x(?!y)</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion\"><strong>Negative lookahead assertion:</strong></a>"
+  },
+  {
+    "chunk_id": "assertions-009",
+    "documento": "assertions",
+    "seccion": "Types > Other assertions",
+    "texto": "          Matches \"x\" only if \"x\"\n          is not followed by \"y\". For example, <code>/\\d+(?!\\.)/</code> matches\n          a number only if it is not followed by a decimal point. <code\n            >/\\d+(?!\\.)/.exec('3.141')</code\n          >\n          matches \"141\" but not \"3\".\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>(?&#x3C;=y)x</code></td>\n      <td>\n        <p>\n          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookbehind_assertion\"><strong>Lookbehind assertion:</strong></a>\n          Matches \"x\" only if \"x\" is\n          preceded by \"y\". For example,\n          <code>/(?&#x3C;=Jack)Sprat/</code> matches \"Sprat\" only if it is\n          preceded by \"Jack\". <code>/(?&#x3C;=Jack|Tom)Sprat/</code> matches\n          \"Sprat\" only if it is preceded by \"Jack\" or \"Tom\". However, neither\n          \"Jack\" nor \"Tom\" is part of the match results.\n        </p>\n      </td>\n    </tr>\n    <tr>\n      <td><code>(?&#x3C;!y)x</code></td>\n      <td>\n        <p>"
+  },
+  {
+    "chunk_id": "assertions-010",
+    "documento": "assertions",
     "seccion": "Types > Other assertions",
     "texto": "          <a href=\"/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookbehind_assertion\"><strong>Negative lookbehind assertion:</strong></a>\n          Matches \"x\" only if\n          \"x\" is not preceded by \"y\". For example,\n          <code>/(?&#x3C;!-)\\d+/</code> matches a number only if it is not\n          preceded by a minus sign. <code>/(?&#x3C;!-)\\d+/.exec('3')</code>\n          matches \"3\". <code>/(?&#x3C;!-)\\d+/.exec('-3')</code> match is not\n          found because the number is preceded by the minus sign.\n        </p>\n      </td>\n    </tr>\n  </tbody>\n</table>"
   },
   {
-    "chunk_id": "assertions-002",
+    "chunk_id": "assertions-011",
     "documento": "assertions",
     "seccion": "Examples > General boundary-type overview example",
     "texto": "```js\n// Using Regex boundaries to fix buggy string.\nbuggyMultiline = `tey, ihe light-greon apple\ntangs on ihe greon traa`;\n\n// 1) Use ^ to fix the matching at the beginning of the string, and right after newline.\nbuggyMultiline = buggyMultiline.replace(/^t/gim, \"h\");\nconsole.log(1, buggyMultiline); // fix 'tey' => 'hey' and 'tangs' => 'hangs' but do not touch 'traa'.\n\n// 2) Use $ to fix matching at the end of the text.\nbuggyMultiline = buggyMultiline.replace(/aa$/gim, \"ee.\");\nconsole.log(2, buggyMultiline); // fix 'traa' => 'tree.'.\n\n// 3) Use \\b to match characters right on border between a word and a space.\nbuggyMultiline = buggyMultiline.replace(/\\bi/gim, \"t\");\nconsole.log(3, buggyMultiline); // fix 'ihe' => 'the' but do not touch 'light'.\n\n// 4) Use \\B to match characters inside borders of an entity.\nfixedMultiline = buggyMultiline.replace(/\\Bo/gim, \"e\");\nconsole.log(4, fixedMultiline); // fix 'greon' => 'green' but do not touch 'on'.\n```"
   },
   {
-    "chunk_id": "assertions-003",
+    "chunk_id": "assertions-012",
+    "documento": "assertions",
+    "seccion": "Examples > Matching the beginning of input using a ^ control character",
+    "texto": "### Matching the beginning of input using a ^ control character\n\nUse `^` for matching at the beginning of input. In this example, we can get the fruits that start with 'A' by a `/^A/` regex. For selecting appropriate fruits we can use the [`filter`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter) method with an [arrow](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions) function.\n\n```js\nconst fruits = [\"Apple\", \"Watermelon\", \"Orange\", \"Avocado\", \"Strawberry\"];\n\n// Select fruits started with 'A' by /^A/ Regex.\n// Here '^' control symbol used only in one role: Matching beginning of an input.\n\nconst fruitsStartsWithA = fruits.filter((fruit) => /^A/.test(fruit));\nconsole.log(fruitsStartsWithA); // [ 'Apple', 'Avocado' ]\n```"
+  },
+  {
+    "chunk_id": "assertions-013",
     "documento": "assertions",
     "seccion": "Examples > Matching the beginning of input using a ^ control character",
     "texto": "In the second example `^` is used both for matching at the beginning of input and for creating negated or complemented character class when used within [character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes).\n\n```js\nconst fruits = [\"Apple\", \"Watermelon\", \"Orange\", \"Avocado\", \"Strawberry\"];\n\n// Selecting fruits that do not start by 'A' with a /^[^A]/ regex.\n// In this example, two meanings of '^' control symbol are represented:\n// 1) Matching beginning of the input\n// 2) A negated or complemented character class: [^A]\n// That is, it matches anything that is not enclosed in the square brackets.\n\nconst fruitsStartsWithNotA = fruits.filter((fruit) => /^[^A]/.test(fruit));\n\nconsole.log(fruitsStartsWithNotA); // [ 'Watermelon', 'Orange', 'Strawberry' ]\n```\n\nSee more examples in the [input boundary assertion](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion) reference."
   },
   {
-    "chunk_id": "assertions-004",
+    "chunk_id": "assertions-014",
     "documento": "assertions",
     "seccion": "Examples > Matching a word boundary",
     "texto": "### Matching a word boundary\n\nIn this example, we match fruit names containing a word that ends in \"en\" or \"ed\".\n\n```js\nconst fruitsWithDescription = [\"Red apple\", \"Orange orange\", \"Green Avocado\"];\n\n// Select descriptions that contains 'en' or 'ed' words endings:\nconst enEdSelection = fruitsWithDescription.filter((description) =>\n  /(?:en|ed)\\b/.test(description),\n);\n\nconsole.log(enEdSelection); // [ 'Red apple', 'Green Avocado' ]\n```\n\nSee more examples in the [word boundary assertion](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Word_boundary_assertion) reference."
   },
   {
-    "chunk_id": "assertions-005",
+    "chunk_id": "assertions-015",
     "documento": "assertions",
     "seccion": "Examples > Lookahead assertion",
     "texto": "### Lookahead assertion\n\nIn this example, we match the word \"First\" only if it is followed by the word \"test\", but we do not include \"test\" in the match results.\n\n```js\nconst regex = /First(?= test)/g;\n\nconsole.log(\"First test\".match(regex)); // [ 'First' ]\nconsole.log(\"First peach\".match(regex)); // null\nconsole.log(\"This is a First test in a year.\".match(regex)); // [ 'First' ]\nconsole.log(\"This is a First peach in a month.\".match(regex)); // null\n```\n\nSee more examples in the [lookahead assertion](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion) reference."
   },
   {
-    "chunk_id": "assertions-006",
+    "chunk_id": "assertions-016",
     "documento": "assertions",
     "seccion": "Examples > Basic negative lookahead assertion",
     "texto": "### Basic negative lookahead assertion\n\nFor example, `/\\d+(?!\\.)/` matches a number only if it is not followed by a decimal point. `/\\d+(?!\\.)/.exec('3.141')` matches \"141\" but not \"3\".\n\n```js\nconsole.log(/\\d+(?!\\.)/g.exec(\"3.141\")); // [ '141', index: 2, input: '3.141' ]\n```\n\nSee more examples in the [lookahead assertion](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion) reference."
   },
   {
-    "chunk_id": "assertions-007",
+    "chunk_id": "assertions-017",
     "documento": "assertions",
     "seccion": "Examples > Different meaning of '?!' combination usage in assertions and character classes",
     "texto": "### Different meaning of '?!' combination usage in assertions and character classes\n\nThe `?!` combination has different meanings in assertions like `/x(?!y)/` and [character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes) like `[^?!]`.\n\n```js\nconst orangeNotLemon =\n  \"Do you want to have an orange? Yes, I do not want to have a lemon!\";\n\n// Different meaning of '?!' combination usage in Assertions /x(?!y)/ and Ranges /[^?!]/\nconst selectNotLemonRegex = /[^?!]+have(?! a lemon)[^?!]+[?!]/gi;\nconsole.log(orangeNotLemon.match(selectNotLemonRegex)); // [ 'Do you want to have an orange?' ]\n\nconst selectNotOrangeRegex = /[^?!]+have(?! an orange)[^?!]+[?!]/gi;\nconsole.log(orangeNotLemon.match(selectNotOrangeRegex)); // [ ' Yes, I do not want to have a lemon!' ]\n```"
   },
   {
-    "chunk_id": "assertions-008",
+    "chunk_id": "assertions-018",
     "documento": "assertions",
     "seccion": "Examples > Lookbehind assertion",
     "texto": "### Lookbehind assertion\n\nIn this example, we replace the word \"orange\" with \"apple\" only if it is preceded by the word \"ripe\".\n\n```js\nconst oranges = [\"ripe orange A\", \"green orange B\", \"ripe orange C\"];\n\nconst newFruits = oranges.map((fruit) =>\n  fruit.replace(/(?<=ripe )orange/, \"apple\"),\n);\nconsole.log(newFruits); // ['ripe apple A', 'green orange B', 'ripe apple C']\n```\n\nSee more examples in the [lookbehind assertion](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookbehind_assertion) reference."
   },
   {
-    "chunk_id": "assertions-009",
+    "chunk_id": "assertions-019",
+    "documento": "assertions",
+    "seccion": "See also",
+    "texto": "## See also\n\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) guide\n- [Character classes](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Character_classes) guide\n- [Quantifiers](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Quantifiers) guide\n- [Groups and backreferences](/en-US/docs/Web/JavaScript/Guide/Regular_expressions/Groups_and_backreferences) guide\n- [`RegExp`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp)\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) reference\n- [Input boundary assertion: `^`, `$`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Input_boundary_assertion)\n- [Lookahead assertion: `(?=...)`, `(?!...)`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookahead_assertion)\n- [Lookbehind assertion: `(?<=...)`, `(?<!...)`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Lookbehind_assertion)"
+  },
+  {
+    "chunk_id": "assertions-020",
     "documento": "assertions",
     "seccion": "See also",
     "texto": "- [Word boundary assertion: `\\b`, `\\B`](/en-US/docs/Web/JavaScript/Reference/Regular_expressions/Word_boundary_assertion)"

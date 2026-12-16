@@ -9,82 +9,400 @@
     "chunk_id": "internationalization-001",
     "documento": "internationalization",
     "seccion": "Overview",
-    "texto": "```js-nolint\nnew Intl.SomeObject(locales, options)\n```\n\n- `locales`\n  - : A string with a BCP 47 language tag or an Intl.Locale instance, or an array of such locale identifiers. The runtime's default locale is used when `undefined` is passed or when none of the specified locale identifiers is supported. For the general form and interpretation of the `locales` argument, see [the parameter description on the `Intl` main page](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument).\n- `options`\n  - : An object containing properties that customize specific aspects of the operation, which is key to understanding how to use each `Intl` object."
+    "texto": "## Overview\n\nThe `Intl` object is very use-case driven. It provides a separate object for each use case that requires locale-specific logic. Currently, it provides the following functionalities:\n\n- [Getting information about a locale](#locale_information) using Intl.Locale.\n- [Formatting data](#formatting_data) using Intl.DateTimeFormat, Intl.DurationFormat, Intl.ListFormat, Intl.NumberFormat, and Intl.RelativeTimeFormat.\n- [Collation](#collation) (i.e., comparing strings for sorting or searching) using Intl.Collator.\n- [Selecting plural forms](#plural_rules) using Intl.PluralRules.\n- [Segmenting text](#segmentation) into units such as words, sentences, or graphemes using Intl.Segmenter.\n- [Getting the displayed name](#display_names) for currencies, languages, scripts, regions, and time zones using Intl.DisplayNames."
   },
   {
     "chunk_id": "internationalization-002",
+    "documento": "internationalization",
+    "seccion": "Overview",
+    "texto": "Most `Intl` APIs share a similar design (Intl.Locale is the only exception). You start by constructing an instance with the desired locale and options. This defines a set of rules for the desired operation (formatting, collation, segmentation, etc.). Then, when you call the method on the instance, such as `format()`, `compare()`, or `segment()`, the object applies the specified rule to the passed data.\n\n```js\n// 1. Construct a formatter object, specifying the locale and formatting options:\nconst price = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n});\n\n// 2. Use the `format` method of the formatter object to format a number:\nconsole.log(price.format(5.259)); // $5.26\n```\n\nThe general signature of the constructor is:\n\n```js-nolint\nnew Intl.SomeObject(locales, options)\n```"
+  },
+  {
+    "chunk_id": "internationalization-003",
+    "documento": "internationalization",
+    "seccion": "Overview",
+    "texto": "```js-nolint\nnew Intl.SomeObject(locales, options)\n```\n\n- `locales`\n  - : A string with a BCP 47 language tag or an Intl.Locale instance, or an array of such locale identifiers. The runtime's default locale is used when `undefined` is passed or when none of the specified locale identifiers is supported. For the general form and interpretation of the `locales` argument, see [the parameter description on the `Intl` main page](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument).\n- `options`\n  - : An object containing properties that customize specific aspects of the operation, which is key to understanding how to use each `Intl` object."
+  },
+  {
+    "chunk_id": "internationalization-004",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "## Locale information\n\nLocales underlie all behaviors of `Intl`. A _locale_ is a set of conventions, represented in the `Intl` API by the Intl.Locale object. All `Intl` constructors that accept language tags also accept `Intl.Locale` objects.\n\nEach locale is primarily defined by four things: a language, a script, a region, and sometimes some variants. When connected together by `-` in that order, they form a BCP 47 language tag.\n\n- The language is the most important part of the locale and is mandatory. When given a single language, like `en` or `fr`, there are algorithms to infer the rest of the information (see Intl.Locale.prototype.maximize()).\n- However, you often want to specify the region as well, because conventions can differ drastically between regions that speak the same language. For example, the date format in the US is MM/DD/YYYY, whereas in the UK it is DD/MM/YYYY, so specifying `en-US` or `en-GB` is important."
+  },
+  {
+    "chunk_id": "internationalization-005",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "- You can also specify a script. The script is the writing system, or the characters used to transcribe the language. In practice, the script is often unnecessary, because the language used in a certain region is only written in one script. However, there are exceptions such as the Serbian language, which can be written in both the Latin and Cyrillic scripts (`sr-Latn` and `sr-Cyrl`), or the Chinese language, which can be written in both the Simplified and Traditional scripts (`zh-Hans` and `zh-Hant`).\n- The variants are rarely used. Usually, they denote different orthographies; for example, German has the `1901` and `1996` orthography variants, which are written as `de-1901` and `de-1996`."
+  },
+  {
+    "chunk_id": "internationalization-006",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "```js\n// These two are equivalent when passed to other Intl APIs\nconst locale1 = new Intl.Locale(\"en-US\");\nconst locale2 = new Intl.Locale(\"en-Latn-US\");\n\nconsole.log(locale1.language, locale1.script, locale1.region); // \"en\", undefined, \"US\"\nconsole.log(locale2.language, locale2.script, locale2.region); // \"en\", \"Latn\", \"US\"\n```\n\nA locale also contains a set of conventions used by that particular culture:"
+  },
+  {
+    "chunk_id": "internationalization-007",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "A locale also contains a set of conventions used by that particular culture:\n\n<table>\n<thead><tr><th>Use case</th><th>Property</th><th>Description</th><th>Extension subtag</th></tr></thead>\n<tbody>\n<tr>\n<td rowspan=\"2\">Date/time formatting</td>\n<td>calendar</td>\n<td>Used to group days into years, months, and weeks, and to assign names to them. For example, the <code>gregory</code> date \"2022-01-01\" becomes \"28 Tevet 5782\" in the <code>hebrew</code> calendar.</td>\n<td><code>ca</code></td>\n</tr>\n<tr>\n<td>hourCycle</td>\n<td>Decides if times are displayed in 12-hour or 24-hour format, and whether the smallest hour number is 0 or 1.</td>\n<td><code>hc</code></td>\n</tr>\n<tr>\n<td>Number formatting, including dates, times, durations, etc.</td>\n<td>numberingSystem</td>"
+  },
+  {
+    "chunk_id": "internationalization-008",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "<td>Transforms numbers into a locale-specific notation. The regular <code>0123456789</code> system is called <code>latn</code> (Latin). Often, each script has a numbering system that is just a digit-by-digit translation, but some scripts have more than one numbering system, some may not typically write numbers in that script (for example, Chinese has its own <code>hanidec</code> numbering system, but most texts use the standard <code>latn</code> system), and others may require special conversion algorithms (for example, Roman numerals — <code>roman</code>).</td>\n<td><code>nu</code></td>\n</tr>\n<tr>\n<td rowspan=\"3\">Collation</td>\n<td>collation</td>\n<td>Defines the generic collation algorithm. For example, if you use the German <code>phonebk</code> collation, then \"ä\" is treated as \"ae\", and will be sorted between \"ad\" and \"af\".</td>\n<td><code>co</code></td>\n</tr>\n<tr>\n<td>caseFirst</td>"
+  },
+  {
+    "chunk_id": "internationalization-009",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "<td>Decides whether uppercase or lowercase letters should be sorted first, or if casing is ignored.</td>\n<td><code>kf</code></td>\n</tr>\n<tr>\n<td>numeric</td>\n<td>Decides whether numbers are sorted as numbers or as strings. For example, if true, \"10\" will be sorted after \"2\".</td>\n<td><code>kn</code></td>\n</tr>\n</tbody>\n</table>\n\nYou can explicitly specify these properties when constructing the `Intl.Locale` or passing language tags to other `Intl` constructors. There are two ways to do this — append them to the language tag or specify them as options.\n\n- To append them to the language tag, you first append the string `-u` (meaning \"Unicode extension\"), then the extension subtag as given above, then the value.\n- To specify them as options, you just add the property name as given above, together with its value, to the `options` object.\n\nUsing `Intl.DateTimeFormat` as an example, both of the following lines create a formatter that formats dates in the Hebrew calendar:"
+  },
+  {
+    "chunk_id": "internationalization-010",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "Using `Intl.DateTimeFormat` as an example, both of the following lines create a formatter that formats dates in the Hebrew calendar:\n\n```js\nconst df1 = new Intl.DateTimeFormat(\"en-US-u-ca-hebrew\");\nconst df2 = new Intl.DateTimeFormat(\"en-US\", { calendar: \"hebrew\" });\n```\n\nUnrecognized properties are ignored, so you can use the same syntax as above with `Intl.NumberFormat`, but it won't do anything different than just passing `en-US`, because number formatting doesn't use the `calendar` property.\n\nIt is tricky to get the default values of these locale conventions. `new Intl.Locale(\"en-US\").calendar` returns `undefined`, because the `Locale` object only contains the information you passed to it. The default calendar is theoretically dependent on what API you are using the calendar with, so to get the default calendar of `en-US` as used by `Intl.DateTimeFormat`, you can use its resolvedOptions() method. The same goes for other properties."
+  },
+  {
+    "chunk_id": "internationalization-011",
+    "documento": "internationalization",
+    "seccion": "Locale information",
+    "texto": "```js\nconst locale = new Intl.Locale(\"en-US\");\nconsole.log(locale.calendar); // undefined; it's not provided\nconsole.log(new Intl.DateTimeFormat(locale).resolvedOptions().calendar); // \"gregory\"\n```\n\n`Intl.Locale` objects do two things simultaneously: they represent a parsed BCP 47 language tag (as demonstrated above), and they provide information about that locale. All of its properties, like `calendar`, are extracted from the input only, without querying any data source about default values. On the other hand, it has a group of methods for querying real-world information about the locale. For example, the getCalendars(), getHourCycles(), getNumberingSystems(), and getCollations() methods complement the `calendar`, `hourCycle`, `numberingSystem`, and `collation` properties, and each returns an array of preferred values for that property."
+  },
+  {
+    "chunk_id": "internationalization-012",
     "documento": "internationalization",
     "seccion": "Locale information",
     "texto": "```js\nconst locale = new Intl.Locale(\"ar-EG\");\nconsole.log(locale.getCalendars()); // ['gregory', 'coptic', 'islamic', 'islamic-civil', 'islamic-tbla']\n```\n\n`Intl.Locale` instances also contain other methods that expose useful information, such as getTextInfo(), getTimeZones(), and getWeekInfo()."
   },
   {
-    "chunk_id": "internationalization-003",
+    "chunk_id": "internationalization-013",
+    "documento": "internationalization",
+    "seccion": "Figuring out the locale",
+    "texto": "## Figuring out the locale\n\nA shared concern for internationalization is: how do I know what locale to use?\n\nThe most obvious answer is \"what the user prefers.\" Browsers expose the user's language preferences through the navigator.languages property. This is an array of language identifiers that can be directly passed to the formatter constructor—more on this later. The user can configure this list in their browser settings. You can also pass an empty array or `undefined`, which both cause the browser's default locale to be used.\n\n```js\nconst numberFormatter = new Intl.NumberFormat(navigator.languages);\nconsole.log(numberFormatter.format(1234567.89));\n\nconst numberFormatter2 = new Intl.NumberFormat([]);\n```"
+  },
+  {
+    "chunk_id": "internationalization-014",
+    "documento": "internationalization",
+    "seccion": "Figuring out the locale",
+    "texto": "However, this may not always provide the most desirable result. Strings formatted by `Intl` formatters represent a tiny fraction of text displayed on your site; most localized content is provided by you, the site developer. For example, suppose your site is only offered in two languages: English and French. If a Japanese user visits your site and expects to use your site in English, they will be baffled when they see the English text interleaved with numbers and dates in Japanese!\n\nUsually, you don't want to use the browser's default language. Rather, you want to use the same language that the rest of your site is offered in. Suppose your site has a language switcher that stores the user's choice somewhere — you could directly use that.\n\n```js\n// Suppose this can be changed by some site-wide control\nconst userSettings = {\n  locale: \"en-US\",\n  colorMode: \"dark\",\n};\nconst numberFormatter = new Intl.NumberFormat(userSettings.locale);\nconsole.log(numberFormatter.format(1234567.89));\n```"
+  },
+  {
+    "chunk_id": "internationalization-015",
+    "documento": "internationalization",
+    "seccion": "Figuring out the locale",
+    "texto": "If your site has a backend that dynamically selects the language based on the user's Accept-Language header and sends back different HTML based on that, you could also use the HTML element's HTMLElement.lang property: `new Intl.NumberFormat(document.documentElement.lang)`.\n\nIf your site is only offered in one language, you could also hardcode the locale in your code: `new Intl.NumberFormat(\"en-US\")`."
+  },
+  {
+    "chunk_id": "internationalization-016",
+    "documento": "internationalization",
+    "seccion": "Figuring out the locale",
+    "texto": "If your site is only offered in one language, you could also hardcode the locale in your code: `new Intl.NumberFormat(\"en-US\")`.\n\nAs previously mentioned, you can also pass an array of locales to the constructor, representing a list of fallback choices. The first example using `navigator.languages` is an example of this: if the first user-configured locale is not supported for the particular operation, the next one is tried, and so on, until we find a requested locale for which the runtime has data. You can do this manually as well. In the example below, we specify a list of locales in decreasing order of specificity which all represent languages likely to be understood by a Hong Kong Chinese speaker, so the formatter picks the most specific one that it supports.\n\n```js\nconst numberFormatter = new Intl.NumberFormat([\n  \"yue-Hant\",\n  \"zh-Hant-HK\",\n  \"zh-Hant\",\n  \"zh\",\n]);\n```\n\nThere is no API for listing all supported locales, but there are a few methods for handling the locale list:"
+  },
+  {
+    "chunk_id": "internationalization-017",
     "documento": "internationalization",
     "seccion": "Figuring out the locale",
     "texto": "There is no API for listing all supported locales, but there are a few methods for handling the locale list:\n\n- Intl.getCanonicalLocales(): This function takes a list of locale identifiers and returns a list of canonicalized locale identifiers. This is useful for understanding the canonicalization process for each `Intl` constructor.\n- The `supportedLocalesOf()` static method on each `Intl` object (like Intl.DateTimeFormat.supportedLocalesOf()): This method takes the same arguments as the constructor (`locales` and `options`) and returns a subset of the given locale tags that match the given data. This is useful for understanding which locales are supported by the runtime for a particular operation, for example, to show a language switcher containing only the supported languages."
   },
   {
-    "chunk_id": "internationalization-004",
+    "chunk_id": "internationalization-018",
+    "documento": "internationalization",
+    "seccion": "Understanding the return value",
+    "texto": "## Understanding the return value\n\nThe second shared concern for all objects is \"what does the method return?\" This is a hard question to answer beyond the structure or type of the returned value because there's no normative specification saying what _exactly_ should be returned. Most of the time, the result of a method is consistent. However, the output may vary between implementations, even within the same locale — output variations are by design and allowed by the specification. It may also not be what you expect. For example, the string returned by `format()` may use non-breaking spaces or be surrounded by bidirectional control characters. You should not compare the results of any `Intl` method to hardcoded constants; they should only be displayed to users."
+  },
+  {
+    "chunk_id": "internationalization-019",
+    "documento": "internationalization",
+    "seccion": "Understanding the return value",
+    "texto": "Of course, this answer seems unsatisfactory, because most developers do wish to control what the output looks like—at least, you don't want your user to be confused by nonsensical output. Here are some guidelines if you do want to conduct testing, whether automated or manual:"
+  },
+  {
+    "chunk_id": "internationalization-020",
+    "documento": "internationalization",
+    "seccion": "Understanding the return value",
+    "texto": "- Test all locales that your user may use. This is easier if you have a fixed set of supported locales (for example via a language switcher). If you are using whatever the user prefers, you may pick a few common ones for your users, but bear in mind that what the user sees could vary. You can usually mock user preference via the test runner's configuration or mocking the `Intl` constructors.\n- Test on multiple JavaScript engines. The `Intl` API is directly implemented by the JavaScript engine, so for example you should expect Node.js and Chrome (which both use V8) to have the same output, while Firefox (which uses SpiderMonkey) may have a different output. Although all engines likely use the CLDR data, they usually postprocess it in different ways. Some browser build settings (for reducing the install size, for example) may also affect what locales and options are supported."
+  },
+  {
+    "chunk_id": "internationalization-021",
     "documento": "internationalization",
     "seccion": "Understanding the return value",
     "texto": "- Don't assume the output. This means you shouldn't write the output by hand, such as `expect(result).toBe(\"foo\")`. Instead, use snapshot testing or copy the string value from the output of a test run."
   },
   {
-    "chunk_id": "internationalization-005",
+    "chunk_id": "internationalization-022",
+    "documento": "internationalization",
+    "seccion": "Formatting data",
+    "texto": "## Formatting data\n\nA major use case of `Intl` is to output locale-specific texts representing structured data. This is similar to translation software, but instead of letting you translate arbitrary text, it takes data such as dates, numbers, and lists, and formats them according to locale-specific rules.\n\nThe Intl.DateTimeFormat, Intl.DurationFormat, Intl.ListFormat, Intl.NumberFormat, and Intl.RelativeTimeFormat objects each format one kind of data. Each instance provides two methods:\n\n- `format()`: Takes a piece of data and returns a string using the formatting rule as determined by the locale and options.\n- `formatToParts()`: Takes the same data and returns the same string, but broken down into parts, each part being an object with a `type` and a `value`. This is useful for more advanced use cases, such as interleaving the formatted text with other texts.\n\nFor example, here's a typical use of the Intl.NumberFormat object:"
+  },
+  {
+    "chunk_id": "internationalization-023",
+    "documento": "internationalization",
+    "seccion": "Formatting data",
+    "texto": "For example, here's a typical use of the Intl.NumberFormat object:\n\n```js\n// 1. Construct a formatter object, specifying the locale and formatting options:\nconst price = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n});\n\n// 2. Use the `format` method of the formatter object to format a number:\nconsole.log(price.format(5.259)); // $5.26\n\n// Or, use the `formatToParts` method to get the formatted number\n// broken down into parts:\nconsole.table(price.formatToParts(5.259));\n// | | type | value |\n// | 0 | \"currency\" | \"$\" |\n// | 1 | \"integer\" | \"5\" |\n// | 2 | \"decimal\" | \".\" |\n// | 3 | \"fraction\" | \"26\" |\n```"
+  },
+  {
+    "chunk_id": "internationalization-024",
+    "documento": "internationalization",
+    "seccion": "Formatting data",
+    "texto": "You don't always have to construct a formatter object in order to format strings. For casual use, you can also directly call the `toLocaleString()` method on the data, passing the locale and options as arguments. The `toLocaleString()` method is implemented by Temporal.PlainDate.prototype.toLocaleString(), Temporal.Duration.prototype.toLocaleString(), Number.prototype.toLocaleString(), and so on. Read the documentation for the data you are formatting to see if it supports `toLocaleString()`, and what formatter options it corresponds to.\n\n```js\nconsole.log(\n  (5.259).toLocaleString(\"en-US\", {\n    style: \"currency\",\n    currency: \"USD\",\n  }),\n); // $5.26\n```"
+  },
+  {
+    "chunk_id": "internationalization-025",
     "documento": "internationalization",
     "seccion": "Formatting data",
     "texto": "```js\nconsole.log(\n  (5.259).toLocaleString(\"en-US\", {\n    style: \"currency\",\n    currency: \"USD\",\n  }),\n); // $5.26\n```\n\nNote that `toLocaleString()` is potentially less efficient than using a formatter object, because every time `toLocaleString` is called, it has to perform a search in a big database of localization strings. When the method is called many times with the same arguments, it is better to create a formatter object and use its `format()` method, because a formatter object remembers the arguments passed to it and may decide to cache a slice of the database, so future `format` calls can search for localization strings within a more constrained context."
   },
   {
-    "chunk_id": "internationalization-006",
+    "chunk_id": "internationalization-026",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "### Date and time formatting\n\nIntl.DateTimeFormat formats dates and times, as well as ranges of dates and times. The `DateTimeFormat` object takes date/time inputs in one of the following forms: Date, Temporal.PlainDateTime, Temporal.PlainTime, Temporal.PlainDate, Temporal.PlainYearMonth, or Temporal.PlainMonthDay.\n\n> [!NOTE]\n> You can't pass a Temporal.ZonedDateTime object directly, because the time zone is already fixed in the object. You should use Temporal.ZonedDateTime.prototype.toLocaleString() or convert it to a Temporal.PlainDateTime object first.\n\nCommon use cases of localized date and time formatting are as follows:"
+  },
+  {
+    "chunk_id": "internationalization-027",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "Common use cases of localized date and time formatting are as follows:\n\n- Output the same date and time in another calendar system, such as the Islamic, Hebrew, or Chinese calendar.\n- Output the same real-world time (instant) but in another time zone.\n- Selectively output certain components of the date and time, such as only the year and month, and the specific representation of them (such as \"Thursday\" or \"Thu\").\n- Output the date according to locale-specific conventions, such as MM/DD/YYYY as in the U.S., DD/MM/YYYY as in the U.K., or YYYY/MM/DD as in Japan.\n- Output the time according to locale-specific conventions, such as 12-hour or 24-hour clock."
+  },
+  {
+    "chunk_id": "internationalization-028",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "To decide what the formatted string looks like, you first choose the calendar (which affects the year, month, week, and day calculation) and time zone (which affects the exact time as well as possibly the date). This is done using the aforementioned `calendar` option (or the `-ca-` extension key in the locale identifier), and the `timeZone` option."
+  },
+  {
+    "chunk_id": "internationalization-029",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "- `Date` objects represent a unique instant in the user's time zone and in the ISO 8601 calendar (as reported by methods like Date.prototype.getHours() and Date.prototype.getMonth()). They are converted to the given `calendar` and `timeZone` by preserving the instant, so the date and time components may change.\n- The various Temporal objects already have a calendar built-in, so the `calendar` option must be consistent with the calendar of the object—unless the date's calendar is `\"iso8601\"`, in which case it is converted to the requested `calendar`. These objects don't have a time zone, so they are directly displayed in the given `timeZone` without conversion.\n\nHere we demonstrate how the combination of `calendar` and `timeZone` configurations result in different representations of the same instant."
+  },
+  {
+    "chunk_id": "internationalization-030",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "Here we demonstrate how the combination of `calendar` and `timeZone` configurations result in different representations of the same instant.\n\n```js\n// Assume that the local time zone is UTC\nconst targetDate = new Date(2022, 0, 1); // 2022-01-01 midnight in the local time zone\nconst results = [];\n\nfor (const calendar of [\"gregory\", \"hebrew\"]) {\n  for (const timeZone of [\"America/New_York\", \"Asia/Tokyo\"]) {\n    const df = new Intl.DateTimeFormat(\"en-US\", {\n      calendar,\n      timeZone,\n      // More on these later\n      dateStyle: \"full\",\n      timeStyle: \"full\",\n    });\n    results.push({ calendar, timeZone, output: df.format(targetDate) });\n  }\n}\n\nconsole.table(results);\n```\n\nThe output looks like this:"
+  },
+  {
+    "chunk_id": "internationalization-031",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "The output looks like this:\n\n| calendar | timeZone | output |\n| --------- | ------------------ | --------------------------------------------------------------- |\n| 'gregory' | 'America/New_York' | 'Friday, December 31, 2021 at 7:00:00 PM Eastern Standard Time' |\n| 'gregory' | 'Asia/Tokyo' | 'Saturday, January 1, 2022 at 9:00:00 AM Japan Standard Time' |\n| 'hebrew' | 'America/New_York' | 'Friday, 27 Tevet 5782 at 7:00:00 PM Eastern Standard Time' |\n| 'hebrew' | 'Asia/Tokyo' | 'Saturday, 28 Tevet 5782 at 9:00:00 AM Japan Standard Time' |\n\nA date/time is comprised of the following components: `weekday`, `era`, `year`, `month`, `day`, `dayPeriod`, `hour`, `minute`, `second`, `fractionalSecondDigits`, and `timeZoneName`. Your next decision is what components to include in the output, and what forms they should take. You have two choices:"
+  },
+  {
+    "chunk_id": "internationalization-032",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "- You can manually configure each component, using options with the same name as the component. Only the components you specify will be included in the output, with the specified form.\n- You can use the shortcuts `dateStyle` and `timeStyle`, which are predefined sets of components. They expand to a set of component options depending on the locale.\n\nYou should pick one of these two methods, because they are mutually exclusive. Using both methods simultaneously will result in an error."
+  },
+  {
+    "chunk_id": "internationalization-033",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "You should pick one of these two methods, because they are mutually exclusive. Using both methods simultaneously will result in an error.\n\nUnderlyingly, after requesting a combination of components, the `DateTimeFormat` object looks for a \"template\" that matches the requested components, so it only needs to fill in the values one by one. Not every combination of components has a predefined template. `DateTimeFormat` has a `formatMatcher` option that decides how to negotiate, by making components longer or shorter than requested, or by omitting or adding components. It gets quite technical, so you should read the [`Intl.DateTimeFormat()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#date-time_component_options) reference to better understand how it handles this.\n\nHere, we demonstrate a few common ways to format the components:"
+  },
+  {
+    "chunk_id": "internationalization-034",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Date and time formatting",
+    "texto": "Here, we demonstrate a few common ways to format the components:\n\n```js\nconst df1 = new Intl.DateTimeFormat(\"en-US\", {\n  // Include all components (usually)\n  dateStyle: \"full\",\n  timeStyle: \"full\",\n});\n\nconst df2 = new Intl.DateTimeFormat(\"en-US\", {\n  // Display the calendar date\n  era: \"short\",\n  year: \"numeric\",\n  month: \"long\",\n  day: \"numeric\",\n});\n\nconst df3 = new Intl.DateTimeFormat(\"en-US\", {\n  // Display a time like on a digital clock\n  hour: \"2-digit\",\n  minute: \"2-digit\",\n  second: \"2-digit\",\n  timeZoneName: \"shortOffset\",\n});\n\nconst targetDate = new Date(2022, 0, 1, 12, 34, 56); // 2022-01-01 12:34:56 in the local time zone\nconsole.log(df1.format(targetDate));\n// Saturday, January 1, 2022 at 12:34:56 PM Coordinated Universal Time\n// January 1, 2022 AD\n// 12:34:56 PM GMT\n```"
+  },
+  {
+    "chunk_id": "internationalization-035",
     "documento": "internationalization",
     "seccion": "Formatting data > Date and time formatting",
     "texto": "There are other customization options. For example, you can use the `hourCycle` option to display the time in 12-hour or 24-hour and show midnight/noon as 12:00 or 0:00. You can also use the `numberingSystem` option to display any numbers in another numbering system.\n\nApart from `format()`, there's a second important method, formatRange(), which formats a range of dates or times. It takes two date-times of the same type, formats each one, joins them with a range separator (like the en-dash), and deduplicates the common parts.\n\n```js\nconst springBreak = {\n  start: new Date(2023, 2, 10),\n  end: new Date(2023, 2, 26),\n};\n\nconst df = new Intl.DateTimeFormat(\"en-US\", { dateStyle: \"long\" });\nconsole.log(df.formatRange(springBreak.start, springBreak.end));\n// March 10 – 26, 2023\n```"
   },
   {
-    "chunk_id": "internationalization-007",
+    "chunk_id": "internationalization-036",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "### Number formatting\n\nNumber formatting is done with the Intl.NumberFormat object. The `NumberFormat` object accepts inputs in the form of numbers, strings, or `BigInt` values. Passing a string or `BigInt` instead of a number allows you to format numbers that are too large or too small to be represented precisely as a JavaScript number.\n\nCommon use cases of localized number formatting are as follows:"
+  },
+  {
+    "chunk_id": "internationalization-037",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "Common use cases of localized number formatting are as follows:\n\n- Output the number in another numbering system (script), such as Chinese, Arabic, or Roman.\n- Output the number with locale-specific conventions, such as the decimal symbol (\".\" in English, but \",\" in many European cultures), or digit grouping (3 digits in English, but may be 4 or 2 in other cultures, and may use \",\", \" \", or \".\").\n- Output the number with exponential notation such as \"3.7 million\" or \"2 thousand\".\n- Output the number as a currency, applying specific currency symbols and rounding rules. For example, monetary values less than one cent in the U.S. or less than one yen in Japan may not be meaningful to display.\n- Output the number as a percentage, applying locale-specific conversion and formatting rules.\n- Output the number with units, such as \"meters\" or \"liters\", with translated unit names."
+  },
+  {
+    "chunk_id": "internationalization-038",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "To decide what the formatted string looks like, you first choose the numbering system (which affects the characters used for the digits). The purpose of a numbering system is already discussed in [locale information](#locale_information). Another option you need to decide is the `style`, which sets the context for what the number represents, and potentially affects other options' default values. It is one of `\"decimal\"`, `\"percent\"`, `\"currency\"`, or `\"unit\"`. If you want to format currencies, then you also need to provide the `currency` option. If you want to format units, then you also need to provide the `unit` option."
+  },
+  {
+    "chunk_id": "internationalization-039",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "```js\nconst results = [];\nfor (const options of [\n  { style: \"decimal\" }, // Format the number as a dimensionless decimal\n  { style: \"percent\" }, // Format the number as a percentage; it is multiplied by 100\n  { style: \"currency\", currency: \"USD\" }, // Format the number as a US dollar amount\n  { style: \"unit\", unit: \"meter\" }, // Format the number as a length in meters\n]) {\n  const nf = new Intl.NumberFormat(\"en-US\", options);\n  results.push({ style: options.style, output: nf.format(1234567.89) });\n}\nconsole.table(results);\n```\n\nThe output looks like:\n\n| style | output |\n| ---------- | ---------------- |\n| 'decimal' | '1,234,567.89' |\n| 'percent' | '123,456,789%' |\n| 'currency' | '$1,234,567.89' |\n| 'unit' | '1,234,567.89 m' |"
+  },
+  {
+    "chunk_id": "internationalization-040",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "The next group of options all specify what the numeric part should look like. First, you may want to represent extremely large values in a more readable way. You can set the `notation` option to `\"scientific\"` or `\"engineering\"`, which both use the `1.23e+6` notation. The difference is that the latter uses multiples of 3 for the exponent, keeping the [mantissa](https://en.wikipedia.org/wiki/Scientific_notation) (the part before the `e` symbol) between 1 and 1000, while the former can use any integer for the exponent, keeping the mantissa between 1 and 10. You can also set `notation` to `\"compact\"` to use a more human-readable notation."
+  },
+  {
+    "chunk_id": "internationalization-041",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "```js\nconst results = [];\nfor (const options of [\n  { notation: \"scientific\" },\n  { notation: \"engineering\" },\n  { notation: \"compact\", compactDisplay: \"short\" }, // \"short\" is default\n  { notation: \"compact\", compactDisplay: \"long\" },\n]) {\n  const nf = new Intl.NumberFormat(\"en-US\", options);\n  results.push({\n    notation: options.compactDisplay\n      ? `${options.notation}-${options.compactDisplay}`\n      : options.notation,\n    output: nf.format(12000),\n  });\n}\nconsole.table(results);\n```\n\nThe output looks like:\n\n| notation | output |\n| --------------- | ------------- |\n| 'scientific' | '1.2E4' |\n| 'engineering' | '12E3' |\n| 'compact-short' | '12K' |\n| 'compact-long' | '12 thousand' |\n\nThen, you may want to round the number (if you specified `notation`, then just the mantissa part), so you don't display a number that's too long. These are the digit options, which include:"
+  },
+  {
+    "chunk_id": "internationalization-042",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "- `minimumIntegerDigits`\n- `minimumFractionDigits`\n- `maximumFractionDigits`\n- `minimumSignificantDigits`\n- `maximumSignificantDigits`\n- `roundingPriority`\n- `roundingIncrement`\n- `roundingMode`\n\nThe exact interaction of these options is quite complex and not worth covering here. You should read the [digit options](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#digit_options) reference for more detail. Nevertheless, the general idea is straightforward: we first find the number of decimal places we want to keep, then we round excess decimal places off, either rounding down or up, depending on the value of the last digit."
+  },
+  {
+    "chunk_id": "internationalization-043",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "```js\nconst results = [];\nfor (const options of [\n  { minimumFractionDigits: 4, maximumFractionDigits: 4 },\n  { minimumSignificantDigits: 4, maximumSignificantDigits: 4 },\n  { minimumFractionDigits: 0, maximumFractionDigits: 0, roundingMode: \"floor\" },\n  {\n    minimumFractionDigits: 0,\n    maximumFractionDigits: 0,\n    roundingMode: \"floor\",\n    roundingIncrement: 10,\n  },\n]) {\n  const nf = new Intl.NumberFormat(\"en-US\", options);\n  results.push({\n    options,\n    output: nf.format(1234.56789),\n  });\n}\nconsole.table(results);\n```\n\nThe output looks like this:"
+  },
+  {
+    "chunk_id": "internationalization-044",
+    "documento": "internationalization",
+    "seccion": "Formatting data > Number formatting",
+    "texto": "The output looks like this:\n\n| options | output |\n| ------------------------------------------------------------------------------------------------------ | ------------ |\n| `{ minimumFractionDigits: 4, maximumFractionDigits: 4 }` | '1,234.5679' |\n| `{ minimumSignificantDigits: 4, maximumSignificantDigits: 4 }` | '1,235' |\n| `{ minimumFractionDigits: 0, maximumFractionDigits: 0, roundingMode: \"floor\" }` | '1,234' |\n| `{ minimumFractionDigits: 0, maximumFractionDigits: 0, roundingMode: \"floor\", roundingIncrement: 10 }` | '1,230' |\n\nThere are other customization options. For example, you can use the `useGrouping` and `signDisplay` options to customize whether and how to show the group separators (like \",\" in \"1,234,567.89\") and the sign. However, note that the characters used for the group separator, decimal point, and sign are locale-specific, so you can't customize them directly."
+  },
+  {
+    "chunk_id": "internationalization-045",
     "documento": "internationalization",
     "seccion": "Formatting data > Number formatting",
     "texto": "Apart from `format()`, there's a second important method, formatRange(), which formats a range of numbers. It takes two number representations, formats each one, joins them with a range separator (like the en-dash), and potentially deduplicates the common parts.\n\n```js\nconst heightRange = {\n  min: 1.63,\n  max: 1.95,\n};\n\nconst nf = new Intl.NumberFormat(\"en-US\", { style: \"unit\", unit: \"meter\" });\nconsole.log(nf.formatRange(heightRange.min, heightRange.max));\n// 1.63–1.95 m\n```"
   },
   {
-    "chunk_id": "internationalization-008",
+    "chunk_id": "internationalization-046",
+    "documento": "internationalization",
+    "seccion": "Formatting data > List formatting",
+    "texto": "### List formatting\n\nYou may already have written code that does this:\n\n```js example-bad\nconst fruits = [\"apple\", \"banana\", \"cherry\"];\nconsole.log(`I like ${fruits.join(\", \")}.`);\n// I like apple, banana, cherry.\n```\n\nThis code is not internationalized. In some languages, the list separator is not a comma. In _most_ languages (including English), you need a conjunction before the last item. But even just adding an \"and\" manually doesn't make it correct among all English speakers, because there's the debate of [Oxford commas](https://en.wikipedia.org/wiki/Serial_comma) in English: \"apple, banana, and cherry\" vs. \"apple, banana and cherry\".\n\nThe Intl.ListFormat object solves this problem. It takes an array of strings and joins them in a locale-specific way such that the result represents a conjunction (and), disjunction (or), or a list of units."
+  },
+  {
+    "chunk_id": "internationalization-047",
     "documento": "internationalization",
     "seccion": "Formatting data > List formatting",
     "texto": "```js\nconst fruits = [\"apple\", \"banana\", \"cherry\"];\nconst lf = new Intl.ListFormat(\"en-US\", { style: \"long\", type: \"conjunction\" });\nconsole.log(`I like ${lf.format(fruits)}.`);\n// I like apple, banana, and cherry.\n\nconst lf = new Intl.ListFormat(\"en-US\", { style: \"long\", type: \"disjunction\" });\nconsole.log(`I can give you ${lf.format(fruits)}.`);\n// I can give you apple, banana, or cherry.\n```\n\nCheck Intl.ListFormat() for more examples and options."
   },
   {
-    "chunk_id": "internationalization-009",
+    "chunk_id": "internationalization-048",
     "documento": "internationalization",
     "seccion": "Formatting data > Relative time formatting",
     "texto": "### Relative time formatting\n\nIntl.RelativeTimeFormat formats a time difference. The `RelativeTimeFormat` object takes relative times in the form of two arguments: a number (with any sign) and a time unit, such as `\"day\"`, `\"hour\"`, or `\"minute\"`.\n\nIt does several things at once:\n\n- It localizes and pluralizes the time unit, such as \"1 day\" vs. \"2 days\", like in number formatting.\n- It chooses the appropriate phrase for past and future times, such as \"in 1 day\" vs. \"1 day ago\".\n- It may select a special phrase for some time units, such as \"1 day ago\" vs. \"yesterday\".\n\n```js\nconst rtf = new Intl.RelativeTimeFormat(\"en-US\", { numeric: \"auto\" });\nconsole.log(rtf.format(1, \"day\")); // tomorrow\nconsole.log(rtf.format(2, \"day\")); // in 2 days\nconsole.log(rtf.format(-1, \"hour\")); // 1 hour ago\n```\n\nCheck Intl.RelativeTimeFormat() for more examples and options."
   },
   {
-    "chunk_id": "internationalization-010",
+    "chunk_id": "internationalization-049",
     "documento": "internationalization",
     "seccion": "Formatting data > Duration formatting",
     "texto": "### Duration formatting\n\nIntl.DurationFormat provides duration formatting, such as \"3 hours, 4 minutes, 5 seconds\". It is not a primitive operation with its own formatter: it uses Intl.NumberFormat and Intl.ListFormat internally to format each duration component, then joins them with a list separator. The `DurationFormat` object takes durations in the form of a Temporal.Duration object, or a plain object with the same properties.\n\nApart from customizing the numbering system, the duration formatting options decides whether or not to show each component, and how long they should be.\n\n```js\nconsole.log(\n  new Intl.DurationFormat(\"en-US\", {\n    style: \"long\",\n  }).format({ hours: 3, minutes: 4, seconds: 5 }),\n);\n// 3 hours, 4 minutes, and 5 seconds\n```\n\nCheck Intl.DurationFormat() for more examples and options."
   },
   {
-    "chunk_id": "internationalization-011",
+    "chunk_id": "internationalization-050",
+    "documento": "internationalization",
+    "seccion": "Collation",
+    "texto": "## Collation\n\nThe Intl.Collator object is useful for comparing and sorting strings. It takes two strings and returns a number indicating their relative order, in the same way as the `compareFn` argument of the Array.prototype.sort method.\n\nThere are many reasons why you should not use JavaScript operators like `===` or `>` to compare user-facing strings:"
+  },
+  {
+    "chunk_id": "internationalization-051",
+    "documento": "internationalization",
+    "seccion": "Collation",
+    "texto": "- Irrelevant orthographic variants: For example, in English, \"naïve\" and \"naive\" are just alternative spellings of the same word and should be treated as equal.\n- Ignoring case: Often, you want to ignore case when comparing strings. For example, \"apple\" and \"Apple\" should be treated as equal.\n- Unicode code point order doesn't make sense: Comparison operators like `>` compare by Unicode code point order, which is not the same as the order of characters in a dictionary. For example, \"ï\" comes after \"z\" in code point order, but you would want it to be ordered next to \"i\" in a dictionary.\n- Unicode normalization: The same character may have multiple representations in Unicode. For example, \"ñ\" can be represented as a single character or as \"n\" followed by a combining tilde. (See String.prototype.normalize().) These should be treated as equal.\n- Number comparison: Numbers in strings should be compared as numbers, not as strings. For example, you would want \"test-10\" to come after \"test-2\"."
+  },
+  {
+    "chunk_id": "internationalization-052",
+    "documento": "internationalization",
+    "seccion": "Collation",
+    "texto": "There are two distinct use cases for collation: **sorting** and **searching**. Sorting is when you have a list of strings and you want to order them according to some rule. Searching is when you have a list of strings and you want to find a string that matches a query. When searching, you should only pay attention to whether the comparison result is zero (equal) or not, not the sign of the result.\n\nThere are many different ways to sort, even within the same locale. For example, there are two different sort orders in German, _phonebook_ and _dictionary_. Phonebook sort emphasizes sound — as if \"ä\", \"ö\", and so on were expanded to \"ae\", \"oe\", and so on before sorting.\n\n```js\nconst names = [\"Hochberg\", \"Hönigswald\", \"Holzman\"];\n\nconst germanPhonebook = new Intl.Collator(\"de-DE-u-co-phonebk\");\n\n// as if sorting [\"Hochberg\", \"Hoenigswald\", \"Holzman\"]:\nconsole.log(names.sort(germanPhonebook.compare));\n// ['Hochberg', 'Hönigswald', 'Holzman']\n```"
+  },
+  {
+    "chunk_id": "internationalization-053",
     "documento": "internationalization",
     "seccion": "Collation",
     "texto": "Some German words conjugate with extra umlauts, so in dictionaries it's sensible to order ignoring umlauts (except when ordering words differing _only_ by umlauts: _schon_ before _schön_).\n\n```js\nconst germanDictionary = new Intl.Collator(\"de-DE-u-co-dict\");\n\n// as if sorting [\"Hochberg\", \"Honigswald\", \"Holzman\"]:\nconsole.log(names.sort(germanDictionary.compare).join(\", \"));\n// \"Hochberg, Holzman, Hönigswald\"\n```"
   },
   {
-    "chunk_id": "internationalization-012",
+    "chunk_id": "internationalization-054",
+    "documento": "internationalization",
+    "seccion": "Plural rules",
+    "texto": "## Plural rules\n\nThe Intl.PluralRules object is useful for selecting the correct plural form of a word. It doesn't automatically pluralize words for you (for example, you can't pass it \"apple\" and expect \"apples\" back), but it tells you which plural form to use based on a number. You may already be doing this:\n\n```js\nfunction formatMessage(n) {\n  return `You have ${n} ${n === 1 ? \"apple\" : \"apples\"}.`;\n}\n```\n\nBut this is hard to generalize across languages, especially those with many plural forms. You can see Intl.PluralRules for a general introduction to plural rules. Here, we just demonstrate a few common use cases."
+  },
+  {
+    "chunk_id": "internationalization-055",
     "documento": "internationalization",
     "seccion": "Plural rules",
     "texto": "```js\nconst prCard = new Intl.PluralRules(\"en-US\");\nconst prOrd = new Intl.PluralRules(\"en-US\", { type: \"ordinal\" });\n\nconst englishOrdinalSuffixes = {\n  one: \"st\",\n  two: \"nd\",\n  few: \"rd\",\n  other: \"th\",\n};\n\nconst catPlural = {\n  one: \"cat\",\n  other: \"cats\",\n};\n\nfunction formatMessage(n1, n2) {\n  return `The ${n1}${englishOrdinalSuffixes[prOrd.select(n1)]} U.S. president had ${n2} ${catPlural[prCard.select(n2)]}.`;\n}\n\nconsole.log(formatMessage(42, 1)); // The 42nd U.S. president had 1 cat.\nconsole.log(formatMessage(45, 0)); // The 45th U.S. president had 0 cats.\n```"
   },
   {
-    "chunk_id": "internationalization-013",
+    "chunk_id": "internationalization-056",
+    "documento": "internationalization",
+    "seccion": "Segmentation",
+    "texto": "## Segmentation\n\nThe Intl.Segmenter object is useful for breaking a string into segments. Without `Intl`, you are already able to split a string by [UTF-16 code units and Unicode code points](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#utf-16_characters_unicode_code_points_and_grapheme_clusters):\n\n```js\nconst str = \"🇺🇸🇨🇳🇷🇺🇬🇧🇫🇷\";\nconsole.log(str.split(\"\"));\n// Array(20) ['\\uD83C', '\\uDDFA', '\\uD83C', ...]\nconsole.log([...str]);\n// Array(10) ['🇺', '🇸', '🇨', '🇳', '🇷', '🇺', '🇬', '🇧', '🇫', '🇷']\n```"
+  },
+  {
+    "chunk_id": "internationalization-057",
+    "documento": "internationalization",
+    "seccion": "Segmentation",
+    "texto": "But as you can see, Unicode code points are not the same as what human users perceive as discrete characters. This often happens with emojis, where a single emoji can be represented by multiple code points. When the user interacts with text, a grapheme is the smallest unit of text they can manipulate, such as delete or select. The `Segmenter` object enables grapheme-level segmentation, which is useful for counting characters, measuring text width, and so on. It takes a string and returns an iterable [segments](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter/segment/Segments) object, each element of which has a `segment` property representing the text of the segment.\n\n```js\nconst segmenter = new Intl.Segmenter(\"en-US\", { granularity: \"grapheme\" });\nconsole.log([...segmenter.segment(\"🇺🇸🇨🇳🇷🇺🇬🇧🇫🇷\")].map((s) => s.segment));\n// ['🇺🇸', '🇨🇳', '🇷🇺', '🇬🇧', '🇫🇷']\n```"
+  },
+  {
+    "chunk_id": "internationalization-058",
+    "documento": "internationalization",
+    "seccion": "Segmentation",
+    "texto": "The segmenter can also do higher-level segmentation, including word-level and sentence-level splitting. These use cases are necessarily language-specific. For example, the following is a very poor implementation of word-counting:\n\n```js example-bad\nconst wordCount = (str) => str.split(/\\s+/).length;\nconsole.log(wordCount(\"Hello, world!\")); // 2\n```\n\nThere are several problems with this: not all languages use spaces to separate words, not all spaces are word-separating, and not all words are separated by spaces. To solve this, use `Segmenter` with `granularity: \"word\"`. The result is the input string, split into segments of words and non-words. If you are counting words, you should filter out the non-words by checking each segment's `isWordLike` property."
+  },
+  {
+    "chunk_id": "internationalization-059",
+    "documento": "internationalization",
+    "seccion": "Segmentation",
+    "texto": "```js\nconst segmenter = new Intl.Segmenter(\"en-US\", { granularity: \"word\" });\nconst str = \"It can even split non-space-separated words\";\nconsole.table([...segmenter.segment(str)]);\n// ┌─────────────┬───────┬────────────┐\n// │ segment │ index │ isWordLike │\n// ├─────────────┼───────┼────────────┤\n// │ 'It' │ 0 │ true │\n// │ ' ' │ 2 │ false │\n// │ 'can' │ 3 │ true │\n// │ ' ' │ 6 │ false │\n// │ 'even' │ 7 │ true │\n// │ ' ' │ 11 │ false │\n// │ 'split' │ 12 │ true │\n// │ ' ' │ 17 │ false │\n// │ 'non' │ 18 │ true │\n// │ '-' │ 21 │ false │\n// │ 'space' │ 22 │ true │\n// │ '-' │ 27 │ false │\n// │ 'separated' │ 28 │ true │\n// │ ' ' │ 37 │ false │\n// │ 'words' │ 38 │ true │\n// └─────────────┴───────┴────────────┘\n\nconsole.log(\n  [...segmenter.segment(str)].filter((s) => s.isWordLike).map((s) => s.segment),\n);\n// ['It', 'can', 'even', 'split', 'non', 'space', 'separated', 'words']\n```"
+  },
+  {
+    "chunk_id": "internationalization-060",
+    "documento": "internationalization",
+    "seccion": "Segmentation",
+    "texto": "Word segmentation works for character-based languages too. For example, in Chinese, several characters can represent a single word, but there's no space between them. The segmenter implements the same behavior as the browser's built-in word segmentation, triggered by double-clicking a word.\n\n```js\nconst segmenter = new Intl.Segmenter(\"zh-Hans\", { granularity: \"word\" });\nconsole.log([...segmenter.segment(\"我是这篇文档的作者\")].map((s) => s.segment));\n// ['我是', '这', '篇', '文', '档', '的', '作者']\n```\n\nSentence segmentation is similarly complex. For example, in English, there are many punctuation marks that could mark the end of a sentence (\".\", \"!\", \"?\", and so on).\n\n```js\nconst segmenter = new Intl.Segmenter(\"en-US\", { granularity: \"sentence\" });\nconsole.log(\n  [...segmenter.segment(\"I ate a sandwich. Then I went to bed.\")].map(\n    (s) => s.segment,\n  ),\n);\n// ['I ate a sandwich. ', 'Then I went to bed.']\n```"
+  },
+  {
+    "chunk_id": "internationalization-061",
     "documento": "internationalization",
     "seccion": "Segmentation",
     "texto": "Note that the segmenter doesn't remove any characters. It just splits the string into segments, each of which is a sentence. You can then remove the punctuation marks if you want. Also, the current implementation of the segmenter doesn't support sentence segmentation suppressions (preventing sentence breaks after periods like \"Mr.\" or \"Approx.\"), but there's ongoing work to support this."
   },
   {
-    "chunk_id": "internationalization-014",
+    "chunk_id": "internationalization-062",
+    "documento": "internationalization",
+    "seccion": "Display names",
+    "texto": "## Display names\n\nAfter introducing so many options and behaviors, you may wonder how to present them to the user. `Intl` comes with two useful APIs for building user interfaces: Intl.supportedValuesOf() and Intl.DisplayNames.\n\nThe Intl.supportedValuesOf() function returns an array of supported values for a given option. For example, you can use it to populate a dropdown list of supported calendars, from which users can select to display dates.\n\n```js\nconst supportedCal = Intl.supportedValuesOf(\"calendar\");\nconsole.log(supportedCal);\n// ['buddhist', 'chinese', 'coptic', 'dangi', ...]\n```"
+  },
+  {
+    "chunk_id": "internationalization-063",
+    "documento": "internationalization",
+    "seccion": "Display names",
+    "texto": "```js\nconst supportedCal = Intl.supportedValuesOf(\"calendar\");\nconsole.log(supportedCal);\n// ['buddhist', 'chinese', 'coptic', 'dangi', ...]\n```\n\nBut often, these identifiers are not user-friendly. For example, you may want to show the calendars in the user's language, or unabbreviate them. The Intl.DisplayNames object is useful for this. It's like a formatter, but it's not template-based. Instead, it is a direct mapping from language-agnostic identifiers to localized names. It supports formatting languages, regions, scripts (the three subfields of a BCP 47 language tag), currency, calendar, and date-time fields.\n\nTry the demo below:\n\n```html live-sample___display_names\n<select id=\"lang\"></select>\n<select id=\"calendar\"></select>\n<output id=\"output\"></output>\n```\n\n```css hidden live-sample___display_names\noutput {\n  display: block;\n  margin: 1em;\n  font-size: x-large;\n}\n\nrt {\n  font-weight: bold;\n}\n\nruby {\n  border-bottom: 1px dotted;\n  ruby-position: under;\n  ruby-align: center;\n}\n```"
+  },
+  {
+    "chunk_id": "internationalization-064",
+    "documento": "internationalization",
+    "seccion": "Display names",
+    "texto": "```js live-sample___display_names\nconst langSelect = document.getElementById(\"lang\");\nconst calSelect = document.getElementById(\"calendar\");\nconst fieldset = document.querySelector(\"fieldset\");\nconst output = document.getElementById(\"output\");\n\n// A few examples\nconst langs = [\n  \"en-US\",\n  \"zh-Hans-CN\",\n  \"ja-JP\",\n  \"ar-EG\",\n  \"ru-RU\",\n  \"es-ES\",\n  \"fr-FR\",\n  \"de-DE\",\n  \"hi-IN\",\n  \"pt-BR\",\n  \"bn-BD\",\n  \"he-IL\",\n];\nconst calendars = Intl.supportedValuesOf(\"calendar\");\n\nfor (const lang of langs) {\n  const option = document.createElement(\"option\");\n  option.value = lang;\n  option.textContent = new Intl.DisplayNames(lang, { type: \"language\" }).of(\n    lang,\n  );\n  langSelect.appendChild(option);\n}\n\nfunction renderCalSelect() {\n  const lang = langSelect.value;\n  calSelect.innerHTML = \"\";\n  const dn = new Intl.DisplayNames(lang, { type: \"calendar\" });\n  const preferredCalendars = new Intl.Locale(lang).getCalendars?.() ?? [\n    \"gregory\",\n  ];\n  for (const cal of [\n    ...preferredCalendars,"
+  },
+  {
+    "chunk_id": "internationalization-065",
+    "documento": "internationalization",
+    "seccion": "Display names",
+    "texto": "    ...calendars.filter((c) => !preferredCalendars.includes(c)),\n  ]) {\n    const option = document.createElement(\"option\");\n    option.value = cal;\n    option.textContent = dn.of(cal);\n    calSelect.appendChild(option);\n  }\n}\n\nfunction renderFieldInputs() {\n  const lang = langSelect.value;\n  fieldset.querySelectorAll(\"label\").forEach((label) => label.remove());\n  const dn = new Intl.DisplayNames(lang, { type: \"dateTimeField\" });\n  for (const field of fields) {\n    const label = document.createElement(\"label\");\n    label.textContent = dn.of(field);\n    const input = document.createElement(\"input\");\n    input.type = \"checkbox\";\n    input.value = field;\n    label.appendChild(input);\n    fieldset.appendChild(label);\n  }\n}\n\nfunction renderTime() {\n  const lang = langSelect.value;\n  const cal = calSelect.value;\n  const df = new Intl.DateTimeFormat(lang, {\n    calendar: cal,\n    dateStyle: \"full\",\n    timeStyle: \"full\",\n  });\n  const now = new Date();"
+  },
+  {
+    "chunk_id": "internationalization-066",
+    "documento": "internationalization",
+    "seccion": "Display names",
+    "texto": "  const dn = new Intl.DisplayNames(lang, { type: \"dateTimeField\" });\n  output.innerHTML = \"\";\n  for (const component of df.formatToParts(now)) {\n    const text = document.createElement(\"span\");\n    text.textContent = component.value;\n    if (\n      ![\n        \"era\",\n        \"year\",\n        \"quarter\",\n        \"month\",\n        \"weekOfYear\",\n        \"weekday\",\n        \"day\",\n        \"dayPeriod\",\n        \"hour\",\n        \"minute\",\n        \"second\",\n        \"timeZoneName\",\n      ].includes(component.type)\n    ) {\n      output.appendChild(text);\n      continue;\n    }\n    const title = dn.of(component.type);\n    const field = document.createElement(\"ruby\");\n    field.appendChild(text);\n    const rt = document.createElement(\"rt\");\n    rt.textContent = title;\n    field.appendChild(rt);\n    output.appendChild(field);\n  }\n}\n\nrenderCalSelect();\nrenderTime();\nlangSelect.addEventListener(\"change\", renderCalSelect);\nlangSelect.addEventListener(\"change\", renderTime);"
+  },
+  {
+    "chunk_id": "internationalization-067",
     "documento": "internationalization",
     "seccion": "Display names",
     "texto": "calSelect.addEventListener(\"change\", renderTime);\nsetInterval(renderTime, 500);\n```"
