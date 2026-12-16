@@ -9,166 +9,46 @@
     "chunk_id": "closures-001",
     "documento": "closures",
     "seccion": "Lexical scoping",
-    "texto": "## Lexical scoping\n\nConsider the following example code:\n\n```js\nfunction init() {\n  var name = \"Mozilla\"; // name is a local variable created by init\n  function displayName() {\n    // displayName() is the inner function, that forms a closure\n    console.log(name); // use variable declared in the parent function\n  }\n  displayName();\n}\ninit();\n```\n\n`init()` creates a local variable called `name` and a function called `displayName()`. The `displayName()` function is an inner function that is defined inside `init()` and is available only within the body of the `init()` function. Note that the `displayName()` function has no local variables of its own. However, since inner functions have access to the variables of outer scopes, `displayName()` can access the variable `name` declared in the parent function, `init()`."
-  },
-  {
-    "chunk_id": "closures-002",
-    "documento": "closures",
-    "seccion": "Lexical scoping",
     "texto": "If you run this code in your console, you can see that the `console.log()` statement within the `displayName()` function successfully displays the value of the `name` variable, which is declared in its parent function. This is an example of _lexical scoping_, which describes how a parser resolves variable names when functions are nested. The word _lexical_ refers to the fact that lexical scoping uses the location where a variable is declared within the source code to determine where that variable is available. Nested functions have access to variables declared in their outer scope."
   },
   {
-    "chunk_id": "closures-003",
-    "documento": "closures",
-    "seccion": "Lexical scoping > Scoping with let and const",
-    "texto": "### Scoping with let and const\n\nTraditionally (before ES6), JavaScript variables only had two kinds of scopes: _function scope_ and _global scope_. Variables declared with `var` are either function-scoped or global-scoped, depending on whether they are declared within a function or outside a function. This can be tricky, because blocks with curly braces do not create scopes:\n\n```js\nif (Math.random() > 0.5) {\n  var x = 1;\n} else {\n  var x = 2;\n}\nconsole.log(x);\n```\n\nFor people from other languages (e.g., C, Java) where blocks create scopes, the above code should throw an error on the `console.log` line, because we are outside the scope of `x` in either block. However, because blocks don't create scopes for `var`, the `var` statements here actually create a global variable. There is also [a practical example](#creating_closures_in_loops_a_common_mistake) introduced below that illustrates how this can cause actual bugs when combined with closures."
-  },
-  {
-    "chunk_id": "closures-004",
+    "chunk_id": "closures-002",
     "documento": "closures",
     "seccion": "Lexical scoping > Scoping with let and const",
     "texto": "In ES6, JavaScript introduced the `let` and `const` declarations, which, among other things like [temporal dead zones](/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz), allow you to create block-scoped variables.\n\n```js\nif (Math.random() > 0.5) {\n  const x = 1;\n} else {\n  const x = 2;\n}\nconsole.log(x); // ReferenceError: x is not defined\n```\n\nIn essence, blocks are finally treated as scopes in ES6, but only if you declare variables with `let` or `const`. In addition, ES6 introduced [modules](/en-US/docs/Web/JavaScript/Guide/Modules), which introduced another kind of scope. Closures are able to capture variables in all these scopes, which we will introduce later."
   },
   {
-    "chunk_id": "closures-005",
-    "documento": "closures",
-    "seccion": "Closure",
-    "texto": "## Closure\n\nConsider the following code example:\n\n```js\nfunction makeFunc() {\n  const name = \"Mozilla\";\n  function displayName() {\n    console.log(name);\n  }\n  return displayName;\n}\n\nconst myFunc = makeFunc();\nmyFunc();\n```\n\nRunning this code has exactly the same effect as the previous example of the `init()` function above. What's different (and interesting) is that the `displayName()` inner function is returned from the outer function _before being executed_.\n\nAt first glance, it might seem unintuitive that this code still works. In some programming languages, the local variables within a function exist for just the duration of that function's execution. Once `makeFunc()` finishes executing, you might expect that the `name` variable would no longer be accessible. However, because the code still works, this is obviously not the case in JavaScript."
-  },
-  {
-    "chunk_id": "closures-006",
-    "documento": "closures",
-    "seccion": "Closure",
-    "texto": "The reason is that functions in JavaScript form closures. A _closure_ is the combination of a function and the lexical environment within which that function was declared. This environment consists of any variables that were in-scope at the time the closure was created. In this case, `myFunc` is a reference to the instance of the function `displayName` that is created when `makeFunc` is run. The instance of `displayName` maintains a reference to its lexical environment, within which the variable `name` exists. For this reason, when `myFunc` is invoked, the variable `name` remains available for use, and \"Mozilla\" is passed to `console.log`.\n\nHere's a slightly more interesting example—a `makeAdder` function:\n\n```js\nfunction makeAdder(x) {\n  return function (y) {\n    return x + y;\n  };\n}\n\nconst add5 = makeAdder(5);\nconst add10 = makeAdder(10);\n\nconsole.log(add5(2)); // 7\nconsole.log(add10(2)); // 12\n```"
-  },
-  {
-    "chunk_id": "closures-007",
+    "chunk_id": "closures-003",
     "documento": "closures",
     "seccion": "Closure",
     "texto": "In this example, we have defined a function `makeAdder(x)`, that takes a single argument `x`, and returns a new function. The function it returns takes a single argument `y`, and returns the sum of `x` and `y`.\n\nIn essence, `makeAdder` is a function factory. It creates functions that can add a specific value to their argument. In the above example, the function factory creates two new functions—one that adds five to its argument, and one that adds 10.\n\n`add5` and `add10` both form closures. They share the same function body definition, but store different lexical environments. In `add5`'s lexical environment, `x` is 5, while in the lexical environment for `add10`, `x` is 10."
   },
   {
-    "chunk_id": "closures-008",
-    "documento": "closures",
-    "seccion": "Practical closures",
-    "texto": "## Practical closures\n\nClosures are useful because they let you associate data (the lexical environment) with a function that operates on that data. This has obvious parallels to object-oriented programming, where objects allow you to associate data (the object's properties) with one or more methods.\n\nConsequently, you can use a closure anywhere that you might normally use an object with only a single method.\n\nSituations where you might want to do this are particularly common on the web. Much of the code written in front-end JavaScript is event-based. You define some behavior, and then attach it to an event that is triggered by the user (such as a click or a keypress). The code is attached as a callback (a single function that is executed in response to the event)."
-  },
-  {
-    "chunk_id": "closures-009",
-    "documento": "closures",
-    "seccion": "Practical closures",
-    "texto": "For instance, suppose we want to add buttons to a page to adjust the text size. One way of doing this is to specify the font-size of the `body` element (in pixels), and then set the size of the other elements on the page (such as headers) using the relative `em` unit:\n\n```css\nbody {\n  font-family: \"Helvetica\", \"Arial\", sans-serif;\n  font-size: 12px;\n}\n\nh1 {\n  font-size: 1.5em;\n}\n\nh2 {\n  font-size: 1.2em;\n}\n```\n\nSuch interactive text size buttons can change the `font-size` property of the `body` element, and the adjustments are picked up by other elements on the page thanks to the relative units.\n\nHere's the JavaScript:\n\n```js\nfunction makeSizer(size) {\n  return () => {\n    document.body.style.fontSize = `${size}px`;\n  };\n}\n\nconst size12 = makeSizer(12);\nconst size14 = makeSizer(14);\nconst size16 = makeSizer(16);\n```"
-  },
-  {
-    "chunk_id": "closures-010",
+    "chunk_id": "closures-004",
     "documento": "closures",
     "seccion": "Practical closures",
     "texto": "`size12`, `size14`, and `size16` are now functions that resize the body text to 12, 14, and 16 pixels, respectively. You can attach them to buttons as demonstrated in the following code example.\n\n```js\ndocument.getElementById(\"size-12\").onclick = size12;\ndocument.getElementById(\"size-14\").onclick = size14;\ndocument.getElementById(\"size-16\").onclick = size16;\n```\n\n```html\n<button id=\"size-12\">12</button>\n<button id=\"size-14\">14</button>\n<button id=\"size-16\">16</button>\n<p>This is some text that will change size when you click the buttons above.</p>\n```"
   },
   {
-    "chunk_id": "closures-011",
-    "documento": "closures",
-    "seccion": "Emulating private methods with closures",
-    "texto": "## Emulating private methods with closures\n\nLanguages such as Java allow you to declare methods as private, meaning that they can be called only by other methods in the same class.\n\nJavaScript, prior to [classes](/en-US/docs/Web/JavaScript/Reference/Classes), didn't have a native way of declaring [private methods](/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements#private_methods), but it was possible to emulate private methods using closures. Private methods aren't just useful for restricting access to code. They also provide a powerful way of managing your global namespace.\n\nThe following code illustrates how to use closures to define public functions that can access private functions and variables. Note that these closures follow the [Module Design Pattern](https://www.google.com/search?q=javascript+module+pattern)."
-  },
-  {
-    "chunk_id": "closures-012",
-    "documento": "closures",
-    "seccion": "Emulating private methods with closures",
-    "texto": "```js\nconst counter = (function () {\n  let privateCounter = 0;\n  function changeBy(val) {\n    privateCounter += val;\n  }\n\n  return {\n    increment() {\n      changeBy(1);\n    },\n\n    decrement() {\n      changeBy(-1);\n    },\n\n    value() {\n      return privateCounter;\n    },\n  };\n})();\n\nconsole.log(counter.value()); // 0.\n\ncounter.increment();\ncounter.increment();\nconsole.log(counter.value()); // 2.\n\ncounter.decrement();\nconsole.log(counter.value()); // 1.\n```\n\nIn previous examples, each closure had its own lexical environment. Here though, there is a single lexical environment that is shared by the three functions: `counter.increment`, `counter.decrement`, and `counter.value`."
-  },
-  {
-    "chunk_id": "closures-013",
-    "documento": "closures",
-    "seccion": "Emulating private methods with closures",
-    "texto": "The shared lexical environment is created in the body of an anonymous function, _which is executed as soon as it has been defined_ (also known as an [IIFE](/en-US/docs/Glossary/IIFE)). The lexical environment contains two private items: a variable called `privateCounter`, and a function called `changeBy`. You can't access either of these private members from outside the anonymous function. Instead, you indirectly access them using the three public functions that are returned from the anonymous wrapper.\n\nThose three public functions form closures that share the same lexical environment. Thanks to JavaScript's lexical scoping, they each have access to the `privateCounter` variable and the `changeBy` function."
-  },
-  {
-    "chunk_id": "closures-014",
-    "documento": "closures",
-    "seccion": "Emulating private methods with closures",
-    "texto": "```js\nfunction makeCounter() {\n  let privateCounter = 0;\n  function changeBy(val) {\n    privateCounter += val;\n  }\n  return {\n    increment() {\n      changeBy(1);\n    },\n\n    decrement() {\n      changeBy(-1);\n    },\n\n    value() {\n      return privateCounter;\n    },\n  };\n}\n\nconst counter1 = makeCounter();\nconst counter2 = makeCounter();\n\nconsole.log(counter1.value()); // 0.\n\ncounter1.increment();\ncounter1.increment();\nconsole.log(counter1.value()); // 2.\n\ncounter1.decrement();\nconsole.log(counter1.value()); // 1.\nconsole.log(counter2.value()); // 0.\n```\n\nNotice how the two counters maintain their independence from one another. Each closure references a different version of the `privateCounter` variable through its own closure. Each time one of the counters is called, its lexical environment changes by changing the value of this variable. Changes to the variable value in one closure don't affect the value in the other closure."
-  },
-  {
-    "chunk_id": "closures-015",
+    "chunk_id": "closures-005",
     "documento": "closures",
     "seccion": "Emulating private methods with closures",
     "texto": "> [!NOTE]\n> Using closures in this way provides benefits that are normally associated with object-oriented programming. In particular, _data hiding_ and _encapsulation_."
   },
   {
-    "chunk_id": "closures-016",
-    "documento": "closures",
-    "seccion": "Closure scope chain",
-    "texto": "## Closure scope chain\n\nA nested function's access to the outer function's scope includes the enclosing scope of the outer function—effectively creating a chain of function scopes. To demonstrate, consider the following example code.\n\n```js\n// global scope\nconst e = 10;\nfunction sum(a) {\n  return function (b) {\n    return function (c) {\n      // outer functions scope\n      return function (d) {\n        // local scope\n        return a + b + c + d + e;\n      };\n    };\n  };\n}\n\nconsole.log(sum(1)(2)(3)(4)); // 20\n```\n\nYou can also write without anonymous functions:\n\n```js\n// global scope\nconst e = 10;\nfunction sum(a) {\n  return function sum2(b) {\n    return function sum3(c) {\n      // outer functions scope\n      return function sum4(d) {\n        // local scope\n        return a + b + c + d + e;\n      };\n    };\n  };\n}\n\nconst sum2 = sum(1);\nconst sum3 = sum2(2);\nconst sum4 = sum3(3);\nconst result = sum4(4);\nconsole.log(result); // 20\n```"
-  },
-  {
-    "chunk_id": "closures-017",
-    "documento": "closures",
-    "seccion": "Closure scope chain",
-    "texto": "In the example above, there's a series of nested functions, all of which have access to the outer functions' scope. In this context, we can say that closures have access to _all_ outer scopes.\n\nClosures can capture variables in block scopes and module scopes as well. For example, the following creates a closure over the block-scoped variable `y`:\n\n```js\nfunction outer() {\n  let getY;\n  {\n    const y = 6;\n    getY = () => y;\n  }\n  console.log(typeof y); // undefined\n  console.log(getY()); // 6\n}\n\nouter();\n```\n\nClosures over modules can be more interesting.\n\n```js\n// myModule.js\nlet x = 5;\nexport const getX = () => x;\nexport const setX = (val) => {\n  x = val;\n};\n```\n\nHere, the module exports a pair of getter-setter functions, which close over the module-scoped variable `x`. Even when `x` is not directly accessible from other modules, it can be read and written with the functions."
-  },
-  {
-    "chunk_id": "closures-018",
+    "chunk_id": "closures-006",
     "documento": "closures",
     "seccion": "Closure scope chain",
     "texto": "```js\nimport { getX, setX } from \"./myModule.js\";\n\nconsole.log(getX()); // 5\nsetX(6);\nconsole.log(getX()); // 6\n```\n\nClosures can close over imported values as well, which are regarded as _live bindings_, because when the original value changes, the imported one changes accordingly.\n\n```js\n// myModule.js\nexport let x = 1;\nexport const setX = (val) => {\n  x = val;\n};\n```\n\n```js\n// closureCreator.js\nimport { x } from \"./myModule.js\";\n\nexport const getX = () => x; // Close over an imported live binding\n```\n\n```js\nimport { getX } from \"./closureCreator.js\";\nimport { setX } from \"./myModule.js\";\n\nconsole.log(getX()); // 1\nsetX(2);\nconsole.log(getX()); // 2\n```"
   },
   {
-    "chunk_id": "closures-019",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "## Creating closures in loops: A common mistake\n\nPrior to the introduction of the [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let) keyword, a common problem with closures occurred when you created them inside a loop. To demonstrate, consider the following example code.\n\n```html live-sample___closures_bad\n<p id=\"help\">Helpful notes will appear here</p>\n<p>Email: <input type=\"text\" id=\"email\" name=\"email\" /></p>\n<p>Name: <input type=\"text\" id=\"name\" name=\"name\" /></p>\n<p>Age: <input type=\"text\" id=\"age\" name=\"age\" /></p>\n```"
-  },
-  {
-    "chunk_id": "closures-020",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "```js example-bad live-sample___closures_bad\nfunction showHelp(help) {\n  document.getElementById(\"help\").textContent = help;\n}\n\nfunction setupHelp() {\n  var helpText = [\n    { id: \"email\", help: \"Your email address\" },\n    { id: \"name\", help: \"Your full name\" },\n    { id: \"age\", help: \"Your age (you must be over 16)\" },\n  ];\n\n  for (var i = 0; i < helpText.length; i++) {\n    // Culprit is the use of `var` on this line\n    var item = helpText[i];\n    document.getElementById(item.id).onfocus = function () {\n      showHelp(item.help);\n    };\n  }\n}\n\nsetupHelp();\n```\n\nThe `helpText` array defines three helpful hints, each associated with the ID of an input field in the document. The loop cycles through these definitions, hooking up an `onfocus` event to each one that shows the associated help method.\n\nIf you try this code out, you'll see that it doesn't work as expected. No matter what field you focus on, the message about your age will be displayed."
-  },
-  {
-    "chunk_id": "closures-021",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "The reason for this is that the functions assigned to `onfocus` form closures; they consist of the function definition and the captured environment from the `setupHelp` function's scope. Three closures have been created by the loop, but each one shares the same single lexical environment, which has a variable with changing values (`item`). This is because the variable `item` is declared with `var` and thus has function scope due to hoisting. The value of `item.help` is determined when the `onfocus` callbacks are executed. Because the loop has already run its course by that time, the `item` variable object (shared by all three closures) has been left pointing to the last entry in the `helpText` list.\n\nOne solution in this case is to use more closures: in particular, to use a function factory as described earlier:"
-  },
-  {
-    "chunk_id": "closures-022",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "One solution in this case is to use more closures: in particular, to use a function factory as described earlier:\n\n```html hidden live-sample___closures_factory\n<p id=\"help\">Helpful notes will appear here</p>\n<p>Email: <input type=\"text\" id=\"email\" name=\"email\" /></p>\n<p>Name: <input type=\"text\" id=\"name\" name=\"name\" /></p>\n<p>Age: <input type=\"text\" id=\"age\" name=\"age\" /></p>\n```\n\n```js live-sample___closures_factory\nfunction showHelp(help) {\n  document.getElementById(\"help\").textContent = help;\n}\n\nfunction makeHelpCallback(help) {\n  return function () {\n    showHelp(help);\n  };\n}\n\nfunction setupHelp() {\n  var helpText = [\n    { id: \"email\", help: \"Your email address\" },\n    { id: \"name\", help: \"Your full name\" },\n    { id: \"age\", help: \"Your age (you must be over 16)\" },\n  ];\n\n  for (var i = 0; i < helpText.length; i++) {\n    var item = helpText[i];\n    document.getElementById(item.id).onfocus = makeHelpCallback(item.help);\n  }\n}\n\nsetupHelp();\n```"
-  },
-  {
-    "chunk_id": "closures-023",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "This works as expected. Rather than the callbacks all sharing a single lexical environment, the `makeHelpCallback` function creates _a new lexical environment_ for each callback, in which `help` refers to the corresponding string from the `helpText` array.\n\nOne other way to write the above using anonymous closures is:\n\n```js\nfunction showHelp(help) {\n  document.getElementById(\"help\").textContent = help;\n}\n\nfunction setupHelp() {\n  var helpText = [\n    { id: \"email\", help: \"Your email address\" },\n    { id: \"name\", help: \"Your full name\" },\n    { id: \"age\", help: \"Your age (you must be over 16)\" },\n  ];\n\n  for (var i = 0; i < helpText.length; i++) {\n    (function () {\n      var item = helpText[i];\n      document.getElementById(item.id).onfocus = function () {\n        showHelp(item.help);\n      };\n    })(); // Immediate event listener attachment with the current value of item (preserved until iteration).\n  }\n}\n\nsetupHelp();\n```"
-  },
-  {
-    "chunk_id": "closures-024",
-    "documento": "closures",
-    "seccion": "Creating closures in loops: A common mistake",
-    "texto": "If you don't want to use more closures, you can use the [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let) or [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const) keyword:\n\n```js\nfunction showHelp(help) {\n  document.getElementById(\"help\").textContent = help;\n}\n\nfunction setupHelp() {\n  const helpText = [\n    { id: \"email\", help: \"Your email address\" },\n    { id: \"name\", help: \"Your full name\" },\n    { id: \"age\", help: \"Your age (you must be over 16)\" },\n  ];\n\n  for (let i = 0; i < helpText.length; i++) {\n    const item = helpText[i];\n    document.getElementById(item.id).onfocus = () => {\n      showHelp(item.help);\n    };\n  }\n}\n\nsetupHelp();\n```\n\nThis example uses `const` instead of `var`, so every closure binds the block-scoped variable, meaning that no additional closures are required."
-  },
-  {
-    "chunk_id": "closures-025",
+    "chunk_id": "closures-007",
     "documento": "closures",
     "seccion": "Creating closures in loops: A common mistake",
     "texto": "This example uses `const` instead of `var`, so every closure binds the block-scoped variable, meaning that no additional closures are required.\n\nIf you are writing modern JavaScript anyway, you can consider more alternatives to the plain `for` loop, such as using for...of loop and declaring `item` as `let` or `const`, or using the forEach() method, which both avoid the closure problem.\n\n```js\nfor (const item of helpText) {\n  document.getElementById(item.id).onfocus = () => {\n    document.getElementById(\"help\").textContent = item.help;\n  };\n}\n\nhelpText.forEach((item) => {\n  document.getElementById(item.id).onfocus = () => {\n    showHelp(item.help);\n  };\n});\n```"
   },
   {
-    "chunk_id": "closures-026",
-    "documento": "closures",
-    "seccion": "Performance considerations",
-    "texto": "## Performance considerations\n\nAs mentioned previously, each function instance manages its own scope and closure. Therefore, it is unwise to unnecessarily create functions within other functions if closures are not needed for a particular task, as it will negatively affect script performance both in terms of processing speed and memory consumption.\n\nFor instance, when creating a new object/class, methods should normally be associated to the object's prototype rather than defined into the object constructor. The reason is that whenever the constructor is called, the methods would get reassigned (that is, for every object creation).\n\nConsider the following case:\n\n```js\nfunction MyObject(name, message) {\n  this.name = name.toString();\n  this.message = message.toString();\n  this.getName = function () {\n    return this.name;\n  };\n\n  this.getMessage = function () {\n    return this.message;\n  };\n}\n```"
-  },
-  {
-    "chunk_id": "closures-027",
-    "documento": "closures",
-    "seccion": "Performance considerations",
-    "texto": "Because the previous code does not take advantage of the benefits of using closures in this particular instance, we could instead rewrite it to avoid using closures as follows:\n\n```js\nfunction MyObject(name, message) {\n  this.name = name.toString();\n  this.message = message.toString();\n}\nMyObject.prototype = {\n  getName() {\n    return this.name;\n  },\n  getMessage() {\n    return this.message;\n  },\n};\n```\n\nHowever, redefining the prototype is not recommended. The following example instead appends to the existing prototype:\n\n```js\nfunction MyObject(name, message) {\n  this.name = name.toString();\n  this.message = message.toString();\n}\nMyObject.prototype.getName = function () {\n  return this.name;\n};\nMyObject.prototype.getMessage = function () {\n  return this.message;\n};\n```"
-  },
-  {
-    "chunk_id": "closures-028",
+    "chunk_id": "closures-008",
     "documento": "closures",
     "seccion": "Performance considerations",
     "texto": "In the two previous examples, the inherited prototype can be shared by all objects and the method definitions need not occur at every object creation. See [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) for more."

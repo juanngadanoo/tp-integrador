@@ -15,172 +15,82 @@
     "chunk_id": "working_with_objects-002",
     "documento": "working_with_objects",
     "seccion": "Creating new objects > Using object initializers",
-    "texto": "### Using object initializers\n\nObject initializers are also called _object literals_. \"Object initializer\" is consistent with the terminology used by C++.\n\nThe syntax for an object using an object initializer is:\n\n```js\nconst obj = {\n  property1: value1, // property name may be an identifier\n  2: value2, // or a number\n  \"property n\": value3, // or a string\n};\n```\n\nEach property name before the colon is either an identifier, a number literal, or a string literal, and each `valueN` is an expression whose value is assigned to the property name. The property name can also be an expression; computed keys need to be wrapped in square brackets. The [object initializer](/en-US/docs/Web/JavaScript/Reference/Operators/Object_initializer) reference contains a more detailed explanation of the syntax."
-  },
-  {
-    "chunk_id": "working_with_objects-003",
-    "documento": "working_with_objects",
-    "seccion": "Creating new objects > Using object initializers",
-    "texto": "In this example, the newly created object is assigned to a variable `obj` — this is optional. If you do not need to refer to this object elsewhere, you do not need to assign it to a variable. (Note that you may need to wrap the object literal in parentheses if the object appears where a statement is expected, so as not to have the literal be confused with a block statement.)\n\nObject initializers are expressions, and each object initializer results in a new object being created whenever the statement in which it appears is executed. Identical object initializers create distinct objects that do not compare to each other as equal.\n\nThe following statement creates an object and assigns it to the variable `x` if and only if the expression `cond` is true:\n\n```js\nlet x;\nif (cond) {\n  x = { greeting: \"hi there\" };\n}\n```\n\nThe following example creates `myHonda` with three properties. Note that the `engine` property is also an object with its own properties."
-  },
-  {
-    "chunk_id": "working_with_objects-004",
-    "documento": "working_with_objects",
-    "seccion": "Creating new objects > Using object initializers",
     "texto": "The following example creates `myHonda` with three properties. Note that the `engine` property is also an object with its own properties.\n\n```js\nconst myHonda = {\n  color: \"red\",\n  wheels: 4,\n  engine: { cylinders: 4, size: 2.2 },\n};\n```\n\nObjects created with initializers are called _plain objects_, because they are instances of Object, but not any other object type. Some object types have special initializer syntaxes — for example, [array initializers](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#array_literals) and [regex literals](/en-US/docs/Web/JavaScript/Guide/Regular_expressions#creating_a_regular_expression)."
   },
   {
-    "chunk_id": "working_with_objects-005",
-    "documento": "working_with_objects",
-    "seccion": "Creating new objects > Using a constructor function",
-    "texto": "### Using a constructor function\n\nAlternatively, you can create an object with these two steps:\n\n1. Define the object type by writing a constructor function. There is a strong convention, with good reason, to use a capital initial letter.\n2. Create an instance of the object with [`new`](/en-US/docs/Web/JavaScript/Reference/Operators/new).\n\nTo define an object type, create a function for the object type that specifies its name, properties, and methods. For example, suppose you want to create an object type for cars. You want this type of object to be called `Car`, and you want it to have properties for make, model, and year. To do this, you would write the following function:\n\n```js\nfunction Car(make, model, year) {\n  this.make = make;\n  this.model = model;\n  this.year = year;\n}\n```\n\nNotice the use of `this` to assign values to the object's properties based on the values passed to the function.\n\nNow you can create an object called `myCar` as follows:"
-  },
-  {
-    "chunk_id": "working_with_objects-006",
-    "documento": "working_with_objects",
-    "seccion": "Creating new objects > Using a constructor function",
-    "texto": "Now you can create an object called `myCar` as follows:\n\n```js\nconst myCar = new Car(\"Eagle\", \"Talon TSi\", 1993);\n```\n\nThis statement creates `myCar` and assigns it the specified values for its properties. Then the value of `myCar.make` is the string `\"Eagle\"`, `myCar.model` is the string `\"Talon TSi\"`, `myCar.year` is the integer `1993`, and so on. The order of arguments and parameters should be the same.\n\nYou can create any number of `Car` objects by calls to `new`. For example,\n\n```js\nconst randCar = new Car(\"Nissan\", \"300ZX\", 1992);\nconst kenCar = new Car(\"Mazda\", \"Miata\", 1990);\n```\n\nAn object can have a property that is itself another object. For example, suppose you define an object called `Person` as follows:\n\n```js\nfunction Person(name, age, sex) {\n  this.name = name;\n  this.age = age;\n  this.sex = sex;\n}\n```\n\nand then instantiate two new `Person` objects as follows:\n\n```js\nconst rand = new Person(\"Rand McKinnon\", 33, \"M\");\nconst ken = new Person(\"Ken Jones\", 39, \"M\");\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-007",
-    "documento": "working_with_objects",
-    "seccion": "Creating new objects > Using a constructor function",
-    "texto": "```js\nconst rand = new Person(\"Rand McKinnon\", 33, \"M\");\nconst ken = new Person(\"Ken Jones\", 39, \"M\");\n```\n\nThen, you can rewrite the definition of `Car` to include an `owner` property that takes a `Person` object, as follows:\n\n```js\nfunction Car(make, model, year, owner) {\n  this.make = make;\n  this.model = model;\n  this.year = year;\n  this.owner = owner;\n}\n```\n\nTo instantiate the new objects, you then use the following:\n\n```js\nconst car1 = new Car(\"Eagle\", \"Talon TSi\", 1993, rand);\nconst car2 = new Car(\"Nissan\", \"300ZX\", 1992, ken);\n```\n\nNotice that instead of passing a literal string or integer value when creating the new objects, the above statements pass the objects `rand` and `ken` as the arguments for the owners. Then if you want to find out the name of the owner of `car2`, you can access the following property:\n\n```js\ncar2.owner.name;\n```\n\nYou can always add a property to a previously defined object. For example, the statement\n\n```js\ncar1.color = \"black\";\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-008",
+    "chunk_id": "working_with_objects-003",
     "documento": "working_with_objects",
     "seccion": "Creating new objects > Using a constructor function",
     "texto": "```js\ncar1.color = \"black\";\n```\n\nadds a property `color` to `car1`, and assigns it a value of `\"black\"`. However, this does not affect any other objects. To add the new property to all objects of the same type, you have to add the property to the definition of the `Car` object type.\n\nYou can also use the [`class`](/en-US/docs/Web/JavaScript/Reference/Classes) syntax instead of the `function` syntax to define a constructor function. For more information, see the [class guide](/en-US/docs/Web/JavaScript/Guide/Using_classes)."
   },
   {
-    "chunk_id": "working_with_objects-009",
+    "chunk_id": "working_with_objects-004",
     "documento": "working_with_objects",
     "seccion": "Creating new objects > Using the Object.create() method",
     "texto": "### Using the Object.create() method\n\nObjects can also be created using the Object.create() method. This method can be very useful, because it allows you to choose the [prototype](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) object for the object you want to create, without having to define a constructor function.\n\n```js\n// Animal properties and method encapsulation\nconst animalProto = {\n  type: \"Invertebrates\", // Default value of properties\n  displayType() {\n    // Method which will display the type of animal\n    console.log(this.type);\n  },\n};\n\n// Create a new animal type called `animal`\nconst animal = Object.create(animalProto);\nanimal.displayType(); // Logs: Invertebrates\n\n// Create a new animal type called fish\nconst fish = Object.create(animalProto);\nfish.type = \"Fishes\";\nfish.displayType(); // Logs: Fishes\n```"
   },
   {
-    "chunk_id": "working_with_objects-010",
+    "chunk_id": "working_with_objects-005",
     "documento": "working_with_objects",
     "seccion": "Objects and properties",
     "texto": "## Objects and properties\n\nA JavaScript object has properties associated with it. Object properties are basically the same as variables, except that they are associated with objects, not [scopes](/en-US/docs/Glossary/Scope). The properties of an object define the characteristics of the object.\n\nFor example, this example creates an object named `myCar`, with properties named `make`, `model`, and `year`, with their values set to `\"Ford\"`, `\"Mustang\"`, and `1969`:\n\n```js\nconst myCar = {\n  make: \"Ford\",\n  model: \"Mustang\",\n  year: 1969,\n};\n```\n\nLike JavaScript variables, property names are case sensitive. Property names can only be strings or Symbols — all keys are [converted to strings](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#string_coercion) unless they are Symbols. [Array indices](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array#array_indices) are, in fact, properties with string keys that contain integers."
   },
   {
-    "chunk_id": "working_with_objects-011",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Accessing properties",
-    "texto": "### Accessing properties\n\nYou can access a property of an object by its property name. [Property accessors](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors) come in two syntaxes: _dot notation_ and _bracket notation_. For example, you could access the properties of the `myCar` object as follows:\n\n```js\n// Dot notation\nmyCar.make = \"Ford\";\nmyCar.model = \"Mustang\";\nmyCar.year = 1969;\n\n// Bracket notation\nmyCar[\"make\"] = \"Ford\";\nmyCar[\"model\"] = \"Mustang\";\nmyCar[\"year\"] = 1969;\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-012",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Accessing properties",
-    "texto": "An object property name can be any JavaScript string or [symbol](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol), including an empty string. However, you cannot use dot notation to access a property whose name is not a valid JavaScript identifier. For example, a property name that has a space or a hyphen, that starts with a number, or that is held inside a variable can only be accessed using the bracket notation. This notation is also very useful when property names are to be dynamically determined, i.e., not determinable until runtime. Examples are as follows:"
-  },
-  {
-    "chunk_id": "working_with_objects-013",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Accessing properties",
-    "texto": "```js\nconst myObj = {};\nconst str = \"myString\";\nconst rand = Math.random();\nconst anotherObj = {};\n\n// Create additional properties on myObj\nmyObj.type = \"Dot syntax for a key named type\";\nmyObj[\"date created\"] = \"This key has a space\";\nmyObj[str] = \"This key is in variable str\";\nmyObj[rand] = \"A random number is the key here\";\nmyObj[anotherObj] = \"This key is object anotherObj\";\nmyObj[\"\"] = \"This key is an empty string\";\n\nconsole.log(myObj);\n// {\n// type: 'Dot syntax for a key named type',\n// 'date created': 'This key has a space',\n// myString: 'This key is in variable str',\n// '0.6398914448618778': 'A random number is the key here',\n// '[object Object]': 'This key is object anotherObj',\n// '': 'This key is an empty string'\n// }\nconsole.log(myObj.myString); // 'This key is in variable str'\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-014",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Accessing properties",
-    "texto": "In the above code, the key `anotherObj` is an object, which is neither a string nor a symbol. When it is added to the `myObj`, JavaScript calls the toString() method of `anotherObj`, and use the resulting string as the new key.\n\nYou can also access properties with a string value stored in a variable. The variable must be passed in bracket notation. In the example above, the variable `str` held `\"myString\"` and it is `\"myString\"` that is the property name. Therefore, `myObj.str` will return as undefined.\n\n```js\nstr = \"myString\";\nmyObj[str] = \"This key is in variable str\";\n\nconsole.log(myObj.str); // undefined\n\nconsole.log(myObj[str]); // 'This key is in variable str'\nconsole.log(myObj.myString); // 'This key is in variable str'\n```\n\nThis allows accessing any property as determined at runtime:"
-  },
-  {
-    "chunk_id": "working_with_objects-015",
+    "chunk_id": "working_with_objects-006",
     "documento": "working_with_objects",
     "seccion": "Objects and properties > Accessing properties",
     "texto": "This allows accessing any property as determined at runtime:\n\n```js\nlet propertyName = \"make\";\nmyCar[propertyName] = \"Ford\";\n\n// access different properties by changing the contents of the variable\npropertyName = \"model\";\nmyCar[propertyName] = \"Mustang\";\n\nconsole.log(myCar); // { make: 'Ford', model: 'Mustang' }\n```\n\nHowever, beware of using square brackets to access properties whose names are given by external input. This may make your code susceptible to [object injection attacks](https://github.com/eslint-community/eslint-plugin-security/blob/main/docs/the-dangers-of-square-bracket-notation.md).\n\nNonexistent properties of an object have the value undefined (and not [`null`](/en-US/docs/Web/JavaScript/Reference/Operators/null)).\n\n```js\nmyCar.nonexistentProperty; // undefined\n```"
   },
   {
-    "chunk_id": "working_with_objects-016",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Enumerating properties",
-    "texto": "### Enumerating properties\n\nThere are three native ways to list/traverse object properties:\n\n- [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in) loops. This method traverses all of the enumerable string properties of an object as well as its prototype chain.\n- Object.keys(). This method returns an array with only the enumerable own string property names (\"keys\") in the object `myObj`, but not those in the prototype chain.\n- Object.getOwnPropertyNames(). This method returns an array containing all the own string property names in the object `myObj`, regardless of if they are enumerable or not.\n\nYou can use the bracket notation with [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in) to iterate over all the enumerable properties of an object. To illustrate how this works, the following function displays the properties of the object when you pass the object and the object's name as arguments to the function:"
-  },
-  {
-    "chunk_id": "working_with_objects-017",
-    "documento": "working_with_objects",
-    "seccion": "Objects and properties > Enumerating properties",
-    "texto": "```js\nfunction showProps(obj, objName) {\n  let result = \"\";\n  for (const i in obj) {\n    // Object.hasOwn() is used to exclude properties from the object's\n    // prototype chain and only show \"own properties\"\n    if (Object.hasOwn(obj, i)) {\n      result += `${objName}.${i} = ${obj[i]}\\n`;\n    }\n  }\n  console.log(result);\n}\n```\n\nThe term \"own property\" refers to the properties of the object, but excluding those of the prototype chain. So, the function call `showProps(myCar, 'myCar')` would print the following:\n\n```plain\nmyCar.make = Ford\nmyCar.model = Mustang\nmyCar.year = 1969\n```\n\nThe above is equivalent to:\n\n```js\nfunction showProps(obj, objName) {\n  let result = \"\";\n  Object.keys(obj).forEach((i) => {\n    result += `${objName}.${i} = ${obj[i]}\\n`;\n  });\n  console.log(result);\n}\n```\n\nThere is no native way to list all inherited properties, including non-enumerable ones. However, this can be achieved with the following function:"
-  },
-  {
-    "chunk_id": "working_with_objects-018",
+    "chunk_id": "working_with_objects-007",
     "documento": "working_with_objects",
     "seccion": "Objects and properties > Enumerating properties",
     "texto": "There is no native way to list all inherited properties, including non-enumerable ones. However, this can be achieved with the following function:\n\n```js\nfunction listAllProperties(myObj) {\n  let objectToInspect = myObj;\n  let result = [];\n\n  while (objectToInspect !== null) {\n    result = result.concat(Object.getOwnPropertyNames(objectToInspect));\n    objectToInspect = Object.getPrototypeOf(objectToInspect);\n  }\n\n  return result;\n}\n```\n\nFor more information, see [Enumerability and ownership of properties](/en-US/docs/Web/JavaScript/Guide/Enumerability_and_ownership_of_properties)."
   },
   {
-    "chunk_id": "working_with_objects-019",
+    "chunk_id": "working_with_objects-008",
     "documento": "working_with_objects",
     "seccion": "Objects and properties > Deleting properties",
     "texto": "### Deleting properties\n\nYou can remove a non-inherited property using the [`delete`](/en-US/docs/Web/JavaScript/Reference/Operators/delete) operator. The following code shows how to remove a property.\n\n```js\n// Creates a new object, myObj, with two properties, a and b.\nconst myObj = { a: 5, b: 12 };\n\n// Removes the a property, leaving myObj with only the b property.\ndelete myObj.a;\nconsole.log(\"a\" in myObj); // false\n```"
   },
   {
-    "chunk_id": "working_with_objects-020",
+    "chunk_id": "working_with_objects-009",
     "documento": "working_with_objects",
     "seccion": "Inheritance",
     "texto": "## Inheritance\n\nAll objects in JavaScript inherit from at least one other object. The object being inherited from is known as the prototype, and the inherited properties can be found in the `prototype` object of the constructor. See [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) for more information."
   },
   {
-    "chunk_id": "working_with_objects-021",
+    "chunk_id": "working_with_objects-010",
     "documento": "working_with_objects",
     "seccion": "Inheritance > Defining properties for all objects of one type",
     "texto": "### Defining properties for all objects of one type\n\nYou can add a property to all objects created through a certain [constructor](#using_a_constructor_function) using the [`prototype`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/prototype) property. This defines a property that is shared by all objects of the specified type, rather than by just one instance of the object. The following code adds a `color` property to all objects of type `Car`, and then reads the property's value from an instance `car1`.\n\n```js\nCar.prototype.color = \"red\";\nconsole.log(car1.color); // \"red\"\n```"
   },
   {
-    "chunk_id": "working_with_objects-022",
-    "documento": "working_with_objects",
-    "seccion": "Defining methods",
-    "texto": "## Defining methods\n\nA _method_ is a function associated with an object, or, put differently, a method is a property of an object that is a function. Methods are defined the way normal functions are defined, except that they have to be assigned as the property of an object. See also [method definitions](/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) for more details. An example is:\n\n```js\nobjectName.methodName = functionName;\n\nconst myObj = {\n  myMethod: function (params) {\n    // do something\n  },\n\n  // this works too!\n  myOtherMethod(params) {\n    // do something else\n  },\n};\n```\n\nwhere `objectName` is an existing object, `methodName` is the name you are assigning to the method, and `functionName` is the name of the function.\n\nYou can then call the method in the context of the object as follows:\n\n```js\nobjectName.methodName(params);\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-023",
+    "chunk_id": "working_with_objects-011",
     "documento": "working_with_objects",
     "seccion": "Defining methods",
     "texto": "```js\nobjectName.methodName(params);\n```\n\nMethods are typically defined on the `prototype` object of the constructor, so that all objects of the same type share the same method. For example, you can define a function that formats and displays the properties of the previously-defined `Car` objects.\n\n```js\nCar.prototype.displayCar = function () {\n  const result = `A Beautiful ${this.year} ${this.make} ${this.model}`;\n  console.log(result);\n};\n```\n\nNotice the use of `this` to refer to the object to which the method belongs. Then you can call the `displayCar` method for each of the objects as follows:\n\n```js\ncar1.displayCar();\ncar2.displayCar();\n```"
   },
   {
-    "chunk_id": "working_with_objects-024",
-    "documento": "working_with_objects",
-    "seccion": "Defining methods > Using this for object references",
-    "texto": "### Using this for object references\n\nJavaScript has a special keyword, [`this`](/en-US/docs/Web/JavaScript/Reference/Operators/this), that you can use within a method to refer to the current object. For example, suppose you have 2 objects, `manager` and `intern`. Each object has its own `name`, `age` and `job`. In the function `sayHi()`, notice the use of `this.name`. When added to the 2 objects, the same function will print the message with the name of the respective object it's attached to.\n\n```js\nconst manager = {\n  name: \"Karina\",\n  age: 27,\n  job: \"Software Engineer\",\n};\nconst intern = {\n  name: \"Tyrone\",\n  age: 21,\n  job: \"Software Engineer Intern\",\n};\n\nfunction sayHi() {\n  console.log(`Hello, my name is ${this.name}`);\n}\n\n// Add sayHi function to both objects\nmanager.sayHi = sayHi;\nintern.sayHi = sayHi;\n\nmanager.sayHi(); // Hello, my name is Karina\nintern.sayHi(); // Hello, my name is Tyrone\n```"
-  },
-  {
-    "chunk_id": "working_with_objects-025",
+    "chunk_id": "working_with_objects-012",
     "documento": "working_with_objects",
     "seccion": "Defining methods > Using this for object references",
     "texto": "`this` is a \"hidden parameter\" of a function call that's passed in by specifying the object before the function that was called. For example, in `manager.sayHi()`, `this` is the `manager` object, because `manager` comes before the function `sayHi()`. If you access the same function from another object, `this` will change as well. If you use other methods to call the function, like Function.prototype.call() or Reflect.apply(), you can explicitly pass the value of `this` as an argument."
   },
   {
-    "chunk_id": "working_with_objects-026",
-    "documento": "working_with_objects",
-    "seccion": "Defining getters and setters",
-    "texto": "## Defining getters and setters\n\nA [getter](/en-US/docs/Web/JavaScript/Reference/Functions/get) is a function associated with a property that gets the value of a specific property. A [setter](/en-US/docs/Web/JavaScript/Reference/Functions/set) is a function associated with a property that sets the value of a specific property. Together, they can indirectly represent the value of a property.\n\nGetters and setters can be either\n\n- defined within [object initializers](#using_object_initializers), or\n- added later to any existing object.\n\nWithin [object initializers](#using_object_initializers), getters and setters are defined like regular [methods](/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions), but prefixed with the keywords `get` or `set`. The getter method must not expect a parameter, while the setter method expects exactly one parameter (the new value to set). For instance:"
-  },
-  {
-    "chunk_id": "working_with_objects-027",
-    "documento": "working_with_objects",
-    "seccion": "Defining getters and setters",
-    "texto": "```js\nconst myObj = {\n  a: 7,\n  get b() {\n    return this.a + 1;\n  },\n  set c(x) {\n    this.a = x / 2;\n  },\n};\n\nconsole.log(myObj.a); // 7\nconsole.log(myObj.b); // 8, returned from the get b() method\nmyObj.c = 50; // Calls the set c(x) method\nconsole.log(myObj.a); // 25\n```\n\nThe `myObj` object's properties are:\n\n- `myObj.a` — a number\n- `myObj.b` — a getter that returns `myObj.a` plus 1\n- `myObj.c` — a setter that sets the value of `myObj.a` to half of the value `myObj.c` is being set to\n\nGetters and setters can also be added to an object at any time after creation using the Object.defineProperties() method. This method's first parameter is the object on which you want to define the getter or setter. The second parameter is an object whose property names are the getter or setter names, and whose property values are objects for defining the getter or setter functions. Here's an example that defines the same getter and setter used in the previous example:"
-  },
-  {
-    "chunk_id": "working_with_objects-028",
+    "chunk_id": "working_with_objects-013",
     "documento": "working_with_objects",
     "seccion": "Defining getters and setters",
     "texto": "```js\nconst myObj = { a: 0 };\n\nObject.defineProperties(myObj, {\n  b: {\n    get() {\n      return this.a + 1;\n    },\n  },\n  c: {\n    set(x) {\n      this.a = x / 2;\n    },\n  },\n});\n\nmyObj.c = 10; // Runs the setter, which assigns 10 / 2 (5) to the 'a' property\nconsole.log(myObj.b); // Runs the getter, which yields a + 1 or 6\n```\n\nWhich of the two forms to choose depends on your programming style and task at hand. If you can change the definition of the original object, you will probably define getters and setters through the original initializer. This form is more compact and natural. However, if you need to add getters and setters later — maybe because you did not write the particular object — then the second form is the only possible form. The second form better represents the dynamic nature of JavaScript, but it can make the code hard to read and understand."
   },
   {
-    "chunk_id": "working_with_objects-029",
+    "chunk_id": "working_with_objects-014",
     "documento": "working_with_objects",
     "seccion": "Comparing objects",
     "texto": "## Comparing objects\n\nIn JavaScript, objects are a reference type. Two distinct objects are never equal, even if they have the same properties. Only comparing the same object reference with itself yields true.\n\n```js\n// Two variables, two distinct objects with the same properties\nconst fruit = { name: \"apple\" };\nconst anotherFruit = { name: \"apple\" };\n\nfruit == anotherFruit; // return false\nfruit === anotherFruit; // return false\n```\n\n```js\n// Two variables, a single object\nconst fruit = { name: \"apple\" };\nconst anotherFruit = fruit; // Assign fruit object reference to anotherFruit\n\n// Here fruit and anotherFruit are pointing to same object\nfruit == anotherFruit; // return true\nfruit === anotherFruit; // return true\n\nfruit.name = \"grape\";\nconsole.log(anotherFruit); // { name: \"grape\" }; not { name: \"apple\" }\n```\n\nFor more information about comparison operators, see [equality operators](/en-US/docs/Web/JavaScript/Reference/Operators#equality_operators)."
   },
   {
-    "chunk_id": "working_with_objects-030",
+    "chunk_id": "working_with_objects-015",
     "documento": "working_with_objects",
     "seccion": "See also",
     "texto": "## See also\n\n- [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)\n- [Classes](/en-US/docs/Web/JavaScript/Reference/Classes)"

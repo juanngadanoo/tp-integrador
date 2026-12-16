@@ -9,346 +9,118 @@
     "chunk_id": "language_overview-001",
     "documento": "language_overview",
     "seccion": "Data types",
-    "texto": "## Data types\n\nLet's start off by looking at the building blocks of any language: the types. JavaScript programs manipulate values, and those values all belong to a type. JavaScript offers seven _primitive types_:"
-  },
-  {
-    "chunk_id": "language_overview-002",
-    "documento": "language_overview",
-    "seccion": "Data types",
-    "texto": "- [Number](/en-US/docs/Web/JavaScript/Guide/Data_structures#number_type): used for all number values (integer and floating point) except for _very_ big integers.\n- [BigInt](/en-US/docs/Web/JavaScript/Guide/Data_structures#bigint_type): used for arbitrarily large integers.\n- [String](/en-US/docs/Web/JavaScript/Guide/Data_structures#string_type): used to store text.\n- [Boolean](/en-US/docs/Web/JavaScript/Guide/Data_structures#boolean_type): `true` and `false` — usually used for conditional logic.\n- [Symbol](/en-US/docs/Web/JavaScript/Guide/Data_structures#symbol_type): used for creating unique identifiers that won't collide.\n- [Undefined](/en-US/docs/Web/JavaScript/Guide/Data_structures#undefined_type): indicating that a variable has not been assigned a value.\n- [Null](/en-US/docs/Web/JavaScript/Guide/Data_structures#null_type): indicating a deliberate non-value."
-  },
-  {
-    "chunk_id": "language_overview-003",
-    "documento": "language_overview",
-    "seccion": "Data types",
     "texto": "Everything else is known as an [Object](/en-US/docs/Web/JavaScript/Guide/Data_structures#objects). Common object types include:\n\n- Function\n- Array\n- Map\n- RegExp\n- Error\n\nFunctions aren't special data structures in JavaScript — they are just a special type of object that can be called."
   },
   {
-    "chunk_id": "language_overview-004",
-    "documento": "language_overview",
-    "seccion": "Data types > Numbers",
-    "texto": "### Numbers\n\nJavaScript has two built-in numeric types: Number and BigInt.\n\nThe Number type is an [IEEE 754 64-bit double-precision floating point value](https://en.wikipedia.org/wiki/Double_precision_floating-point_format), which means integers can be safely represented between [-(2<sup>53</sup> − 1)](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MIN_SAFE_INTEGER) and [2<sup>53</sup> − 1](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER) without loss of precision, and floating point numbers can be stored all the way up to [1.79 × 10<sup>308</sup>](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_VALUE). Within numbers, JavaScript does not distinguish between floating point numbers and integers.\n\n```js\nconsole.log(3 / 2); // 1.5, not 1\n```\n\nSo an _apparent integer_ is in fact _implicitly a float_. Because of IEEE 754 encoding, sometimes floating point arithmetic can be imprecise."
-  },
-  {
-    "chunk_id": "language_overview-005",
-    "documento": "language_overview",
-    "seccion": "Data types > Numbers",
-    "texto": "So an _apparent integer_ is in fact _implicitly a float_. Because of IEEE 754 encoding, sometimes floating point arithmetic can be imprecise.\n\n```js\nconsole.log(0.1 + 0.2); // 0.30000000000000004\n```\n\nFor operations that expect integers, such as bitwise operations, the number will be converted to a 32-bit integer.\n\n[Number literals](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#numeric_literals) can also have prefixes to indicate the base (binary, octal, decimal, or hexadecimal), or an exponent suffix.\n\n```js\nconsole.log(0b111110111); // 503\nconsole.log(0o767); // 503\nconsole.log(0x1f7); // 503\nconsole.log(5.03e2); // 503\n```\n\nThe [BigInt](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) type is an arbitrary length integer. Its behavior is similar to C's integer types (e.g., division truncates to zero), except it can grow indefinitely. BigInts are specified with a number literal and an `n` suffix.\n\n```js\nconsole.log(-3n / 2n); // -1n\n```"
-  },
-  {
-    "chunk_id": "language_overview-006",
-    "documento": "language_overview",
-    "seccion": "Data types > Numbers",
-    "texto": "```js\nconsole.log(-3n / 2n); // -1n\n```\n\nThe standard [arithmetic operators](/en-US/docs/Web/JavaScript/Reference/Operators#arithmetic_operators) are supported, including addition, subtraction, remainder arithmetic, etc. BigInts and numbers cannot be mixed in arithmetic operations.\n\nThe Math object provides standard mathematical functions and constants.\n\n```js\nMath.sin(3.5);\nconst circumference = 2 * Math.PI * r;\n```\n\nThere are three ways to convert a string to a number:\n\n- parseInt(), which parses the string for an integer.\n- parseFloat(), which parses the string for a floating-point number.\n- The [`Number()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/Number) function, which parses a string as if it's a number literal and supports many different number representations.\n\nYou can also use the [unary plus `+`](/en-US/docs/Web/JavaScript/Reference/Operators/Unary_plus) as a shorthand for `Number()`."
-  },
-  {
-    "chunk_id": "language_overview-007",
+    "chunk_id": "language_overview-002",
     "documento": "language_overview",
     "seccion": "Data types > Numbers",
     "texto": "You can also use the [unary plus `+`](/en-US/docs/Web/JavaScript/Reference/Operators/Unary_plus) as a shorthand for `Number()`.\n\nNumber values also include NaN (short for \"Not a Number\") and Infinity. Many \"invalid math\" operations will return `NaN` — for example, if attempting to parse a non-numeric string, or using [`Math.log()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/log) on a negative value. Division by zero produces `Infinity` (positive or negative).\n\n`NaN` is contagious: if you provide it as an operand to any mathematical operation, the result will also be `NaN`. `NaN` is the only value in JavaScript that's not equal to itself (per IEEE 754 specification)."
   },
   {
-    "chunk_id": "language_overview-008",
-    "documento": "language_overview",
-    "seccion": "Data types > Strings",
-    "texto": "### Strings\n\nStrings in JavaScript are sequences of Unicode characters. This should be welcome news to anyone who has had to deal with internationalization. More accurately, they are [UTF-16 encoded](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#utf-16_characters_unicode_code_points_and_grapheme_clusters).\n\n```js\nconsole.log(\"Hello, world\");\nconsole.log(\"你好，世界！\"); // Nearly all Unicode characters can be written literally in string literals\n```\n\nStrings can be written with either single or double quotes — JavaScript does not have the distinction between characters and strings. If you want to represent a single character, you just use a string consisting of that single character.\n\n```js\nconsole.log(\"Hello\"[1] === \"e\"); // true\n```\n\nTo find the length of a string (in [code units](/en-US/docs/Glossary/Code_unit)), access its [`length`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/length) property."
-  },
-  {
-    "chunk_id": "language_overview-009",
+    "chunk_id": "language_overview-003",
     "documento": "language_overview",
     "seccion": "Data types > Strings",
     "texto": "Strings have [utility methods](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String#instance_methods) to manipulate the string and access information about the string. Because all primitives are immutable by design, these methods return new strings.\n\nThe `+` operator is overloaded for strings: when one of the operands is a string, it performs string concatenation instead of number addition. A special [template literal](/en-US/docs/Web/JavaScript/Reference/Template_literals) syntax allows you to write strings with embedded expressions more succinctly. Unlike Python's f-strings or C#'s interpolated strings, template literals use backticks (not single or double quotes).\n\n```js\nconst age = 25;\nconsole.log(\"I am \" + age + \" years old.\"); // String concatenation\nconsole.log(`I am ${age} years old.`); // Template literal\n```"
   },
   {
-    "chunk_id": "language_overview-010",
-    "documento": "language_overview",
-    "seccion": "Data types > Other types",
-    "texto": "### Other types\n\nJavaScript distinguishes between [`null`](/en-US/docs/Web/JavaScript/Reference/Operators/null), which indicates a deliberate non-value (and is only accessible through the `null` keyword), and undefined, which indicates absence of value. There are many ways to obtain `undefined`:\n\n- A [`return`](/en-US/docs/Web/JavaScript/Reference/Statements/return) statement with no value (`return;`) implicitly returns `undefined`.\n- Accessing a nonexistent [object](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object) property (`obj.iDontExist`) returns `undefined`.\n- A variable declaration without initialization (`let x;`) will implicitly initialize the variable to `undefined`.\n\nJavaScript has a Boolean type, with possible values `true` and `false` — both of which are keywords. Any value can be converted to a boolean according to the following rules:\n\n1. `false`, `0`, empty strings (`\"\"`), `NaN`, `null`, and `undefined` all become `false`.\n2. All other values become `true`."
-  },
-  {
-    "chunk_id": "language_overview-011",
-    "documento": "language_overview",
-    "seccion": "Data types > Other types",
-    "texto": "1. `false`, `0`, empty strings (`\"\"`), `NaN`, `null`, and `undefined` all become `false`.\n2. All other values become `true`.\n\nYou can perform this conversion explicitly using the [`Boolean()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Boolean/Boolean) function:\n\n```js\nBoolean(\"\"); // false\nBoolean(234); // true\n```\n\nHowever, this is rarely necessary, as JavaScript will silently perform this conversion when it expects a boolean, such as in an `if` statement (see [Control structures](#control_structures)). For this reason, we sometimes speak of \"[truthy](/en-US/docs/Glossary/Truthy)\" and \"[falsy](/en-US/docs/Glossary/Falsy)\", meaning values that become `true` and `false`, respectively, when used in boolean contexts.\n\nBoolean operations such as `&&` (logical _and_), `||` (logical _or_), and `!` (logical _not_) are supported; see [Operators](#operators)."
-  },
-  {
-    "chunk_id": "language_overview-012",
+    "chunk_id": "language_overview-004",
     "documento": "language_overview",
     "seccion": "Data types > Other types",
     "texto": "Boolean operations such as `&&` (logical _and_), `||` (logical _or_), and `!` (logical _not_) are supported; see [Operators](#operators).\n\nThe Symbol type is often used to create unique identifiers. Every symbol created with the [`Symbol()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol) function is guaranteed to be unique. In addition, there are registered symbols, which are shared constants, and well-known symbols, which are utilized by the language as \"protocols\" for certain operations. You can read more about them in the [symbol reference](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol)."
   },
   {
-    "chunk_id": "language_overview-013",
-    "documento": "language_overview",
-    "seccion": "Variables",
-    "texto": "## Variables\n\nVariables in JavaScript are declared using one of three keywords: [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let), [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const), or [`var`](/en-US/docs/Web/JavaScript/Reference/Statements/var).\n\n`let` allows you to declare block-level variables. The declared variable is available from the _block_ it is enclosed in.\n\n```js\nlet a;\nlet name = \"Simon\";\n\n// myLetVariable is *not* visible out here\n\nfor (let myLetVariable = 0; myLetVariable < 5; myLetVariable++) {\n  // myLetVariable is only visible in here\n}\n\n// myLetVariable is *not* visible out here\n```\n\n`const` allows you to declare variables whose values are never intended to change. The variable is available from the _block_ it is declared in.\n\n```js\nconst Pi = 3.14; // Declare variable Pi\nconsole.log(Pi); // 3.14\n```\n\nA variable declared with `const` cannot be reassigned."
-  },
-  {
-    "chunk_id": "language_overview-014",
-    "documento": "language_overview",
-    "seccion": "Variables",
-    "texto": "A variable declared with `const` cannot be reassigned.\n\n```js-nolint example-bad\nconst Pi = 3.14;\nPi = 1; // will throw an error because you cannot change a constant variable.\n```\n\n`const` declarations only prevent _reassignments_ — they don't prevent _mutations_ of the variable's value, if it's an object.\n\n```js\nconst obj = {};\nobj.a = 1; // no error\nconsole.log(obj); // { a: 1 }\n```\n\n`var` declarations can have surprising behaviors (for example, they are not block-scoped), and they are discouraged in modern JavaScript code.\n\nIf you declare a variable without assigning any value to it, its value is `undefined`. You can't declare a `const` variable without an initializer, because you can't change it later anyway."
-  },
-  {
-    "chunk_id": "language_overview-015",
-    "documento": "language_overview",
-    "seccion": "Variables",
-    "texto": "`let` and `const` declared variables still occupy the entire scope they are defined in, and are in a region known as the [temporal dead zone](/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz) before the actual line of declaration. This has some interesting interactions with variable shadowing, which don't occur in other languages.\n\n```js\nfunction foo(x, condition) {\n  if (condition) {\n    console.log(x);\n    const x = 2;\n    console.log(x);\n  }\n}\n\nfoo(1, true);\n```\n\nIn most other languages, this would log \"1\" and \"2\", because before the `const x = 2` line, `x` should still refer to the parameter `x` in the upper scope. In JavaScript, because each declaration occupies the entire scope, this would throw an error on the first `console.log`: \"Cannot access 'x' before initialization\". For more information, see the reference page of [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let)."
-  },
-  {
-    "chunk_id": "language_overview-016",
+    "chunk_id": "language_overview-005",
     "documento": "language_overview",
     "seccion": "Variables",
     "texto": "JavaScript is _dynamically typed_. Types (as described in [the previous section](#data_types)) are only associated with values, but not with variables. For `let`-declared variables, you can always change its type through reassignment.\n\n```js\nlet a = 1;\na = \"foo\";\n```"
   },
   {
-    "chunk_id": "language_overview-017",
-    "documento": "language_overview",
-    "seccion": "Operators",
-    "texto": "## Operators\n\nJavaScript's numeric operators include `+`, `-`, `*`, `/`, `%` (remainder), and `**` (exponentiation). Values are assigned using `=`. Each binary operator also has a compound assignment counterpart such as `+=` and `-=`, which extend out to `x = x operator y`.\n\n```js\nx += 5;\nx = x + 5;\n```\n\nYou can use `++` and `--` to increment and decrement respectively. These can be used as a prefix or postfix operators.\n\nThe [`+` operator](/en-US/docs/Web/JavaScript/Reference/Operators/Addition) also does string concatenation:\n\n```js\n\"hello\" + \" world\"; // \"hello world\"\n```\n\nIf you add a string to a number (or other value) everything is converted into a string first. This might trip you up:\n\n```js\n\"3\" + 4 + 5; // \"345\"\n3 + 4 + \"5\"; // \"75\"\n```\n\nAdding an empty string to something is a useful way of converting it to a string itself."
-  },
-  {
-    "chunk_id": "language_overview-018",
-    "documento": "language_overview",
-    "seccion": "Operators",
-    "texto": "Adding an empty string to something is a useful way of converting it to a string itself.\n\n[Comparisons](/en-US/docs/Web/JavaScript/Reference/Operators#relational_operators) in JavaScript can be made using `<`, `>`, `<=` and `>=`, which work for both strings and numbers. For equality, the [double-equals operator](/en-US/docs/Web/JavaScript/Reference/Operators/Equality) performs type coercion if you give it different types, with sometimes interesting results. On the other hand, the [triple-equals operator](/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality) does not attempt type coercion, and is usually preferred.\n\n```js\n123 == \"123\"; // true\n1 == true; // true\n\n123 === \"123\"; // false\n1 === true; // false\n```\n\nThe double-equals and triple-equals also have their inequality counterparts: `!=` and `!==`."
-  },
-  {
-    "chunk_id": "language_overview-019",
-    "documento": "language_overview",
-    "seccion": "Operators",
-    "texto": "The double-equals and triple-equals also have their inequality counterparts: `!=` and `!==`.\n\nJavaScript also has [bitwise operators](/en-US/docs/Web/JavaScript/Reference/Operators#bitwise_shift_operators) and [logical operators](/en-US/docs/Web/JavaScript/Reference/Operators#binary_logical_operators). Notably, logical operators don't work with boolean values only — they work by the \"truthiness\" of the value.\n\n```js\nconst a = 0 && \"Hello\"; // 0 because 0 is \"falsy\"\nconst b = \"Hello\" || \"world\"; // \"Hello\" because both \"Hello\" and \"world\" are \"truthy\"\n```\n\nThe `&&` and `||` operators use short-circuit logic, which means whether they will execute their second operand is dependent on the first. This is useful for checking for null objects before accessing their attributes:\n\n```js\nconst name = o && o.getName();\n```\n\nOr for caching values (when falsy values are invalid):\n\n```js\nconst name = cachedName || (cachedName = getName());\n```"
-  },
-  {
-    "chunk_id": "language_overview-020",
+    "chunk_id": "language_overview-006",
     "documento": "language_overview",
     "seccion": "Operators",
     "texto": "```js\nconst name = cachedName || (cachedName = getName());\n```\n\nFor a comprehensive list of operators, see the [guide page](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators) or [reference section](/en-US/docs/Web/JavaScript/Reference/Operators). You may be especially interested in the [operator precedence](/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence)."
   },
   {
-    "chunk_id": "language_overview-021",
+    "chunk_id": "language_overview-007",
     "documento": "language_overview",
     "seccion": "Grammar",
     "texto": "## Grammar\n\nJavaScript grammar is very similar to the C family. There are a few points worth mentioning:\n\n- [Identifiers](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers) can have Unicode characters, but they cannot be one of the [reserved words](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#keywords).\n- [Comments](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#comments) are commonly `//` or `/* */`, while many other scripting languages like Perl, Python, and Bash use `#`.\n- Semicolons are optional in JavaScript — the language [automatically inserts them](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#automatic_semicolon_insertion) when needed. However, there are certain caveats to watch out for, since unlike Python, semicolons are still part of the syntax.\n\nFor an in-depth look at the JavaScript grammar, see the [reference page for lexical grammar](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar)."
   },
   {
-    "chunk_id": "language_overview-022",
-    "documento": "language_overview",
-    "seccion": "Control structures",
-    "texto": "## Control structures\n\nJavaScript has a similar set of control structures to other languages in the C family. Conditional statements are supported by [`if` and `else`](/en-US/docs/Web/JavaScript/Reference/Statements/if...else); you can chain them together:\n\n```js\nlet name = \"kittens\";\nif (name === \"puppies\") {\n  name += \" woof\";\n} else if (name === \"kittens\") {\n  name += \" meow\";\n} else {\n  name += \"!\";\n}\nname === \"kittens meow\";\n```\n\nJavaScript doesn't have `elif`, and `else if` is really just an `else` branch comprised of a single `if` statement.\n\nJavaScript has [`while`](/en-US/docs/Web/JavaScript/Reference/Statements/while) loops and [`do...while`](/en-US/docs/Web/JavaScript/Reference/Statements/do...while) loops. The first is good for basic looping; the second is for loops where you wish to ensure that the body of the loop is executed at least once:\n\n```js\nwhile (true) {\n  // an infinite loop!\n}\n\nlet input;\ndo {\n  input = get_input();\n} while (inputIsNotValid(input));\n```"
-  },
-  {
-    "chunk_id": "language_overview-023",
-    "documento": "language_overview",
-    "seccion": "Control structures",
-    "texto": "```js\nwhile (true) {\n  // an infinite loop!\n}\n\nlet input;\ndo {\n  input = get_input();\n} while (inputIsNotValid(input));\n```\n\nJavaScript's [`for` loop](/en-US/docs/Web/JavaScript/Reference/Statements/for) is the same as that in C and Java: it lets you provide the control information for your loop on a single line.\n\n```js\nfor (let i = 0; i < 5; i++) {\n  // Will execute 5 times\n}\n```\n\nJavaScript also contains two other prominent for loops: [`for...of`](/en-US/docs/Web/JavaScript/Reference/Statements/for...of), which iterates over [iterables](/en-US/docs/Web/JavaScript/Reference/Iteration_protocols), most notably arrays, and [`for...in`](/en-US/docs/Web/JavaScript/Reference/Statements/for...in), which visits all [enumerable](/en-US/docs/Web/JavaScript/Guide/Enumerability_and_ownership_of_properties) properties of an object.\n\n```js\nfor (const value of array) {\n  // do something with value\n}\n\nfor (const property in object) {\n  // do something with object property\n}\n```"
-  },
-  {
-    "chunk_id": "language_overview-024",
-    "documento": "language_overview",
-    "seccion": "Control structures",
-    "texto": "```js\nfor (const value of array) {\n  // do something with value\n}\n\nfor (const property in object) {\n  // do something with object property\n}\n```\n\nThe `switch` statement can be used for multiple branches based on equality checking.\n\n```js\nswitch (action) {\n  case \"draw\":\n    drawIt();\n    break;\n  case \"eat\":\n    eatIt();\n    break;\n  default:\n    doNothing();\n}\n```\n\nSimilar to C, case clauses are conceptually the same as [labels](/en-US/docs/Web/JavaScript/Reference/Statements/label), so if you don't add a `break` statement, execution will \"fall through\" to the next level. However, they are not actually jump tables — any expression can be part of the `case` clause, not just string or number literals, and they would be evaluated one-by-one until one equals the value being matched. Comparison takes place between the two using the `===` operator."
-  },
-  {
-    "chunk_id": "language_overview-025",
-    "documento": "language_overview",
-    "seccion": "Control structures",
-    "texto": "Unlike some languages like Rust, control-flow structures are statements in JavaScript, meaning you can't assign them to a variable, like `const a = if (x) { 1 } else { 2 }`.\n\nJavaScript errors are handled using the [`try...catch`](/en-US/docs/Web/JavaScript/Reference/Statements/try...catch) statement.\n\n```js\ntry {\n  buildMySite(\"./website\");\n} catch (e) {\n  console.error(\"Building site failed:\", e);\n}\n```\n\nErrors can be thrown using the [`throw`](/en-US/docs/Web/JavaScript/Reference/Statements/throw) statement. Many built-in operations may throw as well.\n\n```js\nfunction buildMySite(siteDirectory) {\n  if (!pathExists(siteDirectory)) {\n    throw new Error(\"Site directory does not exist\");\n  }\n}\n```"
-  },
-  {
-    "chunk_id": "language_overview-026",
-    "documento": "language_overview",
-    "seccion": "Control structures",
-    "texto": "```js\nfunction buildMySite(siteDirectory) {\n  if (!pathExists(siteDirectory)) {\n    throw new Error(\"Site directory does not exist\");\n  }\n}\n```\n\nIn general, you can't tell the type of the error you just caught, because anything can be thrown from a `throw` statement. However, you can usually assume it's an [`Error`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error) instance, as is the example above. There are some subclasses of `Error` built-in, like [`TypeError`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypeError) and [`RangeError`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/RangeError), that you can use to provide extra semantics about the error. There's no conditional catch in JavaScript — if you only want to handle one type of error, you need to catch everything, identify the type of error using [`instanceof`](/en-US/docs/Web/JavaScript/Reference/Operators/instanceof), and then rethrow the other cases."
-  },
-  {
-    "chunk_id": "language_overview-027",
+    "chunk_id": "language_overview-008",
     "documento": "language_overview",
     "seccion": "Control structures",
     "texto": "```js\ntry {\n  buildMySite(\"./website\");\n} catch (e) {\n  if (e instanceof RangeError) {\n    console.error(\"Seems like a parameter is out of range:\", e);\n    console.log(\"Retrying...\");\n    buildMySite(\"./website\");\n  } else {\n    // Don't know how to handle other error types; throw them so\n    // something else up in the call stack may catch and handle it\n    throw e;\n  }\n}\n```\n\nIf an error is uncaught by any `try...catch` in the call stack, the program will exit.\n\nFor a comprehensive list of control flow statements, see the [reference section](/en-US/docs/Web/JavaScript/Reference/Statements)."
   },
   {
-    "chunk_id": "language_overview-028",
-    "documento": "language_overview",
-    "seccion": "Objects",
-    "texto": "## Objects\n\nJavaScript objects can be thought of as collections of key-value pairs. As such, they are similar to:\n\n- Dictionaries in Python.\n- Hashes in Perl and Ruby.\n- Hash tables in C and C++.\n- HashMaps in Java.\n- Associative arrays in PHP.\n\nJavaScript objects are hashes. Unlike objects in statically typed languages, objects in JavaScript do not have fixed shapes — properties can be added, deleted, re-ordered, mutated, or dynamically queried at any time. Object keys are always [strings](/en-US/docs/Web/JavaScript/Reference/Global_Objects/String) or [symbols](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol) — even array indices, which are canonically integers, are actually strings under the hood.\n\nObjects are usually created using the literal syntax:\n\n```js\nconst obj = {\n  name: \"Carrot\",\n  for: \"Max\",\n  details: {\n    color: \"orange\",\n    size: 12,\n  },\n};\n```"
-  },
-  {
-    "chunk_id": "language_overview-029",
-    "documento": "language_overview",
-    "seccion": "Objects",
-    "texto": "```js\nconst obj = {\n  name: \"Carrot\",\n  for: \"Max\",\n  details: {\n    color: \"orange\",\n    size: 12,\n  },\n};\n```\n\nObject properties can be [accessed](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors) using dot (`.`) or square brackets (`[]`). When using the dot notation, the key must be a valid [identifier](/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#identifiers). Square brackets, on the other hand, allow indexing the object with a dynamic key value.\n\n```js\n// Dot notation\nobj.name = \"Simon\";\nconst name = obj.name;\n\n// Bracket notation\nobj[\"name\"] = \"Simon\";\nconst name = obj[\"name\"];\n\n// Can use a variable to define a key\nconst userName = prompt(\"what is your key?\");\nobj[userName] = prompt(\"what is its value?\");\n```\n\nProperty access can be chained together:\n\n```js\nobj.details.color; // orange\nobj[\"details\"][\"size\"]; // 12\n```"
-  },
-  {
-    "chunk_id": "language_overview-030",
-    "documento": "language_overview",
-    "seccion": "Objects",
-    "texto": "```js\nobj.details.color; // orange\nobj[\"details\"][\"size\"]; // 12\n```\n\nObjects are always references, so unless something is explicitly copying the object, mutations to an object would be visible to the outside.\n\n```js\nconst obj = {};\nfunction doSomething(o) {\n  o.x = 1;\n}\ndoSomething(obj);\nconsole.log(obj.x); // 1\n```\n\nThis also means two separately created objects will never be equal (`!==`), because they are different references. If you hold two references of the same object, mutating one would be observable through the other.\n\n```js\nconst me = {};\nconst stillMe = me;\nme.x = 1;\nconsole.log(stillMe.x); // 1\n```\n\nFor more on objects and prototypes, see the [`Object` reference page](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object). For more information on the object initializer syntax, see its [reference page](/en-US/docs/Web/JavaScript/Reference/Operators/Object_initializer)."
-  },
-  {
-    "chunk_id": "language_overview-031",
+    "chunk_id": "language_overview-009",
     "documento": "language_overview",
     "seccion": "Objects",
     "texto": "This page has omitted all details about object prototypes and inheritance because you can usually achieve inheritance with [classes](#classes) without touching the underlying mechanism (which you may have heard to be abstruse). To learn about them, see [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)."
   },
   {
-    "chunk_id": "language_overview-032",
-    "documento": "language_overview",
-    "seccion": "Arrays",
-    "texto": "## Arrays\n\nArrays in JavaScript are actually a special type of object. They work very much like regular objects (numerical properties can naturally be accessed only using `[]` syntax) but they have one magic property called `length`. This is always one more than the highest index in the array.\n\nArrays are usually created with array literals:\n\n```js\nconst a = [\"dog\", \"cat\", \"hen\"];\na.length; // 3\n```\n\nJavaScript arrays are still objects — you can assign any properties to them, including arbitrary number indices. The only \"magic\" is that `length` will be automatically updated when you set a particular index.\n\n```js\nconst a = [\"dog\", \"cat\", \"hen\"];\na[100] = \"fox\";\nconsole.log(a.length); // 101\nconsole.log(a); // ['dog', 'cat', 'hen', empty × 97, 'fox']\n```"
-  },
-  {
-    "chunk_id": "language_overview-033",
-    "documento": "language_overview",
-    "seccion": "Arrays",
-    "texto": "```js\nconst a = [\"dog\", \"cat\", \"hen\"];\na[100] = \"fox\";\nconsole.log(a.length); // 101\nconsole.log(a); // ['dog', 'cat', 'hen', empty × 97, 'fox']\n```\n\nThe array we got above is called a [_sparse array_](/en-US/docs/Web/JavaScript/Guide/Indexed_collections#sparse_arrays) because there are uninhabited slots in the middle, and will cause the engine to deoptimize it from an array to a hash table. Make sure your array is densely populated!\n\nOut-of-bounds indexing doesn't throw. If you query a non-existent array index, you'll get a value of `undefined` in return:\n\n```js\nconst a = [\"dog\", \"cat\", \"hen\"];\nconsole.log(typeof a[90]); // undefined\n```\n\nArrays can have any elements and can grow or shrink arbitrarily.\n\n```js\nconst arr = [1, \"foo\", true];\narr.push({});\n// arr = [1, \"foo\", true, {}]\n```\n\nArrays can be iterated with the `for` loop, as you can in other C-like languages:\n\n```js\nfor (let i = 0; i < a.length; i++) {\n  // Do something with a[i]\n}\n```"
-  },
-  {
-    "chunk_id": "language_overview-034",
+    "chunk_id": "language_overview-010",
     "documento": "language_overview",
     "seccion": "Arrays",
     "texto": "```js\nfor (let i = 0; i < a.length; i++) {\n  // Do something with a[i]\n}\n```\n\nOr, since arrays are iterable, you can use the [`for...of`](/en-US/docs/Web/JavaScript/Reference/Statements/for...of) loop, which is synonymous to C++/Java's `for (int x : arr)` syntax:\n\n```js\nfor (const currentValue of a) {\n  // Do something with currentValue\n}\n```\n\nArrays come with a plethora of [array methods](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array). Many of them would iterate the array — for example, [`map()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) would apply a callback to every array element, and return a new array:\n\n```js\nconst babies = [\"dog\", \"cat\", \"hen\"].map((name) => `baby ${name}`);\n// babies = ['baby dog', 'baby cat', 'baby hen']\n```"
   },
   {
-    "chunk_id": "language_overview-035",
-    "documento": "language_overview",
-    "seccion": "Functions",
-    "texto": "## Functions\n\nAlong with objects, functions are the core component in understanding JavaScript. The most basic function declaration looks like this:\n\n```js\nfunction add(x, y) {\n  const total = x + y;\n  return total;\n}\n```\n\nA JavaScript function can take 0 or more parameters. The function body can contain as many statements as you like and can declare its own variables which are local to that function. The [`return`](/en-US/docs/Web/JavaScript/Reference/Statements/return) statement can be used to return a value at any time, terminating the function. If no return statement is used (or an empty return with no value), JavaScript returns `undefined`.\n\nFunctions can be called with more or fewer parameters than it specifies. If you call a function without passing the parameters it expects, they will be set to `undefined`. If you pass more parameters than it expects, the function will ignore the extra parameters."
-  },
-  {
-    "chunk_id": "language_overview-036",
-    "documento": "language_overview",
-    "seccion": "Functions",
-    "texto": "```js\nadd(); // NaN\n// Equivalent to add(undefined, undefined)\n\nadd(2, 3, 4); // 5\n// added the first two; 4 was ignored\n```\n\nThere are a number of other parameter syntaxes available. For example, the [rest parameter syntax](/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters) allows collecting all the extra parameters passed by the caller into an array, similar to Python's `*args`. (Since JS doesn't have named parameters on the language level, there's no `**kwargs`.)\n\n```js\nfunction avg(...args) {\n  let sum = 0;\n  for (const item of args) {\n    sum += item;\n  }\n  return sum / args.length;\n}\n\navg(2, 3, 4, 5); // 3.5\n```\n\nIn the above code, the variable `args` holds all the values that were passed into the function.\n\nThe rest parameter will store all arguments _after_ where it's declared, but not before. In other words, `function avg(firstValue, ...args)` will store the first value passed into the function in the `firstValue` variable and the remaining arguments in `args`."
-  },
-  {
-    "chunk_id": "language_overview-037",
-    "documento": "language_overview",
-    "seccion": "Functions",
-    "texto": "If a function accepts a list of arguments and you already hold them in an array, you can use the [spread syntax](/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) in the function call to _spread_ the array as a list of elements. For instance: `avg(...numbers)`.\n\nWe mentioned that JavaScript doesn't have named parameters. It's possible, though, to implement them using [object destructuring](/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring), which allows objects to be conveniently packed and unpacked.\n\n```js\n// Note the { } braces: this is destructuring an object\nfunction area({ width, height }) {\n  return width * height;\n}\n\n// The { } braces here create a new object\nconsole.log(area({ width: 2, height: 3 }));\n```\n\nThere's also the [_default parameter_](/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters) syntax, which allows omitted parameters (or those passed as `undefined`) to have a default value."
-  },
-  {
-    "chunk_id": "language_overview-038",
+    "chunk_id": "language_overview-011",
     "documento": "language_overview",
     "seccion": "Functions",
     "texto": "```js\nfunction avg(firstValue, secondValue, thirdValue = 0) {\n  return (firstValue + secondValue + thirdValue) / 3;\n}\n\navg(1, 2); // 1, instead of NaN\n```"
   },
   {
-    "chunk_id": "language_overview-039",
-    "documento": "language_overview",
-    "seccion": "Functions > Anonymous functions",
-    "texto": "### Anonymous functions\n\nJavaScript lets you create anonymous functions — that is, functions without names. In practice, anonymous functions are typically used as arguments to other functions, immediately assigned to a variable that can be used to invoke the function, or returned from another function.\n\n```js\n// Note that there's no function name before the parentheses\nconst avg = function (...args) {\n  let sum = 0;\n  for (const item of args) {\n    sum += item;\n  }\n  return sum / args.length;\n};\n```\n\nThat makes the anonymous function invocable by calling `avg()` with some arguments — that is, it's semantically equivalent to declaring the function using the `function avg() {}` declaration syntax.\n\nThere's another way to define anonymous functions — using an [arrow function expression](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions)."
-  },
-  {
-    "chunk_id": "language_overview-040",
+    "chunk_id": "language_overview-012",
     "documento": "language_overview",
     "seccion": "Functions > Anonymous functions",
     "texto": "```js\n// Note that there's no function name before the parentheses\nconst avg = (...args) => {\n  let sum = 0;\n  for (const item of args) {\n    sum += item;\n  }\n  return sum / args.length;\n};\n\n// You can omit the `return` when simply returning an expression\nconst sum = (a, b, c) => a + b + c;\n```\n\nArrow functions are not semantically equivalent to function expressions — for more information, see its [reference page](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions).\n\nThere's another way that anonymous functions can be useful: it can be simultaneously declared and invoked in a single expression, called an [Immediately invoked function expression (IIFE)](/en-US/docs/Glossary/IIFE):\n\n```js\n(function () {\n  // …\n})();\n```\n\nFor use-cases of IIFEs, you can read [emulating private methods with closures](/en-US/docs/Web/JavaScript/Guide/Closures#emulating_private_methods_with_closures)."
   },
   {
-    "chunk_id": "language_overview-041",
-    "documento": "language_overview",
-    "seccion": "Functions > Recursive functions",
-    "texto": "### Recursive functions\n\nJavaScript allows you to call functions recursively. This is particularly useful for dealing with tree structures, such as those found in the browser DOM.\n\n```js\nfunction countChars(elm) {\n  if (elm.nodeType === 3) {\n    // TEXT_NODE\n    return elm.nodeValue.length;\n  }\n  let count = 0;\n  for (let i = 0, child; (child = elm.childNodes[i]); i++) {\n    count += countChars(child);\n  }\n  return count;\n}\n```\n\nFunction expressions can be named as well, which allows them to be recursive.\n\n```js\nconst charsInBody = (function counter(elm) {\n  if (elm.nodeType === 3) {\n    // TEXT_NODE\n    return elm.nodeValue.length;\n  }\n  let count = 0;\n  for (let i = 0, child; (child = elm.childNodes[i]); i++) {\n    count += counter(child);\n  }\n  return count;\n})(document.body);\n```"
-  },
-  {
-    "chunk_id": "language_overview-042",
+    "chunk_id": "language_overview-013",
     "documento": "language_overview",
     "seccion": "Functions > Recursive functions",
     "texto": "The name provided to a function expression as above is only available to the function's own scope. This allows more optimizations to be done by the engine and results in more readable code. The name also shows up in the debugger and some stack traces, which can save you time when debugging.\n\nIf you are used to functional programming, beware of the performance implications of recursion in JavaScript. Although the language specification specifies [tail-call optimization](https://en.wikipedia.org/wiki/Tail_call), only JavaScriptCore (used by Safari) has implemented it, due to the difficulty of recovering stack traces and debuggability. For deep recursion, consider using iteration instead to avoid stack overflow."
   },
   {
-    "chunk_id": "language_overview-043",
+    "chunk_id": "language_overview-014",
     "documento": "language_overview",
     "seccion": "Functions > Functions are first-class objects",
     "texto": "### Functions are first-class objects\n\nJavaScript functions are first-class objects. This means that they can be assigned to variables, passed as arguments to other functions, and returned from other functions. In addition, JavaScript supports [closures](/en-US/docs/Web/JavaScript/Guide/Closures) out-of-the-box without explicit capturing, allowing you to conveniently apply functional programming styles.\n\n```js\n// Function returning function\nconst add = (x) => (y) => x + y;\n// Function accepting function\nconst babies = [\"dog\", \"cat\", \"hen\"].map((name) => `baby ${name}`);\n```\n\nNote that JavaScript functions are themselves objects — like everything else in JavaScript — and you can add or change properties on them just like we've seen earlier in the Objects section."
   },
   {
-    "chunk_id": "language_overview-044",
-    "documento": "language_overview",
-    "seccion": "Functions > Inner functions",
-    "texto": "### Inner functions\n\nJavaScript function declarations are allowed inside other functions. An important detail of nested functions in JavaScript is that they can access variables in their parent function's scope:\n\n```js\nfunction parentFunc() {\n  const a = 1;\n\n  function nestedFunc() {\n    const b = 4; // parentFunc can't use this\n    return a + b;\n  }\n  return nestedFunc(); // 5\n}\n```\n\nThis provides a great deal of utility in writing more maintainable code. If a called function relies on one or two other functions that are not useful to any other part of your code, you can nest those utility functions inside it. This keeps the number of functions that are in the global scope down."
-  },
-  {
-    "chunk_id": "language_overview-045",
+    "chunk_id": "language_overview-015",
     "documento": "language_overview",
     "seccion": "Functions > Inner functions",
     "texto": "This is also a great counter to the lure of global variables. When writing complex code, it is often tempting to use global variables to share values between multiple functions, which leads to code that is hard to maintain. Nested functions can share variables in their parent, so you can use that mechanism to couple functions together without polluting your global namespace."
   },
   {
-    "chunk_id": "language_overview-046",
-    "documento": "language_overview",
-    "seccion": "Classes",
-    "texto": "## Classes\n\nJavaScript offers the [class](/en-US/docs/Web/JavaScript/Reference/Classes) syntax that's very similar to languages like Java.\n\n```js\nclass Person {\n  constructor(name) {\n    this.name = name;\n  }\n  sayHello() {\n    return `Hello, I'm ${this.name}!`;\n  }\n}\n\nconst p = new Person(\"Maria\");\nconsole.log(p.sayHello());\n```\n\nJavaScript classes are just functions that must be instantiated with the [`new`](/en-US/docs/Web/JavaScript/Reference/Operators/new) operator. Every time a class is instantiated, it returns an object containing the methods and properties that the class specified. Classes don't enforce any code organization — for example, you can have functions returning classes, or you can have multiple classes per file. Here's an example of how ad hoc the creation of a class can be: it's just an expression returned from an arrow function. This pattern is called a [mixin](/en-US/docs/Web/JavaScript/Reference/Classes/extends#mix-ins)."
-  },
-  {
-    "chunk_id": "language_overview-047",
+    "chunk_id": "language_overview-016",
     "documento": "language_overview",
     "seccion": "Classes",
     "texto": "```js\nconst withAuthentication = (cls) =>\n  class extends cls {\n    authenticate() {\n      // …\n    }\n  };\n\nclass Admin extends withAuthentication(Person) {\n  // …\n}\n```\n\nStatic properties are created by prepending `static`. Private fields and methods are created by prepending a hash `#` (not `private`). The hash is an integral part of the element's name, and distinguishes it from a regular string-keyed property. (Think about `#` as `_` in Python.) Unlike most other languages, there's absolutely no way to read a private element outside the class body — not even in derived classes.\n\nFor a detailed guide on various class features, you can read the [guide page](/en-US/docs/Web/JavaScript/Guide/Using_classes)."
   },
   {
-    "chunk_id": "language_overview-048",
-    "documento": "language_overview",
-    "seccion": "Asynchronous programming",
-    "texto": "## Asynchronous programming\n\nJavaScript is single-threaded by nature. There's no [paralleling](https://en.wikipedia.org/wiki/Parallel_computing); only [concurrency](https://en.wikipedia.org/wiki/Concurrent_computing). Asynchronous programming is powered by an [event loop](/en-US/docs/Web/JavaScript/Reference/Execution_model), which allows a set of tasks to be queued and polled for completion.\n\nThere are three idiomatic ways to write asynchronous code in JavaScript:\n\n- Callback-based (such as setTimeout())\n- Promise-based\n- async/await, which is a syntactic sugar for Promises\n\nFor example, here's what a file-read operation might look like in JavaScript:"
-  },
-  {
-    "chunk_id": "language_overview-049",
-    "documento": "language_overview",
-    "seccion": "Asynchronous programming",
-    "texto": "For example, here's what a file-read operation might look like in JavaScript:\n\n```js\n// Callback-based\nfs.readFile(filename, (err, content) => {\n  // This callback is invoked when the file is read, which could be after a while\n  if (err) {\n    throw err;\n  }\n  console.log(content);\n});\n// Code here will be executed while the file is waiting to be read\n\n// Promise-based\nfs.readFile(filename)\n  .then((content) => {\n    // What to do when the file is read\n    console.log(content);\n  })\n  .catch((err) => {\n    throw err;\n  });\n// Code here will be executed while the file is waiting to be read\n\n// Async/await\nasync function readFile(filename) {\n  const content = await fs.readFile(filename);\n  console.log(content);\n}\n```"
-  },
-  {
-    "chunk_id": "language_overview-050",
-    "documento": "language_overview",
-    "seccion": "Asynchronous programming",
-    "texto": "The core language doesn't specify any asynchronous programming features, but it's crucial when interacting with the external environment — from [asking user permissions](/en-US/docs/Web/API/Permissions_API), to [fetching data](/en-US/docs/Web/API/Fetch_API/Using_Fetch), to [reading files](https://nodejs.org/api/fs.html). Keeping the potentially long-running operations async ensures that other processes can still run while this one waits — for example, the browser will not freeze while waiting for the user to click a button to grant permission."
-  },
-  {
-    "chunk_id": "language_overview-051",
-    "documento": "language_overview",
-    "seccion": "Asynchronous programming",
-    "texto": "If you have an async value, it's not possible to get its value synchronously. For example, if you have a promise, you can only access the eventual result via the [`then()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then) method. Similarly, await can only be used in an async context, which is usually an async function or a module. Promises are _never blocking_ — only the logic depending on the promise's result will be deferred; everything else continues to execute in the meantime. If you are a functional programmer, you may recognize promises as [monads](<https://en.wikipedia.org/wiki/Monad_(functional_programming)>) which can be mapped with `then()` (however, they are not _proper_ monads because they auto-flatten; i.e., you can't have a `Promise<Promise<T>>`)."
-  },
-  {
-    "chunk_id": "language_overview-052",
+    "chunk_id": "language_overview-017",
     "documento": "language_overview",
     "seccion": "Asynchronous programming",
     "texto": "In fact, the single-threaded model has made Node.js a popular choice for server-side programming due to its non-blocking IO, making handling a large number of database or file-system requests very performant. However, CPU-bound (computationally intensive) tasks that are pure JavaScript will still block the main thread. To achieve real paralleling, you may need to use [workers](/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).\n\nTo learn more about asynchronous programming, you can read about [using promises](/en-US/docs/Web/JavaScript/Guide/Using_promises) or follow the [asynchronous JavaScript](/en-US/docs/Learn_web_development/Extensions/Async_JS) tutorial."
   },
   {
-    "chunk_id": "language_overview-053",
-    "documento": "language_overview",
-    "seccion": "Modules",
-    "texto": "## Modules\n\nJavaScript also specifies a module system supported by most runtimes. A module is usually a file, identified by its file path or URL. You can use the import and export statements to exchange data between modules:\n\n```js\nimport { foo } from \"./foo.js\";\n\n// Unexported variables are local to the module\nconst b = 2;\n\nexport const a = 1;\n```\n\nUnlike Haskell, Python, Java, etc., JavaScript module resolution is entirely host-defined — it's usually based on URLs or file paths, so relative file paths \"just work\" and are relative to the current module's path instead of some project root path."
-  },
-  {
-    "chunk_id": "language_overview-054",
+    "chunk_id": "language_overview-018",
     "documento": "language_overview",
     "seccion": "Modules",
     "texto": "However, the JavaScript language doesn't offer standard library modules — all core functionalities are powered by global variables like [`Math`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math) and [`Intl`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl) instead. This is due to the long history of JavaScript lacking a module system, and the fact that opting into the module system involves some changes to the runtime setup.\n\nDifferent runtimes may use different module systems. For example, [Node.js](https://nodejs.org/en/) uses the package manager [npm](https://www.npmjs.com/) and is mostly file-system based, while [Deno](https://deno.com/) and browsers are fully URL-based and modules can be resolved from HTTP URLs.\n\nFor more information, see the [modules guide page](/en-US/docs/Web/JavaScript/Guide/Modules)."
   },
   {
-    "chunk_id": "language_overview-055",
-    "documento": "language_overview",
-    "seccion": "Language and runtime",
-    "texto": "## Language and runtime\n\nThroughout this page, we've constantly mentioned that certain features are _language-level_ while others are _runtime-level_.\n\nJavaScript is a general-purpose scripting language. The [core language specification](/en-US/docs/Web/JavaScript/Reference/JavaScript_technologies_overview#javascript_the_core_language_ecmascript) focuses on pure computational logic. It doesn't deal with any input/output — in fact, without extra runtime-level APIs (most notably [`console.log()`](/en-US/docs/Web/API/console/log_static)), a JavaScript program's behavior is entirely unobservable."
-  },
-  {
-    "chunk_id": "language_overview-056",
-    "documento": "language_overview",
-    "seccion": "Language and runtime",
-    "texto": "A runtime, or a host, is something that feeds data to the JavaScript engine (the interpreter), provides extra global properties, and provides hooks for the engine to interact with the outside world. Module resolution, reading data, printing messages, sending network requests, etc. are all runtime-level operations. Since its inception, JavaScript has been adopted in various environments, such as browsers (which provide APIs like [DOM](/en-US/docs/Web/API/Document_Object_Model)), Node.js (which provides APIs like [file system access](https://nodejs.org/api/fs.html)), etc. JavaScript has been successfully integrated in web (which was its primary purpose), mobile apps, desktop apps, server-side apps, serverless, embedded systems, and more. While you learn about JavaScript core features, it's also important to understand host-provided features in order to put the knowledge to use."
-  },
-  {
-    "chunk_id": "language_overview-057",
+    "chunk_id": "language_overview-019",
     "documento": "language_overview",
     "seccion": "Language and runtime",
     "texto": "For example, you can read about all [web platform APIs](/en-US/docs/Web/API), which are implemented by browsers, and sometimes non-browsers."
   },
   {
-    "chunk_id": "language_overview-058",
+    "chunk_id": "language_overview-020",
     "documento": "language_overview",
     "seccion": "Further exploration",
     "texto": "## Further exploration\n\nThis page offers a very basic insight into how various JavaScript features compare with other languages. If you want to learn more about the language itself and the nuances of each feature, you can read the [JavaScript guide](/en-US/docs/Web/JavaScript/Guide) and the [JavaScript reference](/en-US/docs/Web/JavaScript/Reference).\n\nThere are some essential parts of the language that we have omitted due to space and complexity, but you can explore on your own:\n\n- [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)\n- [Closures](/en-US/docs/Web/JavaScript/Guide/Closures)\n- [Regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions)\n- [Iteration](/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators)"

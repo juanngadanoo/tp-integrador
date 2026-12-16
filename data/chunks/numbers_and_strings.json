@@ -51,130 +51,70 @@
     "chunk_id": "numbers_and_strings-008",
     "documento": "numbers_and_strings",
     "seccion": "Number object",
-    "texto": "## Number object\n\nThe built-in Number object has properties for numerical constants, such as maximum value, not-a-number, and infinity. You cannot change the values of these properties and you use them as follows:\n\n```js\nconst biggestNum = Number.MAX_VALUE;\nconst smallestNum = Number.MIN_VALUE;\nconst infiniteNum = Number.POSITIVE_INFINITY;\nconst negInfiniteNum = Number.NEGATIVE_INFINITY;\nconst notANum = Number.NaN;\n```\n\nYou always refer to a property of the predefined `Number` object as shown above, and not as a property of a `Number` object you create yourself.\n\nThe following table summarizes the `Number` object's properties."
-  },
-  {
-    "chunk_id": "numbers_and_strings-009",
-    "documento": "numbers_and_strings",
-    "seccion": "Number object",
-    "texto": "| Property | Description |\n| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |\n| Number.MAX_VALUE | The largest positive representable number (`1.7976931348623157e+308`) |\n| Number.MIN_VALUE | The smallest positive representable number (`5e-324`) |\n| Number.NaN | Special \"not a number\" value |\n| Number.NEGATIVE_INFINITY | Special negative infinite value; returned on overflow |\n| Number.POSITIVE_INFINITY | Special positive infinite value; returned on overflow |\n| Number.EPSILON | Difference between `1` and the smallest value greater than `1` that can be represented as a Number (`2.220446049250313e-16`) |\n| Number.MIN_SAFE_INTEGER | Minimum safe integer in JavaScript (−2^53 + 1, or `−9007199254740991`) |\n| Number.MAX_SAFE_INTEGER | Maximum safe integer in JavaScript (+2^53 − 1, or `+9007199254740991`) |"
-  },
-  {
-    "chunk_id": "numbers_and_strings-010",
-    "documento": "numbers_and_strings",
-    "seccion": "Number object",
-    "texto": "| Method | Description |\n| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |\n| Number.parseFloat() | Parses a string argument and returns a floating point number. Same as the global parseFloat() function. |\n| Number.parseInt() | Parses a string argument and returns an integer of the specified radix or base. Same as the global parseInt() function. |\n| Number.isFinite() | Determines whether the passed value is a finite number. |\n| Number.isInteger() | Determines whether the passed value is an integer. |\n| Number.isNaN() | Determines whether the passed value is NaN. More robust version of the original global isNaN(). |\n| Number.isSafeInteger() | Determines whether the provided value is a number that is a _safe integer_. |"
-  },
-  {
-    "chunk_id": "numbers_and_strings-011",
-    "documento": "numbers_and_strings",
-    "seccion": "Number object",
     "texto": "The `Number` prototype provides methods for retrieving information from `Number` objects in various formats. The following table summarizes the methods of `Number.prototype`.\n\n| Method | Description |\n| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |\n| toExponential() | Returns a string representing the number in exponential notation. |\n| toFixed() | Returns a string representing the number in fixed-point notation. |\n| toPrecision() | Returns a string representing the number to a specified precision in fixed-point notation. |"
   },
   {
-    "chunk_id": "numbers_and_strings-012",
-    "documento": "numbers_and_strings",
-    "seccion": "Math object",
-    "texto": "## Math object\n\nThe built-in Math object has properties and methods for mathematical constants and functions. For example, the `Math` object's `PI` property has the value of pi (3.141…), which you would use in an application as\n\n```js\nMath.PI;\n```\n\nSimilarly, standard mathematical functions are methods of `Math`. These include trigonometric, logarithmic, exponential, and other functions. For example, if you want to use the trigonometric function sine, you would write\n\n```js\nMath.sin(1.56);\n```\n\nNote that all trigonometric methods of `Math` take arguments in radians.\n\nThe following table summarizes the `Math` object's methods."
-  },
-  {
-    "chunk_id": "numbers_and_strings-013",
-    "documento": "numbers_and_strings",
-    "seccion": "Math object",
-    "texto": "<table class=\"standard-table\">\n  <caption>\n    Methods of\n    <code>Math</code>\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Method</th>\n      <th scope=\"col\">Description</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>abs()</td>\n      <td>Absolute value</td>\n    </tr>\n    <tr>\n      <td>\n        sin(),\n        cos(),\n        tan()\n      </td>\n      <td>Standard trigonometric functions; with the argument in radians.</td>\n    </tr>\n    <tr>\n      <td>\n        asin(),\n        acos(),\n        atan(),\n        atan2()\n      </td>\n      <td>Inverse trigonometric functions; return values in radians.</td>\n    </tr>\n    <tr>\n      <td>\n        sinh(),\n        cosh(),\n        tanh()\n      </td>\n      <td>Hyperbolic functions; argument in hyperbolic angle.</td>\n    </tr>\n    <tr>\n      <td>\n        asinh(),\n        acosh(),\n        atanh()\n      </td>\n      <td>Inverse hyperbolic functions; return values in hyperbolic angle.</td>\n    </tr>\n    <tr>\n      <td>\n        <p>"
-  },
-  {
-    "chunk_id": "numbers_and_strings-014",
-    "documento": "numbers_and_strings",
-    "seccion": "Math object",
-    "texto": "          pow(),\n          exp(),\n          expm1(),\n          log(),\n          log10(),\n          log1p(),\n          log2()\n        </p>\n      </td>\n      <td>Exponential and logarithmic functions.</td>\n    </tr>\n    <tr>\n      <td>\n        floor(),\n        ceil()\n      </td>\n      <td>\n        Returns the largest/smallest integer less/greater than or equal to an\n        argument.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        min(),\n        max()\n      </td>\n      <td>\n        Returns the minimum or maximum (respectively) value of a comma separated\n        list of numbers as arguments.\n      </td>\n    </tr>\n    <tr>\n      <td>random()</td>\n      <td>Returns a random number between 0 and 1.</td>\n    </tr>\n    <tr>\n      <td>\n        round(),\n        fround(),\n        trunc(),\n      </td>\n      <td>Rounding and truncation functions.</td>\n    </tr>\n    <tr>\n      <td>\n        sqrt(),\n        cbrt(),\n        hypot()\n      </td>\n      <td>"
-  },
-  {
-    "chunk_id": "numbers_and_strings-015",
+    "chunk_id": "numbers_and_strings-009",
     "documento": "numbers_and_strings",
     "seccion": "Math object",
     "texto": "        Square root, cube root, Square root of the sum of square arguments.\n      </td>\n    </tr>\n    <tr>\n      <td>sign()</td>\n      <td>\n        The sign of a number, indicating whether the number is positive,\n        negative or zero.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        clz32(),<br />imul()\n      </td>\n      <td>\n        Number of leading zero bits in the 32-bit binary representation.<br />The\n        result of the C-like 32-bit multiplication of the two arguments.\n      </td>\n    </tr>\n  </tbody>\n</table>\n\nUnlike many other objects, you never create a `Math` object of your own. You always use the built-in `Math` object."
   },
   {
-    "chunk_id": "numbers_and_strings-016",
-    "documento": "numbers_and_strings",
-    "seccion": "BigInts",
-    "texto": "## BigInts\n\nOne shortcoming of number values is they only have 64 bits. In practice, due to using IEEE 754 encoding, they cannot represent any integer larger than [`Number.MAX_SAFE_INTEGER`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER) (which is 2<sup>53</sup> - 1) accurately. To solve the need of encoding binary data and to interoperate with other languages that offer wide integers like `i64` (64-bit integers) and `i128` (128-bit integers), JavaScript also offers another data type to represent _arbitrarily large integers_: [`BigInt`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt).\n\nA BigInt can be defined as an integer literal suffixed by `n`:\n\n```js\nconst b1 = 123n;\n// Can be arbitrarily large.\nconst b2 = -1234567890987654321n;\n```\n\nBigInts can also be constructed from number values or string values using the [`BigInt`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt/BigInt) constructor."
-  },
-  {
-    "chunk_id": "numbers_and_strings-017",
-    "documento": "numbers_and_strings",
-    "seccion": "BigInts",
-    "texto": "```js\nconst b1 = BigInt(123);\n// Using a string prevents loss of precision, since long number\n// literals don't represent what they seem like.\nconst b2 = BigInt(\"-1234567890987654321\");\n```\n\nConceptually, a BigInt is just an arbitrarily long sequence of bits which encodes an integer. You can safely do any arithmetic operations without losing precision or over-/underflowing.\n\n```js\nconst integer = 12 ** 34; // 4.9222352429520264e+36; only has limited precision\nconst bigint = 12n ** 34n; // 4922235242952026704037113243122008064n\n```\n\nCompared to numbers, BigInt values yield higher precision when representing large _integers_; however, they cannot represent _floating-point numbers_. For example, division would round to zero:\n\n```js\nconst bigintDiv = 5n / 2n; // 2n, because there's no 2.5 in BigInt\n```\n\n`Math` functions cannot be used on BigInt values; they only work with numbers."
-  },
-  {
-    "chunk_id": "numbers_and_strings-018",
+    "chunk_id": "numbers_and_strings-010",
     "documento": "numbers_and_strings",
     "seccion": "BigInts",
     "texto": "`Math` functions cannot be used on BigInt values; they only work with numbers.\n\nChoosing between BigInt and number depends on your use-case and your input's range. The precision of numbers should be able to accommodate most day-to-day tasks already, and BigInts are most suitable for handling binary data.\n\nRead more about what you can do with BigInt values in the [Expressions and Operators](/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators#bigint_operators) section, or the [BigInt reference](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt)."
   },
   {
-    "chunk_id": "numbers_and_strings-019",
+    "chunk_id": "numbers_and_strings-011",
     "documento": "numbers_and_strings",
     "seccion": "Strings",
     "texto": "## Strings\n\nJavaScript's [String](/en-US/docs/Glossary/String) type is used to represent textual data. It is a set of \"elements\" of 16-bit unsigned integer values (UTF-16 code units). Each element in the String occupies a position in the String. The first element is at index 0, the next at index 1, and so on. The length of a String is the number of elements in it. You can create strings using string literals or string objects."
   },
   {
-    "chunk_id": "numbers_and_strings-020",
+    "chunk_id": "numbers_and_strings-012",
     "documento": "numbers_and_strings",
     "seccion": "Strings > String literals",
     "texto": "### String literals\n\nYou can declare strings in source code using either single or double quotes:\n\n```js-nolint\n'foo'\n\"bar\"\n```\n\nWithin a string literal, most characters can be entered literally. The only exceptions are the backslash (`\\`, which starts an escape sequence), the quote character being used to enclose the string, which terminates the string, and the newline character, which is a syntax error if not preceded by a backslash.\n\nMore advanced strings can be created using escape sequences:"
   },
   {
-    "chunk_id": "numbers_and_strings-021",
+    "chunk_id": "numbers_and_strings-013",
     "documento": "numbers_and_strings",
     "seccion": "Strings > String literals > Hexadecimal escape sequences",
     "texto": "#### Hexadecimal escape sequences\n\nThe number after \\x is interpreted as a [hexadecimal](https://en.wikipedia.org/wiki/Hexadecimal) number.\n\n```js-nolint\n\"\\xA9\" // \"©\"\n```"
   },
   {
-    "chunk_id": "numbers_and_strings-022",
+    "chunk_id": "numbers_and_strings-014",
     "documento": "numbers_and_strings",
     "seccion": "Strings > String literals > Unicode escape sequences",
     "texto": "#### Unicode escape sequences\n\nThe Unicode escape sequences require at least four hexadecimal digits following `\\u`.\n\n```js-nolint\n\"\\u00A9\" // \"©\"\n```"
   },
   {
-    "chunk_id": "numbers_and_strings-023",
+    "chunk_id": "numbers_and_strings-015",
     "documento": "numbers_and_strings",
     "seccion": "Strings > String literals > Unicode code point escapes",
     "texto": "#### Unicode code point escapes\n\nWith Unicode code point escapes, any character can be escaped using hexadecimal numbers so that it is possible to use Unicode code points up to `0x10FFFF`. With the four-digit Unicode escapes it is often necessary to write the surrogate halves separately to achieve the same result.\n\nSee also String.fromCodePoint() or String.prototype.codePointAt().\n\n```js-nolint\n\"\\u{2F804}\"\n\n// the same with simple Unicode escapes\n\"\\uD87E\\uDC04\"\n```"
   },
   {
-    "chunk_id": "numbers_and_strings-024",
-    "documento": "numbers_and_strings",
-    "seccion": "String object",
-    "texto": "## String object\n\nYou can call methods directly on a string value:\n\n```js\nconsole.log(\"hello\".toUpperCase()); // HELLO\n```\n\nThe following methods are available on String values:"
-  },
-  {
-    "chunk_id": "numbers_and_strings-025",
-    "documento": "numbers_and_strings",
-    "seccion": "String object",
-    "texto": "The following methods are available on String values:\n\n- Query: get the character or character code at a particular string index. Methods include at(), charAt(), charCodeAt(), and codePointAt().\n- Search: get information about a substring that conforms to a pattern, or test if a particular substring exists. Methods include indexOf(), lastIndexOf(), startsWith(), endsWith(), includes(), match(), matchAll(), and search()\n- Composition: combine strings into a longer string. Methods include padStart(), padEnd(), concat(), and repeat().\n- Decomposition: break a string into smaller strings. Methods include split(), slice(), substring(), substr(), trim(), trimStart(), and trimEnd().\n- Transformation: return a new string based on the current string's content. Methods include toLowerCase(), toUpperCase(), toLocaleLowerCase(), toLocaleUpperCase(), normalize(), and toWellFormed()."
-  },
-  {
-    "chunk_id": "numbers_and_strings-026",
+    "chunk_id": "numbers_and_strings-016",
     "documento": "numbers_and_strings",
     "seccion": "String object",
     "texto": "When working with strings, there are two other objects that provide important functionality for string manipulation: RegExp and Intl. They are introduced in [regular expressions](/en-US/docs/Web/JavaScript/Guide/Regular_expressions) and [internationalization](/en-US/docs/Web/JavaScript/Guide/Internationalization) respectively."
   },
   {
-    "chunk_id": "numbers_and_strings-027",
+    "chunk_id": "numbers_and_strings-017",
     "documento": "numbers_and_strings",
     "seccion": "Template literals",
     "texto": "## Template literals\n\n[Template literals](/en-US/docs/Web/JavaScript/Reference/Template_literals) are string literals allowing embedded expressions. You can use multi-line strings and string interpolation features with them.\n\nTemplate literals are enclosed by backtick ([grave accent](https://en.wikipedia.org/wiki/Grave_accent)) characters (`` ` ``) instead of double or single quotes. Template literals can contain placeholders. These are indicated by the dollar sign and curly braces (`${expression}`)."
   },
   {
-    "chunk_id": "numbers_and_strings-028",
+    "chunk_id": "numbers_and_strings-018",
     "documento": "numbers_and_strings",
     "seccion": "Template literals > Multi-lines",
     "texto": "### Multi-lines\n\nAny new line characters inserted in the source are part of the template literal. Using normal strings, you would have to use the following syntax in order to get multi-line strings:\n\n```js\nconsole.log(\n  \"string text line 1\\n\\\nstring text line 2\",\n);\n// \"string text line 1\n// string text line 2\"\n```\n\nTo get the same effect with multi-line strings, you can now write:\n\n```js\nconsole.log(`string text line 1\nstring text line 2`);\n// \"string text line 1\n// string text line 2\"\n```"
   },
   {
-    "chunk_id": "numbers_and_strings-029",
+    "chunk_id": "numbers_and_strings-019",
     "documento": "numbers_and_strings",
     "seccion": "Template literals > Embedded expressions",
     "texto": "### Embedded expressions\n\nIn order to embed expressions within normal strings, you would use the following syntax:\n\n```js\nconst five = 5;\nconst ten = 10;\nconsole.log(\n  \"Fifteen is \" + (five + ten) + \" and not \" + (2 * five + ten) + \".\",\n);\n// \"Fifteen is 15 and not 20.\"\n```\n\nNow, with template literals, you are able to make use of the syntactic sugar making substitutions like this more readable:\n\n```js\nconst five = 5;\nconst ten = 10;\nconsole.log(`Fifteen is ${five + ten} and not ${2 * five + ten}.`);\n// \"Fifteen is 15 and not 20.\"\n```\n\nFor more information, read about [Template literals](/en-US/docs/Web/JavaScript/Reference/Template_literals) in the [JavaScript reference](/en-US/docs/Web/JavaScript/Reference)."

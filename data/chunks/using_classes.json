@@ -3,262 +3,82 @@
     "chunk_id": "using_classes-000",
     "documento": "using_classes",
     "seccion": "Using classes",
-    "texto": "# Using classes\n\nJavaScript is a prototype-based language — an object's behaviors are specified by its own properties and its prototype's properties. However, with the addition of [classes](/en-US/docs/Web/JavaScript/Reference/Classes), the creation of hierarchies of objects and the inheritance of properties and their values are much more in line with other object-oriented languages such as Java. In this section, we will demonstrate how objects can be created from classes.\n\nIn many other languages, _classes_, or constructors, are clearly distinguished from _objects_, or instances. In JavaScript, classes are mainly an abstraction over the existing prototypical inheritance mechanism — all patterns are convertible to prototype-based inheritance. Classes themselves are normal JavaScript values as well, and have their own prototype chains. In fact, most plain JavaScript functions can be used as constructors — you use the `new` operator with a constructor function to create a new object."
-  },
-  {
-    "chunk_id": "using_classes-001",
-    "documento": "using_classes",
-    "seccion": "Using classes",
     "texto": "We will be playing with the well-abstracted class model in this tutorial, and discuss what semantics classes offer. If you want to dive deep into the underlying prototype system, you can read the [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) guide.\n\nThis chapter assumes that you are already somewhat familiar with JavaScript and that you have used ordinary objects."
   },
   {
-    "chunk_id": "using_classes-002",
-    "documento": "using_classes",
-    "seccion": "Overview of classes",
-    "texto": "## Overview of classes\n\nIf you have some hands-on experience with JavaScript, or have followed along with the guide, you probably have already used classes, even if you haven't created one. For example, this [may seem familiar to you](/en-US/docs/Web/JavaScript/Guide/Representing_dates_times):\n\n```js\nconst bigDay = new Date(2019, 6, 19);\nconsole.log(bigDay.toLocaleDateString());\nif (bigDay.getTime() < Date.now()) {\n  console.log(\"Once upon a time...\");\n}\n```"
-  },
-  {
-    "chunk_id": "using_classes-003",
-    "documento": "using_classes",
-    "seccion": "Overview of classes",
-    "texto": "On the first line, we created an instance of the class [`Date`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date), and called it `bigDay`. On the second line, we called a [method](/en-US/docs/Glossary/Method) [`toLocaleDateString()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/toLocaleDateString) on the `bigDay` instance, which returns a string. Then, we compared two numbers: one returned from the [`getTime()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime) method, the other directly called from the `Date` class _itself_, as [`Date.now()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now).\n\n`Date` is a built-in class of JavaScript. From this example, we can get some basic ideas of what classes do:"
-  },
-  {
-    "chunk_id": "using_classes-004",
+    "chunk_id": "using_classes-001",
     "documento": "using_classes",
     "seccion": "Overview of classes",
     "texto": "`Date` is a built-in class of JavaScript. From this example, we can get some basic ideas of what classes do:\n\n- Classes create objects through the [`new`](/en-US/docs/Web/JavaScript/Reference/Operators/new) operator.\n- Each object has some properties (data or method) added by the class.\n- The class stores some properties (data or method) itself, which are usually used to interact with instances.\n\nThese correspond to the three key features of classes:\n\n- Constructor;\n- Instance methods and instance fields;\n- Static methods and static fields."
   },
   {
-    "chunk_id": "using_classes-005",
-    "documento": "using_classes",
-    "seccion": "Declaring a class",
-    "texto": "## Declaring a class\n\nClasses are usually created with _class declarations_.\n\n```js\nclass MyClass {\n  // class body...\n}\n```\n\nWithin a class body, there are a range of features available.\n\n```js\nclass MyClass {\n  // Constructor\n  constructor() {\n    // Constructor body\n  }\n  // Instance field\n  myField = \"foo\";\n  // Instance method\n  myMethod() {\n    // myMethod body\n  }\n  // Static field\n  static myStaticField = \"bar\";\n  // Static method\n  static myStaticMethod() {\n    // myStaticMethod body\n  }\n  // Static block\n  static {\n    // Static initialization code\n  }\n  // Fields, methods, static fields, and static methods all have\n  // \"private\" forms\n  #myPrivateField = \"bar\";\n}\n```\n\nIf you came from a pre-ES6 world, you may be more familiar with using functions as constructors. The pattern above would roughly translate to the following with function constructors:"
-  },
-  {
-    "chunk_id": "using_classes-006",
+    "chunk_id": "using_classes-002",
     "documento": "using_classes",
     "seccion": "Declaring a class",
     "texto": "```js\nfunction MyClass() {\n  this.myField = \"foo\";\n  // Constructor body\n}\nMyClass.myStaticField = \"bar\";\nMyClass.myStaticMethod = function () {\n  // myStaticMethod body\n};\nMyClass.prototype.myMethod = function () {\n  // myMethod body\n};\n\n(function () {\n  // Static initialization code\n})();\n```\n\n> [!NOTE]\n> Private fields and methods are new features in classes with no trivial equivalent in function constructors."
   },
   {
-    "chunk_id": "using_classes-007",
+    "chunk_id": "using_classes-003",
     "documento": "using_classes",
     "seccion": "Declaring a class > Constructing a class",
     "texto": "### Constructing a class\n\nAfter a class has been declared, you can create instances of it using the [`new`](/en-US/docs/Web/JavaScript/Reference/Operators/new) operator.\n\n```js\nconst myInstance = new MyClass();\nconsole.log(myInstance.myField); // 'foo'\nmyInstance.myMethod();\n```\n\nTypical function constructors can both be constructed with `new` and called without `new`. However, attempting to \"call\" a class without `new` will result in an error.\n\n```js\nconst myInstance = MyClass(); // TypeError: Class constructor MyClass cannot be invoked without 'new'\n```"
   },
   {
-    "chunk_id": "using_classes-008",
+    "chunk_id": "using_classes-004",
     "documento": "using_classes",
     "seccion": "Declaring a class > Class declaration hoisting",
     "texto": "### Class declaration hoisting\n\nUnlike function declarations, class declarations are not [hoisted](/en-US/docs/Glossary/Hoisting) (or, in some interpretations, hoisted but with the temporal dead zone restriction), which means you cannot use a class before it is declared.\n\n```js\nnew MyClass(); // ReferenceError: Cannot access 'MyClass' before initialization\n\nclass MyClass {}\n```\n\nThis behavior is similar to variables declared with [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let) and [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const)."
   },
   {
-    "chunk_id": "using_classes-009",
+    "chunk_id": "using_classes-005",
     "documento": "using_classes",
     "seccion": "Declaring a class > Class expressions",
     "texto": "### Class expressions\n\nSimilar to functions, class declarations also have their expression counterparts.\n\n```js\nconst MyClass = class {\n  // Class body...\n};\n```\n\nClass expressions can have names as well. The expression's name is only visible to the class's body.\n\n```js\nconst MyClass = class MyClassLongerName {\n  // Class body. Here MyClass and MyClassLongerName point to the same class.\n};\nnew MyClassLongerName(); // ReferenceError: MyClassLongerName is not defined\n```"
   },
   {
-    "chunk_id": "using_classes-010",
-    "documento": "using_classes",
-    "seccion": "Constructor",
-    "texto": "## Constructor\n\nPerhaps the most important job of a class is to act as a \"factory\" for objects. For example, when we use the `Date` constructor, we expect it to give a new object which represents the date data we passed in — which we can then manipulate with other methods the instance exposes. In classes, the instance creation is done by the [constructor](/en-US/docs/Web/JavaScript/Reference/Classes/constructor).\n\nAs an example, we would create a class called `Color`, which represents a specific color. Users create colors through passing in an [RGB](/en-US/docs/Glossary/RGB) triplet.\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    // Assign the RGB values as a property of `this`.\n    this.values = [r, g, b];\n  }\n}\n```\n\nOpen your browser's devtools, paste the above code into the console, and then create an instance:\n\n```js\nconst red = new Color(255, 0, 0);\nconsole.log(red);\n```\n\nYou should see some output like this:"
-  },
-  {
-    "chunk_id": "using_classes-011",
-    "documento": "using_classes",
-    "seccion": "Constructor",
-    "texto": "You should see some output like this:\n\n```plain\nObject { values: (3) […] }\n  values: Array(3) [ 255, 0, 0 ]\n```\n\nYou have successfully created a `Color` instance, and the instance has a `values` property, which is an array of the RGB values you passed in. That is pretty much equivalent to the following:\n\n```js\nfunction createColor(r, g, b) {\n  return {\n    values: [r, g, b],\n  };\n}\n```\n\nThe constructor's syntax is exactly the same as a normal function — which means you can use other syntaxes, like [rest parameters](/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters):\n\n```js\nclass Color {\n  constructor(...values) {\n    this.values = values;\n  }\n}\n\nconst red = new Color(255, 0, 0);\n// Creates an instance with the same shape as above.\n```\n\nEach time you call `new`, a different instance is created.\n\n```js\nconst red = new Color(255, 0, 0);\nconst anotherRed = new Color(255, 0, 0);\nconsole.log(red === anotherRed); // false\n```"
-  },
-  {
-    "chunk_id": "using_classes-012",
+    "chunk_id": "using_classes-006",
     "documento": "using_classes",
     "seccion": "Constructor",
     "texto": "```js\nconst red = new Color(255, 0, 0);\nconst anotherRed = new Color(255, 0, 0);\nconsole.log(red === anotherRed); // false\n```\n\nWithin a class constructor, the value of `this` points to the newly created instance. You can assign properties to it, or read existing properties (especially methods — which we will cover next).\n\nThe `this` value will be automatically returned as the result of `new`. You are advised to not return any value from the constructor — because if you return a non-primitive value, it will become the value of the `new` expression, and the value of `this` is dropped. (You can read more about what `new` does in [its description](/en-US/docs/Web/JavaScript/Reference/Operators/new#description).)\n\n```js\nclass MyClass {\n  constructor() {\n    this.myField = \"foo\";\n    return {};\n  }\n}\n\nconsole.log(new MyClass().myField); // undefined\n```"
   },
   {
-    "chunk_id": "using_classes-013",
-    "documento": "using_classes",
-    "seccion": "Instance methods",
-    "texto": "## Instance methods\n\nIf a class only has a constructor, it is not much different from a `createX` factory function which just creates plain objects. However, the power of classes is that they can be used as \"templates\" which automatically assign methods to instances.\n\nFor example, for `Date` instances, you can use a range of methods to get different information from a single date value, such as the [year](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getFullYear), [month](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getMonth), [day of the week](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay), etc. You can also set those values through the `setX` counterparts like [`setFullYear`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setFullYear).\n\nFor our own `Color` class, we can add a method called `getRed` which returns the red value of the color."
-  },
-  {
-    "chunk_id": "using_classes-014",
-    "documento": "using_classes",
-    "seccion": "Instance methods",
-    "texto": "For our own `Color` class, we can add a method called `getRed` which returns the red value of the color.\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n  }\n  getRed() {\n    return this.values[0];\n  }\n}\n\nconst red = new Color(255, 0, 0);\nconsole.log(red.getRed()); // 255\n```\n\nWithout methods, you may be tempted to define the function within the constructor:\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n    this.getRed = function () {\n      return this.values[0];\n    };\n  }\n}\n```\n\nThis also works. However, a problem is that this creates a new function every time a `Color` instance is created, even when they all do the same thing!\n\n```js\nconsole.log(new Color().getRed === new Color().getRed); // false\n```"
-  },
-  {
-    "chunk_id": "using_classes-015",
+    "chunk_id": "using_classes-007",
     "documento": "using_classes",
     "seccion": "Instance methods",
     "texto": "```js\nconsole.log(new Color().getRed === new Color().getRed); // false\n```\n\nIn contrast, if you use a method, it will be shared between all instances. A function can be shared between all instances, but still have its behavior differ when different instances call it, because the value of `this` is different. If you are curious _where_ this method is stored in — it's defined on the prototype of all instances, or `Color.prototype`, which is explained in more detail in [Inheritance and the prototype chain](/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain).\n\nSimilarly, we can create a new method called `setRed`, which sets the red value of the color.\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n  }\n  getRed() {\n    return this.values[0];\n  }\n  setRed(value) {\n    this.values[0] = value;\n  }\n}\n\nconst red = new Color(255, 0, 0);\nred.setRed(0);\nconsole.log(red.getRed()); // 0; of course, it should be called \"black\" at this stage!\n```"
   },
   {
-    "chunk_id": "using_classes-016",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "## Private fields\n\nYou might be wondering: why do we want to go to the trouble of using `getRed` and `setRed` methods, when we can directly access the `values` array on the instance?\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n  }\n}\n\nconst red = new Color(255, 0, 0);\nred.values[0] = 0;\nconsole.log(red.values[0]); // 0\n```\n\nThere is a philosophy in object-oriented programming called \"encapsulation\". This means you should not access the underlying implementation of an object, but instead use well-abstracted methods to interact with it. For example, if we suddenly decided to represent colors as [HSL](/en-US/docs/Web/CSS/Reference/Values/color_value/hsl) instead:"
-  },
-  {
-    "chunk_id": "using_classes-017",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "```js\nclass Color {\n  constructor(r, g, b) {\n    // values is now an HSL array!\n    this.values = rgbToHSL([r, g, b]);\n  }\n  getRed() {\n    return hslToRGB(this.values)[0];\n  }\n  setRed(value) {\n    const rgb = hslToRGB(this.values);\n    rgb[0] = value;\n    this.values = rgbToHSL(rgb);\n  }\n}\n\nconst red = new Color(255, 0, 0);\nconsole.log(red.values[0]); // 0; It's not 255 anymore, because the H value for pure red is 0\n```\n\nThe user assumption that `values` means the RGB value suddenly collapses, and it may cause their logic to break. So, if you are an implementor of a class, you would want to hide the internal data structure of your instance from your user, both to keep the API clean and to prevent the user's code from breaking when you do some \"harmless refactors\". In classes, this is done through [_private fields_](/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements)."
-  },
-  {
-    "chunk_id": "using_classes-018",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "A private field is an identifier prefixed with `#` (the hash symbol). The hash is an integral part of the field's name, which means a private field can never clash names with a public field or method. In order to refer to a private field anywhere in the class, you must _declare_ it in the class body (you can't create a private element on the fly). Apart from this, a private field is pretty much equivalent to a normal property.\n\n```js\nclass Color {\n  // Declare: every Color instance has a private field called #values.\n  #values;\n  constructor(r, g, b) {\n    this.#values = [r, g, b];\n  }\n  getRed() {\n    return this.#values[0];\n  }\n  setRed(value) {\n    this.#values[0] = value;\n  }\n}\n\nconst red = new Color(255, 0, 0);\nconsole.log(red.getRed()); // 255\n```"
-  },
-  {
-    "chunk_id": "using_classes-019",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "Accessing private fields outside the class is an early syntax error. The language can guard against this because `#privateField` is a special syntax, so it can do some static analysis and find all usage of private fields before even evaluating the code.\n\n```js-nolint example-bad\nconsole.log(red.#values); // SyntaxError: Private field '#values' must be declared in an enclosing class\n```\n\n> [!NOTE]\n> Code run in the Chrome console can access private elements outside the class. This is a DevTools-only relaxation of the JavaScript syntax restriction.\n\nPrivate fields in JavaScript are _hard private_: if the class does not implement methods that expose these private fields, there's absolutely no mechanism to retrieve them from outside the class. This means you are safe to do any refactors to your class's private fields, as long as the behavior of exposed methods stay the same."
-  },
-  {
-    "chunk_id": "using_classes-020",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "After we've made the `values` field private, we can add some more logic in the `getRed` and `setRed` methods, instead of making them simple pass-through methods. For example, we can add a check in `setRed` to see if it's a valid R value:\n\n```js\nclass Color {\n  #values;\n  constructor(r, g, b) {\n    this.#values = [r, g, b];\n  }\n  getRed() {\n    return this.#values[0];\n  }\n  setRed(value) {\n    if (value < 0 || value > 255) {\n      throw new RangeError(\"Invalid R value\");\n    }\n    this.#values[0] = value;\n  }\n}\n\nconst red = new Color(255, 0, 0);\nred.setRed(1000); // RangeError: Invalid R value\n```\n\nIf we leave the `values` property exposed, our users can easily circumvent that check by assigning to `values[0]` directly, and create invalid colors. But with a well-encapsulated API, we can make our code more robust and prevent logic errors downstream.\n\nA class method can read the private fields of other instances, as long as they belong to the same class."
-  },
-  {
-    "chunk_id": "using_classes-021",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "A class method can read the private fields of other instances, as long as they belong to the same class.\n\n```js\nclass Color {\n  #values;\n  constructor(r, g, b) {\n    this.#values = [r, g, b];\n  }\n  redDifference(anotherColor) {\n    // #values doesn't necessarily need to be accessed from this:\n    // you can access private fields of other instances belonging\n    // to the same class.\n    return this.#values[0] - anotherColor.#values[0];\n  }\n}\n\nconst red = new Color(255, 0, 0);\nconst crimson = new Color(220, 20, 60);\nred.redDifference(crimson); // 35\n```"
-  },
-  {
-    "chunk_id": "using_classes-022",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "However, if `anotherColor` is not a Color instance, `#values` won't exist. (Even if another class has an identically named `#values` private field, it's not referring to the same thing and cannot be accessed here.) Accessing a nonexistent private element throws an error instead of returning `undefined` like normal properties do. If you don't know if a private field exists on an object and you wish to access it without using `try`/`catch` to handle the error, you can use the [`in`](/en-US/docs/Web/JavaScript/Reference/Operators/in) operator.\n\n```js\nclass Color {\n  #values;\n  constructor(r, g, b) {\n    this.#values = [r, g, b];\n  }\n  redDifference(anotherColor) {\n    if (!(#values in anotherColor)) {\n      throw new TypeError(\"Color instance expected\");\n    }\n    return this.#values[0] - anotherColor.#values[0];\n  }\n}\n```"
-  },
-  {
-    "chunk_id": "using_classes-023",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "> [!NOTE]\n> Keep in mind that the `#` is a special identifier syntax, and you can't use the field name as if it's a string. `\"#values\" in anotherColor` would look for a property name literally called `\"#values\"`, instead of a private field.\n\nThere are some limitations in using private elements: the same name can't be declared twice in a single class, and they can't be deleted. Both lead to early syntax errors.\n\n```js-nolint example-bad\nclass BadIdeas {\n  #firstName;\n  #firstName; // syntax error occurs here\n  #lastName;\n  constructor() {\n    delete this.#lastName; // also a syntax error\n  }\n}\n```\n\nMethods, [getters, and setters](#accessor_fields) can be private as well. They're useful when you have something complex that the class needs to do internally but no other part of the code should be allowed to call."
-  },
-  {
-    "chunk_id": "using_classes-024",
-    "documento": "using_classes",
-    "seccion": "Private fields",
-    "texto": "For example, imagine creating [HTML custom elements](/en-US/docs/Web/API/Web_components/Using_custom_elements) that should do something somewhat complicated when clicked/tapped/otherwise activated. Furthermore, the somewhat complicated things that happen when the element is clicked should be restricted to this class, because no other part of the JavaScript will (or should) ever access it.\n\n```js\nclass Counter extends HTMLElement {\n  #xValue = 0;\n  constructor() {\n    super();\n    this.onclick = this.#clicked.bind(this);\n  }\n  get #x() {\n    return this.#xValue;\n  }\n  set #x(value) {\n    this.#xValue = value;\n    window.requestAnimationFrame(this.#render.bind(this));\n  }\n  #clicked() {\n    this.#x++;\n  }\n  #render() {\n    this.textContent = this.#x.toString();\n  }\n  connectedCallback() {\n    this.#render();\n  }\n}\n\ncustomElements.define(\"num-counter\", Counter);\n```"
-  },
-  {
-    "chunk_id": "using_classes-025",
+    "chunk_id": "using_classes-008",
     "documento": "using_classes",
     "seccion": "Private fields",
     "texto": "In this case, pretty much every field and method is private to the class. Thus, it presents an interface to the rest of the code that's essentially just like a built-in HTML element. No other part of the program has the power to affect any of the internals of `Counter`."
   },
   {
-    "chunk_id": "using_classes-026",
-    "documento": "using_classes",
-    "seccion": "Accessor fields",
-    "texto": "## Accessor fields\n\n`color.getRed()` and `color.setRed()` allow us to read and write to the red value of a color. If you come from languages like Java, you will be very familiar with this pattern. However, using methods to simply access a property is still somewhat unergonomic in JavaScript. _Accessor fields_ allow us to manipulate something as if it is an \"actual property\".\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n  }\n  get red() {\n    return this.values[0];\n  }\n  set red(value) {\n    this.values[0] = value;\n  }\n}\n\nconst red = new Color(255, 0, 0);\nred.red = 0;\nconsole.log(red.red); // 0\n```\n\nIt looks as if the object has a property called `red` — but actually, no such property exists on the instance! There are only two methods, but they are prefixed with `get` and `set`, which allows them to be manipulated as if they were properties.\n\nIf a field only has a getter but no setter, it will be effectively read-only."
-  },
-  {
-    "chunk_id": "using_classes-027",
+    "chunk_id": "using_classes-009",
     "documento": "using_classes",
     "seccion": "Accessor fields",
     "texto": "If a field only has a getter but no setter, it will be effectively read-only.\n\n```js\nclass Color {\n  constructor(r, g, b) {\n    this.values = [r, g, b];\n  }\n  get red() {\n    return this.values[0];\n  }\n}\n\nconst red = new Color(255, 0, 0);\nred.red = 0;\nconsole.log(red.red); // 255\n```\n\nIn [strict mode](/en-US/docs/Web/JavaScript/Reference/Strict_mode), the `red.red = 0` line will throw a type error: \"Cannot set property red of #\\<Color> which has only a getter\". In non-strict mode, the assignment is silently ignored."
   },
   {
-    "chunk_id": "using_classes-028",
+    "chunk_id": "using_classes-010",
     "documento": "using_classes",
     "seccion": "Public fields",
     "texto": "## Public fields\n\nPrivate fields also have their public counterparts, which allow every instance to have a property. Fields are usually designed to be independent of the constructor's parameters.\n\n```js\nclass MyClass {\n  luckyNumber = Math.random();\n}\nconsole.log(new MyClass().luckyNumber); // 0.5\nconsole.log(new MyClass().luckyNumber); // 0.3\n```\n\nPublic fields are almost equivalent to assigning a property to `this`. For example, the above example can also be converted to:\n\n```js\nclass MyClass {\n  constructor() {\n    this.luckyNumber = Math.random();\n  }\n}\n```"
   },
   {
-    "chunk_id": "using_classes-029",
-    "documento": "using_classes",
-    "seccion": "Static properties",
-    "texto": "## Static properties\n\nWith the `Date` example, we have also encountered the [`Date.now()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/now) method, which returns the current date. This method does not belong to any date instance — it belongs to the class itself. However, it's put on the `Date` class instead of being exposed as a global `DateNow()` function, because it's mostly useful when dealing with date instances.\n\n> [!NOTE]\n> Prefixing utility methods with what they deal with is called \"namespacing\" and is considered a good practice. For example, in addition to the older, unprefixed [`parseInt()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseInt) method, JavaScript also later added the prefixed [`Number.parseInt()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/parseInt) method to indicate that it's for dealing with numbers."
-  },
-  {
-    "chunk_id": "using_classes-030",
-    "documento": "using_classes",
-    "seccion": "Static properties",
-    "texto": "[_Static properties_](/en-US/docs/Web/JavaScript/Reference/Classes/static) are a group of class features that are defined on the class itself, rather than on individual instances of the class. These features include:\n\n- Static methods\n- Static fields\n- Static getters and setters\n\nEverything also has private counterparts. For example, for our `Color` class, we can create a static method that checks whether a given triplet is a valid RGB value:\n\n```js\nclass Color {\n  static isValid(r, g, b) {\n    return r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255;\n  }\n}\n\nColor.isValid(255, 0, 0); // true\nColor.isValid(1000, 0, 0); // false\n```\n\nStatic properties are very similar to their instance counterparts, except that:\n\n- They are all prefixed with `static`, and\n- They are not accessible from instances.\n\n```js\nconsole.log(new Color(0, 0, 0).isValid); // undefined\n```"
-  },
-  {
-    "chunk_id": "using_classes-031",
+    "chunk_id": "using_classes-011",
     "documento": "using_classes",
     "seccion": "Static properties",
     "texto": "```js\nconsole.log(new Color(0, 0, 0).isValid); // undefined\n```\n\nThere is also a special construct called a [_static initialization block_](/en-US/docs/Web/JavaScript/Reference/Classes/Static_initialization_blocks), which is a block of code that runs when the class is first loaded.\n\n```js\nclass MyClass {\n  static {\n    MyClass.myStaticProperty = \"foo\";\n  }\n}\n\nconsole.log(MyClass.myStaticProperty); // 'foo'\n```\n\nStatic initialization blocks are almost equivalent to immediately executing some code after a class has been declared. The only difference is that they have access to static private elements."
   },
   {
-    "chunk_id": "using_classes-032",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "## Extends and inheritance\n\nA key feature that classes bring about (in addition to ergonomic encapsulation with private fields) is _inheritance_, which means one object can \"borrow\" a large part of another object's behaviors, while overriding or enhancing certain parts with its own logic.\n\nFor example, suppose our `Color` class now needs to support transparency. We may be tempted to add a new field that indicates its transparency:\n\n```js\nclass Color {\n  #values;\n  constructor(r, g, b, a = 1) {\n    this.#values = [r, g, b, a];\n  }\n  get alpha() {\n    return this.#values[3];\n  }\n  set alpha(value) {\n    if (value < 0 || value > 1) {\n      throw new RangeError(\"Alpha value must be between 0 and 1\");\n    }\n    this.#values[3] = value;\n  }\n}\n```"
-  },
-  {
-    "chunk_id": "using_classes-033",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "However, this means every instance — even the vast majority which aren't transparent (those with an alpha value of 1) — will have to have the extra alpha value, which is not very elegant. Plus, if the features keep growing, our `Color` class will become very bloated and hard to maintain.\n\nInstead, in object-oriented programming, we would create a _derived class_. The derived class has access to all public properties of the parent class. In JavaScript, derived classes are declared with an [`extends`](/en-US/docs/Web/JavaScript/Reference/Classes/extends) clause, which indicates the class it extends from.\n\n```js\nclass ColorWithAlpha extends Color {\n  #alpha;\n  constructor(r, g, b, a) {\n    super(r, g, b);\n    this.#alpha = a;\n  }\n  get alpha() {\n    return this.#alpha;\n  }\n  set alpha(value) {\n    if (value < 0 || value > 1) {\n      throw new RangeError(\"Alpha value must be between 0 and 1\");\n    }\n    this.#alpha = value;\n  }\n}\n```"
-  },
-  {
-    "chunk_id": "using_classes-034",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "There are a few things that have immediately come to attention. First is that in the constructor, we are calling `super(r, g, b)`. It is a language requirement to call [`super()`](/en-US/docs/Web/JavaScript/Reference/Operators/super) before accessing `this`. The `super()` call calls the parent class's constructor to initialize `this` — here it's roughly equivalent to `this = new Color(r, g, b)`. You can have code before `super()`, but you cannot access `this` before `super()` — the language prevents you from accessing the uninitialized `this`.\n\nAfter the parent class is done with modifying `this`, the derived class can do its own logic. Here we added a private field called `#alpha`, and also provided a pair of getter/setters to interact with them."
-  },
-  {
-    "chunk_id": "using_classes-035",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "A derived class inherits all methods from its parent. For example, consider the `get red()` accessor we added to the `Color` in the [Accessor fields](#accessor_fields) section—even though we haven't declared one in `ColorWithAlpha`, we can still access `red` because this behavior is specified by the parent class:\n\n```js\nconst color = new ColorWithAlpha(255, 0, 0, 0.5);\nconsole.log(color.red); // 255\n```\n\nDerived classes can also override methods from the parent class. For example, all classes implicitly inherit the [`Object`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object) class, which defines some basic methods like [`toString()`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/toString). However, the base `toString()` method is notoriously useless, because it prints `[object Object]` in most cases:\n\n```js\nconsole.log(red.toString()); // [object Object]\n```\n\nInstead, our class can override it to print the color's RGB values:"
-  },
-  {
-    "chunk_id": "using_classes-036",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "Instead, our class can override it to print the color's RGB values:\n\n```js\nclass Color {\n  #values;\n  // …\n  toString() {\n    return this.#values.join(\", \");\n  }\n}\n\nconsole.log(new Color(255, 0, 0).toString()); // '255, 0, 0'\n```\n\nWithin derived classes, you can access the parent class's methods by using `super`. This allows you to build enhancement methods and avoid code duplication.\n\n```js\nclass ColorWithAlpha extends Color {\n  #alpha;\n  // …\n  toString() {\n    // Call the parent class's toString() and build on the return value\n    return `${super.toString()}, ${this.#alpha}`;\n  }\n}\n\nconsole.log(new ColorWithAlpha(255, 0, 0, 0.5).toString()); // '255, 0, 0, 0.5'\n```\n\nWhen you use `extends`, the static methods inherit from each other as well, so you can also override or enhance them."
-  },
-  {
-    "chunk_id": "using_classes-037",
-    "documento": "using_classes",
-    "seccion": "Extends and inheritance",
-    "texto": "When you use `extends`, the static methods inherit from each other as well, so you can also override or enhance them.\n\n```js\nclass ColorWithAlpha extends Color {\n  // …\n  static isValid(r, g, b, a) {\n    // Call the parent class's isValid() and build on the return value\n    return super.isValid(r, g, b) && a >= 0 && a <= 1;\n  }\n}\n\nconsole.log(ColorWithAlpha.isValid(255, 0, 0, -1)); // false\n```\n\nDerived classes don't have access to the parent class's private fields — this is another key aspect to JavaScript private fields being \"hard private\". Private fields are scoped to the class body itself and do not grant access to _any_ outside code.\n\n```js-nolint example-bad\nclass ColorWithAlpha extends Color {\n  log() {\n    console.log(this.#values); // SyntaxError: Private field '#values' must be declared in an enclosing class\n  }\n}\n```"
-  },
-  {
-    "chunk_id": "using_classes-038",
+    "chunk_id": "using_classes-012",
     "documento": "using_classes",
     "seccion": "Extends and inheritance",
     "texto": "A class can only extend from one class. This prevents problems in multiple inheritance like the [diamond problem](https://en.wikipedia.org/wiki/Multiple_inheritance#The_diamond_problem). However, due to the dynamic nature of JavaScript, it's still possible to achieve the effect of multiple inheritance through class composition and [mixins](/en-US/docs/Web/JavaScript/Reference/Classes/extends#mix-ins).\n\nInstances of derived classes are also [instances of](/en-US/docs/Web/JavaScript/Reference/Operators/instanceof) the base class.\n\n```js\nconst color = new ColorWithAlpha(255, 0, 0, 0.5);\nconsole.log(color instanceof Color); // true\nconsole.log(color instanceof ColorWithAlpha); // true\n```"
   },
   {
-    "chunk_id": "using_classes-039",
-    "documento": "using_classes",
-    "seccion": "Why classes?",
-    "texto": "## Why classes?\n\nThe guide has been pragmatic so far: we are focusing on _how_ classes can be used, but there's one question unanswered: _why_ would one use a class? The answer is: it depends.\n\nClasses introduce a _paradigm_, or a way to organize your code. Classes are the foundations of object-oriented programming, which is built on concepts like [inheritance](<https://en.wikipedia.org/wiki/Inheritance_(object-oriented_programming)>) and [polymorphism](<https://en.wikipedia.org/wiki/Polymorphism_(computer_science)>) (especially _subtype polymorphism_). However, many people are philosophically against certain OOP practices and don't use classes as a result.\n\nFor example, one thing that makes `Date` objects infamous is that they're _mutable_."
-  },
-  {
-    "chunk_id": "using_classes-040",
-    "documento": "using_classes",
-    "seccion": "Why classes?",
-    "texto": "For example, one thing that makes `Date` objects infamous is that they're _mutable_.\n\n```js\nfunction incrementDay(date) {\n  return new Date(date.setDate(date.getDate() + 1));\n}\nconst date = new Date(); // 2019-06-19\nconst newDay = incrementDay(date);\nconsole.log(newDay); // 2019-06-20\n// The old date is modified as well!?\nconsole.log(date); // 2019-06-20\n```\n\nMutability and internal state are important aspects of object-oriented programming, but often make code hard to reason with — because any seemingly innocent operation may have unexpected side effects and change the behavior in other parts of the program.\n\nIn order to reuse code, we usually resort to extending classes, which can create big hierarchies of inheritance patterns.\n\n![A typical OOP inheritance tree, with five classes and three levels](figure8.1.png)"
-  },
-  {
-    "chunk_id": "using_classes-041",
-    "documento": "using_classes",
-    "seccion": "Why classes?",
-    "texto": "![A typical OOP inheritance tree, with five classes and three levels](figure8.1.png)\n\nHowever, it is often hard to describe inheritance cleanly when one class can only extend one other class. Often, we want the behavior of multiple classes. In Java, this is done through interfaces; in JavaScript, it can be done through mixins. But at the end of the day, it's still not very convenient.\n\nOn the brighter side, classes are a very powerful way to organize our code on a higher level. For example, without the `Color` class, we may need to create a dozen of utility functions:\n\n```js\nfunction isRed(color) {\n  return color.red === 255;\n}\nfunction isValidColor(color) {\n  return (\n    color.red >= 0 &&\n    color.red <= 255 &&\n    color.green >= 0 &&\n    color.green <= 255 &&\n    color.blue >= 0 &&\n    color.blue <= 255\n  );\n}\n// …\n```"
-  },
-  {
-    "chunk_id": "using_classes-042",
-    "documento": "using_classes",
-    "seccion": "Why classes?",
-    "texto": "But with classes, we can congregate them all under the `Color` namespace, which improves readability. In addition, the introduction of private fields allows us to hide certain data from downstream users, creating a clean API.\n\nIn general, you should consider using classes when you want to create objects that store their own internal data and expose a lot of behavior. Take built-in JavaScript classes as examples:\n\n- The [`Map`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) and [`Set`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) classes store a collection of elements and allow you to access them by key using `get()`, `set()`, `has()`, etc.\n- The [`Date`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) class stores a date as a Unix timestamp (a number) and allows you to format, update, and read individual date components."
-  },
-  {
-    "chunk_id": "using_classes-043",
+    "chunk_id": "using_classes-013",
     "documento": "using_classes",
     "seccion": "Why classes?",
     "texto": "- The [`Error`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error) class stores information about a particular exception, including the error message, stack trace, cause, etc. It's one of the few classes that come with a rich inheritance structure: there are multiple built-in classes like [`TypeError`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/TypeError) and [`ReferenceError`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/ReferenceError) that extend `Error`. In the case of errors, this inheritance allows refining the semantics of errors: each error class represents a specific type of error, which can be easily checked with [`instanceof`](/en-US/docs/Web/JavaScript/Reference/Operators/instanceof).\n\nJavaScript offers the mechanism to organize your code in a canonical object-oriented way, but whether and how to use it is entirely up to the programmer's discretion."

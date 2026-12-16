@@ -3,442 +3,208 @@
     "chunk_id": "expressions_and_operators-000",
     "documento": "expressions_and_operators",
     "seccion": "Expressions and operators",
-    "texto": "# Expressions and operators\n\nThis chapter describes JavaScript's expressions and operators, including assignment, comparison, arithmetic, bitwise, logical, string, ternary and more.\n\nAt a high level, an _expression_ is a valid unit of code that resolves to a value. There are two types of expressions: those that have side effects (such as assigning values) and those that purely _evaluate_.\n\nThe expression `x = 7` is an example of the first type. This expression uses the `=` _operator_ to assign the value seven to the variable `x`. The expression itself evaluates to `7`."
-  },
-  {
-    "chunk_id": "expressions_and_operators-001",
-    "documento": "expressions_and_operators",
-    "seccion": "Expressions and operators",
-    "texto": "The expression `3 + 4` is an example of the second type. This expression uses the `+` operator to add `3` and `4` together and produces a value, `7`. However, if it's not eventually part of a bigger construct (for example, a [variable declaration](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#declarations) like `const z = 3 + 4`), its result will be immediately discarded — this is usually a programmer mistake because the evaluation doesn't produce any effects.\n\nAs the examples above also illustrate, all complex expressions are joined by _operators_, such as `=` and `+`. In this section, we will introduce the following operators:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-002",
-    "documento": "expressions_and_operators",
-    "seccion": "Expressions and operators",
-    "texto": "- [Assignment operators](#assignment_operators)\n- [Comparison operators](#comparison_operators)\n- [Arithmetic operators](#arithmetic_operators)\n- [Bitwise operators](#bitwise_operators)\n- [Logical operators](#logical_operators)\n- [BigInt operators](#bigint_operators)\n- [String operators](#string_operators)\n- [Conditional (ternary) operator](#conditional_ternary_operator)\n- [Comma operator](#comma_operator)\n- [Unary operators](#unary_operators)\n- [Relational operators](#relational_operators)\n\nThese operators join operands either formed by higher-precedence operators or one of the [basic expressions](#basic_expressions). A complete and detailed list of operators and expressions is also available in the [reference](/en-US/docs/Web/JavaScript/Reference/Operators).\n\nThe _precedence_ of operators determines the order they are applied when evaluating an expression. For example:\n\n```js\nconst x = 1 + 2 * 3;\nconst y = 2 * 3 + 1;\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-003",
-    "documento": "expressions_and_operators",
-    "seccion": "Expressions and operators",
-    "texto": "```js\nconst x = 1 + 2 * 3;\nconst y = 2 * 3 + 1;\n```\n\nDespite `*` and `+` coming in different orders, both expressions would result in `7` because `*` has precedence over `+`, so the `*`-joined expression will always be evaluated first. You can override operator precedence by using parentheses (which creates a [grouped expression](#grouping_operator) — the basic expression). To see a complete table of operator precedence as well as various caveats, see the [Operator Precedence Reference](/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence#table) page.\n\nJavaScript has both _binary_ and _unary_ operators, and one special ternary operator, the conditional operator.\nA binary operator requires two operands, one before the operator and one after the operator:\n\n```plain\noperand1 operator operand2\n```\n\nFor example, `3 + 4` or `x * y`. This form is called an _infix_ binary operator, because the operator is placed between two operands. All binary operators in JavaScript are infix."
-  },
-  {
-    "chunk_id": "expressions_and_operators-004",
-    "documento": "expressions_and_operators",
-    "seccion": "Expressions and operators",
     "texto": "A unary operator requires a single operand, either before or after the operator:\n\n```plain\noperator operand\noperand operator\n```\n\nFor example, `x++` or `++x`. The `operator operand` form is called a _prefix_ unary operator, and the `operand operator` form is called a _postfix_ unary operator. `++` and `--` are the only postfix operators in JavaScript — all other operators, like `!`, `typeof`, etc. are prefix."
   },
   {
-    "chunk_id": "expressions_and_operators-005",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators",
-    "texto": "## Assignment operators\n\nAn assignment operator assigns a value to its left operand based on the value of its right operand.\nThe simple assignment operator is equal (`=`), which assigns the value of its right operand to its left operand.\nThat is, `x = f()` is an assignment expression that assigns the value of `f()` to `x`.\n\nThere are also compound assignment operators that are shorthand for the operations listed in the following table:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-006",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators",
-    "texto": "| Name | Shorthand operator | Meaning |\n| ----------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------ |\n| [Assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Assignment) | `x = f()` | `x = f()` |\n| [Addition assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Addition_assignment) | `x += f()` | `x = x + f()` |\n| [Subtraction assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Subtraction_assignment) | `x -= f()` | `x = x - f()` |\n| [Multiplication assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Multiplication_assignment) | `x *= f()` | `x = x * f()` |\n| [Division assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Division_assignment) | `x /= f()` | `x = x / f()` |\n| [Remainder assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Remainder_assignment) | `x %= f()` | `x = x % f()` |"
-  },
-  {
-    "chunk_id": "expressions_and_operators-007",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators",
-    "texto": "| [Exponentiation assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Exponentiation_assignment) | `x **= f()` | `x = x ** f()` |\n| [Left shift assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Left_shift_assignment) | `x <<= f()` | `x = x << f()` |\n| [Right shift assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Right_shift_assignment) | `x >>= f()` | `x = x >> f()` |\n| [Unsigned right shift assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift_assignment) | `x >>>= f()` | `x = x >>> f()` |\n| [Bitwise AND assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_AND_assignment) | `x &= f()` | `x = x & f()` |\n| [Bitwise XOR assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_XOR_assignment) | `x ^= f()` | `x = x ^ f()` |\n| [Bitwise OR assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_OR_assignment) | `x \\|= f()` | `x = x \\| f()` |"
-  },
-  {
-    "chunk_id": "expressions_and_operators-008",
+    "chunk_id": "expressions_and_operators-001",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators",
     "texto": "| [Logical AND assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND_assignment) | `x &&= f()` | `x && (x = f())` |\n| [Logical OR assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Logical_OR_assignment) | `x \\|\\|= f()` | `x \\|\\| (x = f())` |\n| [Nullish coalescing assignment](/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing_assignment) | `x ??= f()` | `x ?? (x = f())` |"
   },
   {
-    "chunk_id": "expressions_and_operators-009",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Assigning to properties",
-    "texto": "### Assigning to properties\n\nIf an expression evaluates to an [object](/en-US/docs/Web/JavaScript/Guide/Working_with_objects), then the left-hand side of an assignment expression may make assignments to properties of that expression.\nFor example:\n\n```js\nconst obj = {};\n\nobj.x = 3;\nconsole.log(obj.x); // Prints 3.\nconsole.log(obj); // Prints { x: 3 }.\n\nconst key = \"y\";\nobj[key] = 5;\nconsole.log(obj[key]); // Prints 5.\nconsole.log(obj); // Prints { x: 3, y: 5 }.\n```\n\nFor more information about objects, read [Working with Objects](/en-US/docs/Web/JavaScript/Guide/Working_with_objects).\n\nIf an expression does not evaluate to an object, then assignments to properties of that expression do not assign:\n\n```js\nconst val = 0;\nval.x = 3;\n\nconsole.log(val.x); // Prints undefined.\nconsole.log(val); // Prints 0.\n```\n\nIn [strict mode](/en-US/docs/Web/JavaScript/Reference/Strict_mode#converting_mistakes_into_errors), the code above throws, because one cannot assign properties to primitives."
-  },
-  {
-    "chunk_id": "expressions_and_operators-010",
+    "chunk_id": "expressions_and_operators-002",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Assigning to properties",
     "texto": "It is an error to assign values to unmodifiable properties or to properties of an expression without properties (`null` or `undefined`)."
   },
   {
-    "chunk_id": "expressions_and_operators-011",
+    "chunk_id": "expressions_and_operators-003",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Destructuring",
     "texto": "### Destructuring\n\nFor more complex assignments, the [destructuring](/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring) syntax is a JavaScript expression that makes it possible to extract data from arrays or objects using a syntax that mirrors the construction of array and\nobject literals.\n\nWithout destructuring, it takes multiple statements to extract values from arrays and objects:\n\n```js\nconst foo = [\"one\", \"two\", \"three\"];\n\nconst one = foo[0];\nconst two = foo[1];\nconst three = foo[2];\n```\n\nWith destructuring, you can extract multiple values into distinct variables using a single statement:\n\n```js\nconst [one, two, three] = foo;\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-012",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting",
-    "texto": "### Evaluation and nesting\n\nIn general, assignments are used within a variable declaration (i.e., with [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const), [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let), or [`var`](/en-US/docs/Web/JavaScript/Reference/Statements/var)) or as standalone statements.\n\n```js\n// Declares a variable x and initializes it to the result of f().\n// The result of the x = f() assignment expression is discarded.\nlet x = f();\n\nx = g(); // Reassigns the variable x to the result of g().\n```\n\nHowever, like other expressions, assignment expressions like `x = f()` evaluate into a result value.\nAlthough this result value is usually not used, it can then be used by another expression."
-  },
-  {
-    "chunk_id": "expressions_and_operators-013",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting",
-    "texto": "Chaining assignments or nesting assignments in other expressions can result in surprising behavior.\nFor this reason, some JavaScript style guides [discourage chaining or nesting assignments](https://github.com/airbnb/javascript/blob/master/README.md#variables--no-chain-assignment).\nNevertheless, assignment chaining and nesting may occur sometimes, so it is important to be able to understand how they work.\n\nBy chaining or nesting an assignment expression, its result can itself be assigned to another variable.\nIt can be logged, it can be put inside an array literal or function call, and so on."
-  },
-  {
-    "chunk_id": "expressions_and_operators-014",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting",
-    "texto": "```js-nolint\nlet x;\nconst y = (x = f()); // Or equivalently: const y = x = f();\nconsole.log(y); // Logs the return value of the assignment x = f().\n\nconsole.log(x = f()); // Logs the return value directly.\n\n// An assignment expression can be nested in any place\n// where expressions are generally allowed,\n// such as array literals' elements or as function calls' arguments.\nconsole.log([0, x = f(), 0]);\nconsole.log(f(0, x = f(), 0));\n```\n\nThe evaluation result matches the expression to the right of the `=` sign in the\n\"Meaning\" column of the table above. That means that `x = f()` evaluates into\nwhatever `f()`'s result is, `x += f()` evaluates into the resulting sum `x + f()`,\n`x **= f()` evaluates into the resulting power `x ** f()`, and so on.\n\nIn the case of logical assignments, `x &&= f()`,\n`x ||= f()`, and `x ??= f()`, the return value is that of the\nlogical operation without the assignment, so `x && f()`,\n`x || f()`, and `x ?? f()`, respectively."
-  },
-  {
-    "chunk_id": "expressions_and_operators-015",
+    "chunk_id": "expressions_and_operators-004",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Evaluation and nesting",
     "texto": "When chaining these expressions without parentheses or other grouping operators\nlike array literals, the assignment expressions are **grouped right to left**\n(they are [right-associative](/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence#precedence_and_associativity)), but they are **evaluated left to right**.\n\nNote that, for all assignment operators other than `=` itself,\nthe resulting values are always based on the operands' values _before_\nthe operation.\n\nFor example, assume that the following functions `f` and `g`\nand the variables `x` and `y` have been declared:\n\n```js\nfunction f() {\n  console.log(\"F!\");\n  return 2;\n}\nfunction g() {\n  console.log(\"G!\");\n  return 3;\n}\nlet x, y;\n```\n\nConsider these three examples:\n\n```js-nolint\ny = x = f();\ny = [f(), x = g()];\nx[f()] = g();\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-016",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 1",
-    "texto": "#### Evaluation example 1\n\n`y = x = f()` is equivalent to `y = (x = f())`,\nbecause the assignment operator `=` is [right-associative](/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence#precedence_and_associativity).\nHowever, it evaluates from left to right:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-017",
+    "chunk_id": "expressions_and_operators-005",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 1",
     "texto": "1. The assignment expression `y = x = f()` starts to evaluate.\n   1. The `y` on this assignment's left-hand side evaluates\n      into a reference to the variable named `y`.\n   2. The assignment expression `x = f()` starts to evaluate.\n      1. The `x` on this assignment's left-hand side evaluates\n         into a reference to the variable named `x`.\n      2. The function call `f()` prints \"F!\" to the console and\n         then evaluates to the number `2`.\n      3. That `2` result from `f()` is assigned to `x`.\n   3. The assignment expression `x = f()` has now finished evaluating;\n      its result is the new value of `x`, which is `2`.\n   4. That `2` result in turn is also assigned to `y`.\n2. The assignment expression `y = x = f()` has now finished evaluating;\n   its result is the new value of `y` – which happens to be `2`.\n   `x` and `y` are assigned to `2`,\n   and the console has printed \"F!\"."
   },
   {
-    "chunk_id": "expressions_and_operators-018",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 2",
-    "texto": "#### Evaluation example 2\n\n`y = [ f(), x = g() ]` also evaluates from left to right:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-019",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 2",
-    "texto": "1. The assignment expression `y = [ f(), x = g() ]` starts to evaluate.\n   1. The `y` on this assignment's left-hand evaluates\n      into a reference to the variable named `y`.\n   2. The inner array literal `[ f(), x = g() ]` starts to evaluate.\n      1. The function call `f()` prints \"F!\" to the console and\n         then evaluates to the number `2`.\n      2. The assignment expression `x = g()` starts to evaluate.\n         1. The `x` on this assignment's left-hand side evaluates\n            into a reference to the variable named `x`.\n         2. The function call `g()` prints \"G!\" to the console and\n            then evaluates to the number `3`.\n         3. That `3` result from `g()` is assigned to `x`.\n      3. The assignment expression `x = g()` has now finished evaluating;\n         its result is the new value of `x`, which is `3`.\n         That `3` result becomes the next element\n         in the inner array literal (after the `2` from the `f()`)."
-  },
-  {
-    "chunk_id": "expressions_and_operators-020",
+    "chunk_id": "expressions_and_operators-006",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 2",
     "texto": "   3. The inner array literal `[ f(), x = g() ]`\n      has now finished evaluating;\n      its result is an array with two values: `[ 2, 3 ]`.\n   4. That `[ 2, 3 ]` array is now assigned to `y`.\n2. The assignment expression `y = [ f(), x = g() ]` has\n   now finished evaluating;\n   its result is the new value of `y` – which happens to be `[ 2, 3 ]`.\n   `x` is now assigned to `3`,\n   `y` is now assigned to `[ 2, 3 ]`,\n   and the console has printed \"F!\" then \"G!\"."
   },
   {
-    "chunk_id": "expressions_and_operators-021",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 3",
-    "texto": "#### Evaluation example 3\n\n`x[f()] = g()` also evaluates from left to right.\n(This example assumes that `x` is already assigned to some object.\nFor more information about objects, read [Working with Objects](/en-US/docs/Web/JavaScript/Guide/Working_with_objects).)"
-  },
-  {
-    "chunk_id": "expressions_and_operators-022",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 3",
-    "texto": "1. The assignment expression `x[f()] = g()` starts to evaluate.\n   1. The `x[f()]` property access on this assignment's left-hand\n      starts to evaluate.\n      1. The `x` in this property access evaluates\n         into a reference to the variable named `x`.\n      2. Then the function call `f()` prints \"F!\" to the console and\n         then evaluates to the number `2`.\n   2. The `x[f()]` property access on this assignment\n      has now finished evaluating;\n      its result is a variable property reference: `x[2]`.\n   3. Then the function call `g()` prints \"G!\" to the console and\n      then evaluates to the number `3`.\n   4. That `3` is now assigned to `x[2]`.\n      (This step will succeed only if `x` is assigned to an [object](/en-US/docs/Web/JavaScript/Guide/Working_with_objects).)\n2. The assignment expression `x[f()] = g()` has now finished evaluating;\n   its result is the new value of `x[2]` – which happens to be `3`.\n   `x[2]` is now assigned to `3`,"
-  },
-  {
-    "chunk_id": "expressions_and_operators-023",
+    "chunk_id": "expressions_and_operators-007",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Evaluation and nesting > Evaluation example 3",
     "texto": "   and the console has printed \"F!\" then \"G!\"."
   },
   {
-    "chunk_id": "expressions_and_operators-024",
-    "documento": "expressions_and_operators",
-    "seccion": "Assignment operators > Avoid assignment chains",
-    "texto": "### Avoid assignment chains\n\nChaining assignments or nesting assignments in other expressions can\nresult in surprising behavior. For this reason,\n[chaining assignments in the same statement is discouraged](https://github.com/airbnb/javascript/blob/master/README.md#variables--no-chain-assignment).\n\nIn particular, putting a variable chain in a [`const`](/en-US/docs/Web/JavaScript/Reference/Statements/const), [`let`](/en-US/docs/Web/JavaScript/Reference/Statements/let), or [`var`](/en-US/docs/Web/JavaScript/Reference/Statements/var) statement often does _not_ work. Only the outermost/leftmost variable would get declared; other variables within the assignment chain are _not_ declared by the `const`/`let`/`var` statement.\nFor example:\n\n```js-nolint\nconst z = y = x = f();\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-025",
+    "chunk_id": "expressions_and_operators-008",
     "documento": "expressions_and_operators",
     "seccion": "Assignment operators > Avoid assignment chains",
     "texto": "```js-nolint\nconst z = y = x = f();\n```\n\nThis statement seemingly declares the variables `x`, `y`, and `z`.\nHowever, it only actually declares the variable `z`.\n`y` and `x` are either invalid references to nonexistent variables (in [strict mode](/en-US/docs/Web/JavaScript/Reference/Strict_mode)) or, worse, would implicitly create [global variables](/en-US/docs/Glossary/Global_variable) for `x` and `y` in [sloppy mode](/en-US/docs/Glossary/Sloppy_mode)."
   },
   {
-    "chunk_id": "expressions_and_operators-026",
-    "documento": "expressions_and_operators",
-    "seccion": "Comparison operators",
-    "texto": "## Comparison operators\n\nA comparison operator compares its operands and returns a logical value based on whether the comparison is true.\nThe operands can be numerical, string, logical, or [object](/en-US/docs/Web/JavaScript/Guide/Working_with_objects) values.\nStrings are compared based on standard lexicographical ordering, using Unicode values.\nIn most cases, if the two operands are not of the same type, JavaScript attempts to convert them to an appropriate type for the comparison.\nThis behavior generally results in comparing the operands numerically.\nThe sole exceptions to type conversion within comparisons involve the `===` and `!==` operators, which perform strict equality and inequality comparisons.\nThese operators do not attempt to convert the operands to compatible types before checking equality.\nThe following table describes the comparison operators in terms of this sample code:\n\n```js\nconst var1 = 3;\nconst var2 = 4;\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-027",
-    "documento": "expressions_and_operators",
-    "seccion": "Comparison operators",
-    "texto": "```js\nconst var1 = 3;\nconst var2 = 4;\n```\n\n<table class=\"standard-table\">\n  <caption>\n    Comparison operators\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Operator</th>\n      <th scope=\"col\">Description</th>\n      <th scope=\"col\">Examples returning true</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Equality\">Equal</a> (<code>==</code>)\n      </td>\n      <td>Returns <code>true</code> if the operands are equal.</td>\n      <td>\n        <code>3 == var1</code>\n        <p><code>\"3\" == var1</code></p>\n        <code>3 == '3'</code>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Inequality\">Not equal</a> (<code>!=</code>)\n      </td>\n      <td>Returns <code>true</code> if the operands are not equal.</td>\n      <td>\n        <code>var1 != 4<br />var2 != \"3\"</code>\n      </td>\n    </tr>\n    <tr>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-028",
-    "documento": "expressions_and_operators",
-    "seccion": "Comparison operators",
-    "texto": "        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality\">Strict equal</a> (<code>===</code>)\n      </td>\n      <td>\n        Returns <code>true</code> if the operands are equal and of the same\n        type. See also Object.is and\n        <a href=\"/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness\">sameness in JS</a>.\n      </td>\n      <td><code>3 === var1</code></td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Strict_inequality\">Strict not equal</a> (<code>!==</code>)\n      </td>\n      <td>\n        Returns <code>true</code> if the operands are of the same type but not equal, or are of different type.\n      </td>\n      <td>\n        <code>var1 !== \"3\"<br />3 !== '3'</code>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Greater_than\">Greater than</a> (<code>></code>)\n      </td>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-029",
-    "documento": "expressions_and_operators",
-    "seccion": "Comparison operators",
-    "texto": "        Returns <code>true</code> if the left operand is greater than the right operand.\n      </td>\n      <td>\n        <code>var2 > var1<br />\"12\" > 2</code>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Greater_than_or_equal\">Greater than or equal</a>\n        (<code>>=</code>)\n      </td>\n      <td>\n        Returns <code>true</code> if the left operand is greater than or equal to the right operand.\n      </td>\n      <td>\n        <code>var2 >= var1<br />var1 >= 3</code>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Less_than\">Less than</a>\n        (<code>&#x3C;</code>)\n      </td>\n      <td>\n        Returns <code>true</code> if the left operand is less than the right operand.\n      </td>\n      <td>\n        <code>var1 &#x3C; var2<br />\"2\" &#x3C; 12</code>\n      </td>\n    </tr>\n    <tr>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-030",
+    "chunk_id": "expressions_and_operators-009",
     "documento": "expressions_and_operators",
     "seccion": "Comparison operators",
     "texto": "        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Less_than_or_equal\">Less than or equal</a>\n        (<code>&#x3C;=</code>)\n      </td>\n      <td>\n        Returns <code>true</code> if the left operand is less than or equal to the right operand.\n      </td>\n      <td>\n        <code>var1 &#x3C;= var2<br />var2 &#x3C;= 5</code>\n      </td>\n    </tr>\n  </tbody>\n</table>\n\n> [!NOTE]\n> `=>` is not a comparison operator but rather is the notation\n> for [Arrow functions](/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions)."
   },
   {
-    "chunk_id": "expressions_and_operators-031",
-    "documento": "expressions_and_operators",
-    "seccion": "Arithmetic operators",
-    "texto": "## Arithmetic operators\n\nAn arithmetic operator takes numerical values (either literals or variables) as their operands and returns a single numerical value.\nThe standard arithmetic operators are addition (`+`), subtraction (`-`), multiplication (`*`), and division (`/`).\nThese operators work as they do in most other programming languages when used with floating point numbers (in particular, note that division by zero produces Infinity). For example:\n\n```js\n1 / 2; // 0.5\n1 / 2 === 1.0 / 2.0; // this is true\n```\n\nIn addition to the standard arithmetic operations (`+`, `-`, `*`, `/`), JavaScript provides the arithmetic operators listed in the following table:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-032",
-    "documento": "expressions_and_operators",
-    "seccion": "Arithmetic operators",
-    "texto": "<table class=\"fullwidth-table\">\n  <caption>\n    Arithmetic operators\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Operator</th>\n      <th scope=\"col\">Description</th>\n      <th scope=\"col\">Example</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Remainder\">Remainder</a> (<code>%</code>)\n      </td>\n      <td>\n        Binary operator. Returns the integer remainder of dividing the two operands.\n      </td>\n      <td>12 % 5 returns 2.</td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Increment\">Increment</a> (<code>++</code>)\n      </td>\n      <td>\n        Unary operator. Adds one to its operand. If used as a prefix operator\n        (<code>++x</code>), returns the value of its operand after adding one;\n        if used as a postfix operator (<code>x++</code>), returns the value of\n        its operand before adding one.\n      </td>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-033",
-    "documento": "expressions_and_operators",
-    "seccion": "Arithmetic operators",
-    "texto": "        If <code>x</code> is 3, then <code>++x</code> sets <code>x</code> to 4\n        and returns 4, whereas <code>x++</code> returns 3 and, only then, sets <code>x</code> to 4.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Decrement\">Decrement</a> (<code>--</code>)\n      </td>\n      <td>\n        Unary operator. Subtracts one from its operand.\n        The return value is analogous to that for the increment operator.\n      </td>\n      <td>\n        If <code>x</code> is 3, then <code>--x</code> sets <code>x</code> to 2\n        and returns 2, whereas <code>x--</code> returns 3 and, only then, sets <code>x</code> to 2.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Unary_negation\">Unary negation</a> (<code>-</code>)\n      </td>\n      <td>Unary operator. Returns the negation of its operand.</td>\n      <td>If <code>x</code> is 3, then <code>-x</code> returns -3.</td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-034",
+    "chunk_id": "expressions_and_operators-010",
     "documento": "expressions_and_operators",
     "seccion": "Arithmetic operators",
     "texto": "    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Unary_plus\">Unary plus</a> (<code>+</code>)\n      </td>\n      <td>\n        Unary operator. Attempts to <a href=\"/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number#number_coercion\">convert the operand to a number</a>, if it is not already.\n      </td>\n      <td>\n        <p><code>+\"3\"</code> returns <code>3</code>.</p>\n        <p><code>+true</code> returns <code>1</code>.</p>\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Exponentiation\">Exponentiation operator</a> (<code>**</code>)\n      </td>\n      <td>\n        Calculates the <code>base</code> to the <code>exponent</code> power,\n        that is, <code>base^exponent</code>\n      </td>\n      <td>\n        <code>2 ** 3</code> returns <code>8</code>.<br /><code>10 ** -1</code>\n        returns <code>0.1</code>.\n      </td>\n    </tr>\n  </tbody>\n</table>"
   },
   {
-    "chunk_id": "expressions_and_operators-035",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators",
-    "texto": "## Bitwise operators\n\nA bitwise operator treats their operands as a set of 32 bits (zeros and ones), rather\nthan as decimal, hexadecimal, or octal numbers. For example, the decimal number nine has\na binary representation of 1001. Bitwise operators perform their operations on such\nbinary representations, but they return standard JavaScript numerical values.\n\nThe following table summarizes JavaScript's bitwise operators."
-  },
-  {
-    "chunk_id": "expressions_and_operators-036",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators",
-    "texto": "| Operator | Usage | Description |\n| -------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| [Bitwise AND](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_AND) | `a & b` | Returns a one in each bit position for which the corresponding bits of both operands are ones. |\n| [Bitwise OR](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_OR) | `a \\| b` | Returns a zero in each bit position for which the corresponding bits of both operands are zeros. |\n| [Bitwise XOR](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_XOR) | `a ^ b` | Returns a zero in each bit position for which the corresponding bits are the same. [Returns a one in each bit position for which the corresponding bits are different.] |"
-  },
-  {
-    "chunk_id": "expressions_and_operators-037",
+    "chunk_id": "expressions_and_operators-011",
     "documento": "expressions_and_operators",
     "seccion": "Bitwise operators",
     "texto": "| [Bitwise NOT](/en-US/docs/Web/JavaScript/Reference/Operators/Bitwise_NOT) | `~ a` | Inverts the bits of its operand. |\n| [Left shift](/en-US/docs/Web/JavaScript/Reference/Operators/Left_shift) | `a << b` | Shifts `a` in binary representation `b` bits to the left, shifting in zeros from the right. |\n| [Sign-propagating right shift](/en-US/docs/Web/JavaScript/Reference/Operators/Right_shift) | `a >> b` | Shifts `a` in binary representation `b` bits to the right, discarding bits shifted off. |\n| [Zero-fill right shift](/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift) | `a >>> b` | Shifts `a` in binary representation `b` bits to the right, discarding bits shifted off, and shifting in zeros from the left. |"
   },
   {
-    "chunk_id": "expressions_and_operators-038",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators > Bitwise logical operators",
-    "texto": "### Bitwise logical operators\n\nConceptually, the bitwise logical operators work as follows:\n\n- The operands are converted to thirty-two-bit integers and expressed by a series of bits (zeros and ones).\n  Numbers with more than 32 bits get their most significant bits discarded.\n  For example, the following integer with more than 32 bits will be converted to a 32-bit integer:\n\n  ```plain\n  Before: 1110 0110 1111 1010 0000 0000 0000 0110 0000 0000 0001\n  After: 1010 0000 0000 0000 0110 0000 0000 0001\n  ```\n\n- Each bit in the first operand is paired with the corresponding bit in the second operand: first bit to first bit, second bit to second bit, and so on.\n- The operator is applied to each pair of bits, and the result is constructed bitwise.\n\nFor example, the binary representation of nine is 1001, and the binary representation of fifteen is 1111.\nSo, when the bitwise operators are applied to these values, the results are as follows:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-039",
+    "chunk_id": "expressions_and_operators-012",
     "documento": "expressions_and_operators",
     "seccion": "Bitwise operators > Bitwise logical operators",
     "texto": "| Expression | Result | Binary Description |\n| ---------- | ------ | ------------------------------------------------- |\n| `15 & 9` | `9` | `1111 & 1001 = 1001` |\n| `15 \\| 9` | `15` | `1111 \\| 1001 = 1111` |\n| `15 ^ 9` | `6` | `1111 ^ 1001 = 0110` |\n| `~15` | `-16` | `~ 0000 0000 … 0000 1111 = 1111 1111 … 1111 0000` |\n| `~9` | `-10` | `~ 0000 0000 … 0000 1001 = 1111 1111 … 1111 0110` |\n\nNote that all 32 bits are inverted using the Bitwise NOT operator, and that values with\nthe most significant (left-most) bit set to 1 represent negative numbers\n(two's-complement representation). `~x` evaluates to the same value that\n`-x - 1` evaluates to."
   },
   {
-    "chunk_id": "expressions_and_operators-040",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators > Bitwise shift operators",
-    "texto": "### Bitwise shift operators\n\nThe bitwise shift operators take two operands: the first is a quantity to be shifted, and the second specifies the number of bit positions by which the first operand is to be\nshifted.\nThe direction of the shift operation is controlled by the operator used.\n\nShift operators convert their operands to thirty-two-bit integers and return a result of either type Number or BigInt: specifically, if the type\nof the left operand is BigInt, they return BigInt;\notherwise, they return Number.\n\nThe shift operators are listed in the following table."
-  },
-  {
-    "chunk_id": "expressions_and_operators-041",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators > Bitwise shift operators",
-    "texto": "<table class=\"fullwidth-table\">\n  <caption>\n    Bitwise shift operators\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Operator</th>\n      <th scope=\"col\">Description</th>\n      <th scope=\"col\">Example</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Left_shift\">Left shift</a><br />(<code>&#x3C;&#x3C;</code>)\n      </td>\n      <td>\n        This operator shifts the first operand the specified number of bits to\n        the left. Excess bits shifted off to the left are discarded. Zero bits\n        are shifted in from the right.\n      </td>\n      <td>\n        <code>9&#x3C;&#x3C;2</code> yields 36, because 1001 shifted 2 bits to\n        the left becomes 100100, which is 36.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Right_shift\">Sign-propagating right shift</a> (<code>>></code>)\n      </td>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-042",
-    "documento": "expressions_and_operators",
-    "seccion": "Bitwise operators > Bitwise shift operators",
-    "texto": "        This operator shifts the first operand the specified number of bits to\n        the right. Excess bits shifted off to the right are discarded. Copies of\n        the leftmost bit are shifted in from the left.\n      </td>\n      <td>\n        <code>9>>2</code> yields 2, because 1001 shifted 2 bits to the right\n        becomes 10, which is 2. Likewise, <code>-9>>2</code> yields -3, because the sign is preserved.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift\">Zero-fill right shift</a> (<code>>>></code>)\n      </td>\n      <td>\n        This operator shifts the first operand the specified number of bits to\n        the right. Excess bits shifted off to the right are discarded. Zero bits\n        are shifted in from the left.\n      </td>\n      <td>\n        <code>19>>>2</code> yields 4, because 10011 shifted 2 bits to the right\n        becomes 100, which is 4. For non-negative numbers, zero-fill right shift"
-  },
-  {
-    "chunk_id": "expressions_and_operators-043",
+    "chunk_id": "expressions_and_operators-013",
     "documento": "expressions_and_operators",
     "seccion": "Bitwise operators > Bitwise shift operators",
     "texto": "        and sign-propagating right shift yield the same result.\n      </td>\n    </tr>\n  </tbody>\n</table>"
   },
   {
-    "chunk_id": "expressions_and_operators-044",
-    "documento": "expressions_and_operators",
-    "seccion": "Logical operators",
-    "texto": "## Logical operators\n\nLogical operators are typically used with Boolean (logical) values; when they are, they return a Boolean value.\nHowever, the `&&`, `||`, and `??` operators actually return the value of one of the specified operands, so if these\noperators are used with non-Boolean values, they may return a non-Boolean value. As such, they are more adequately called \"value selection operators\".\nThe logical operators are described in the following table."
-  },
-  {
-    "chunk_id": "expressions_and_operators-045",
-    "documento": "expressions_and_operators",
-    "seccion": "Logical operators",
-    "texto": "<table class=\"fullwidth-table\">\n  <caption>\n    Logical operators\n  </caption>\n  <thead>\n    <tr>\n      <th scope=\"col\">Operator</th>\n      <th scope=\"col\">Usage</th>\n      <th scope=\"col\">Description</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND\">Logical AND</a> (<code>&#x26;&#x26;</code>)\n      </td>\n      <td><code>expr1 &#x26;&#x26; expr2</code></td>\n      <td>\n        Returns <code>expr1</code> if it can be converted to <code>false</code>;\n        otherwise, returns <code>expr2</code>. Thus, when used with Boolean\n        values, <code>&#x26;&#x26;</code> returns <code>true</code> if both\n        operands are true; otherwise, returns <code>false</code>.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Logical_OR\">Logical OR</a> (<code>||</code>)\n      </td>\n      <td><code>expr1 || expr2</code></td>\n      <td>"
-  },
-  {
-    "chunk_id": "expressions_and_operators-046",
-    "documento": "expressions_and_operators",
-    "seccion": "Logical operators",
-    "texto": "        Returns <code>expr1</code> if it can be converted to <code>true</code>;\n        otherwise, returns <code>expr2</code>. Thus, when used with Boolean\n        values, <code>||</code> returns <code>true</code> if either operand is\n        true; if both are false, returns <code>false</code>.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Nullish_coalescing\">Nullish coalescing operator</a> (<code>??</code>)\n      </td>\n      <td><code>expr1 ?? expr2</code></td>\n      <td>\n        Returns <code>expr1</code> if it is neither <code>null</code> nor\n        <code>undefined</code>; otherwise, returns <code>expr2</code>.\n      </td>\n    </tr>\n    <tr>\n      <td>\n        <a href=\"/en-US/docs/Web/JavaScript/Reference/Operators/Logical_NOT\">Logical NOT</a> (<code>!</code>)\n      </td>\n      <td><code>!expr</code></td>\n      <td>\n        Returns <code>false</code> if its single operand can be converted"
-  },
-  {
-    "chunk_id": "expressions_and_operators-047",
-    "documento": "expressions_and_operators",
-    "seccion": "Logical operators",
-    "texto": "        to <code>true</code>; otherwise, returns <code>true</code>.\n      </td>\n    </tr>\n  </tbody>\n</table>\n\nExamples of expressions that can be converted to `false` are those that evaluate to `null`, `0`, `0n`, `NaN`, the empty string (`\"\"`), or `undefined`.\n\nThe following code shows examples of the `&&` (logical AND) operator.\n\n```js\nconst a1 = true && true; // t && t returns true\nconst a2 = true && false; // t && f returns false\nconst a3 = false && true; // f && t returns false\nconst a4 = false && 3 === 4; // f && f returns false\nconst a5 = \"Cat\" && \"Dog\"; // t && t returns Dog\nconst a6 = false && \"Cat\"; // f && t returns false\nconst a7 = \"Cat\" && false; // t && f returns false\n```\n\nThe following code shows examples of the `||` (logical OR) operator."
-  },
-  {
-    "chunk_id": "expressions_and_operators-048",
-    "documento": "expressions_and_operators",
-    "seccion": "Logical operators",
-    "texto": "The following code shows examples of the `||` (logical OR) operator.\n\n```js\nconst o1 = true || true; // t || t returns true\nconst o2 = false || true; // f || t returns true\nconst o3 = true || false; // t || f returns true\nconst o4 = false || 3 === 4; // f || f returns false\nconst o5 = \"Cat\" || \"Dog\"; // t || t returns Cat\nconst o6 = false || \"Cat\"; // f || t returns Cat\nconst o7 = \"Cat\" || false; // t || f returns Cat\n```\n\nThe following code shows examples of the `??` (nullish coalescing) operator.\n\n```js\nconst n1 = null ?? 1; // 1\nconst n2 = undefined ?? 2; // 2\nconst n3 = false ?? 3; // false\nconst n4 = 0 ?? 4; // 0\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-049",
+    "chunk_id": "expressions_and_operators-014",
     "documento": "expressions_and_operators",
     "seccion": "Logical operators",
     "texto": "```js\nconst n1 = null ?? 1; // 1\nconst n2 = undefined ?? 2; // 2\nconst n3 = false ?? 3; // false\nconst n4 = 0 ?? 4; // 0\n```\n\nNote how `??` works like `||`, but it only returns the second expression when the first one is \"[nullish](/en-US/docs/Glossary/Nullish)\", i.e., [`null`](/en-US/docs/Web/JavaScript/Reference/Operators/null) or [`undefined`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined). `??` is a better alternative than `||` for setting defaults for values that might be `null` or `undefined`, in particular when values like `''` or `0` are valid values and the default should not apply.\n\nThe following code shows examples of the `!` (logical NOT) operator.\n\n```js\nconst n1 = !true; // !t returns false\nconst n2 = !false; // !f returns true\nconst n3 = !\"Cat\"; // !t returns false\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-050",
+    "chunk_id": "expressions_and_operators-015",
     "documento": "expressions_and_operators",
     "seccion": "Logical operators > Short-circuit evaluation",
     "texto": "### Short-circuit evaluation\n\nAs logical expressions are evaluated left to right, they are tested for possible\n\"short-circuit\" evaluation using the following rules:\n\n- `falsy && anything` is short-circuit evaluated to the falsy value.\n- `truthy || anything` is short-circuit evaluated to the truthy value.\n- `nonNullish ?? anything` is short-circuit evaluated to the non-nullish value.\n\nThe rules of logic guarantee that these evaluations are always correct. Note that the\n_anything_ part of the above expressions is not evaluated, so any side effects of\ndoing so do not take effect."
   },
   {
-    "chunk_id": "expressions_and_operators-051",
-    "documento": "expressions_and_operators",
-    "seccion": "BigInt operators",
-    "texto": "## BigInt operators\n\nMost operators that can be used between numbers can be used between [`BigInt`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) values as well.\n\n```js\n// BigInt addition\nconst a = 1n + 2n; // 3n\n// Division with BigInts round towards zero\nconst b = 1n / 2n; // 0n\n// Bitwise operations with BigInts do not truncate either side\nconst c = 40000000000000000n >> 2n; // 10000000000000000n\n```\n\nOne exception is [unsigned right shift (`>>>`)](/en-US/docs/Web/JavaScript/Reference/Operators/Unsigned_right_shift), which is not defined for BigInt values. This is because a BigInt does not have a fixed width, so technically it does not have a \"highest bit\".\n\n```js\nconst d = 8n >>> 2n; // TypeError: BigInts have no unsigned right shift, use >> instead\n```\n\nBigInts and numbers are not mutually replaceable — you cannot mix them in calculations.\n\n```js example-bad\nconst a = 1n + 2; // TypeError: Cannot mix BigInt and other types\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-052",
+    "chunk_id": "expressions_and_operators-016",
     "documento": "expressions_and_operators",
     "seccion": "BigInt operators",
     "texto": "```js example-bad\nconst a = 1n + 2; // TypeError: Cannot mix BigInt and other types\n```\n\nThis is because BigInt is neither a subset nor a superset of numbers. BigInts have higher precision than numbers when representing large integers, but cannot represent decimals, so implicit conversion on either side might lose precision. Use explicit conversion to signal whether you wish the operation to be a number operation or a BigInt one.\n\n```js example-good\nconst a = Number(1n) + 2; // 3\nconst b = 1n + BigInt(2); // 3n\n```\n\nYou can compare BigInts with numbers.\n\n```js\nconst a = 1n > 2; // false\nconst b = 3 > 2n; // true\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-053",
+    "chunk_id": "expressions_and_operators-017",
     "documento": "expressions_and_operators",
     "seccion": "String operators",
     "texto": "## String operators\n\nIn addition to the comparison operators, which can be used on string values, the concatenation operator (+) concatenates two string values together, returning another string that is the union of the two operand strings.\n\nFor example,\n\n```js\nconsole.log(\"my \" + \"string\"); // console logs the string \"my string\".\n```\n\nThe shorthand assignment operator `+=` can also be used to concatenate strings.\n\nFor example,\n\n```js\nlet myString = \"alpha\";\nmyString += \"bet\"; // evaluates to \"alphabet\" and assigns this value to myString.\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-054",
+    "chunk_id": "expressions_and_operators-018",
     "documento": "expressions_and_operators",
     "seccion": "Conditional (ternary) operator",
     "texto": "## Conditional (ternary) operator\n\nThe [conditional operator](/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_operator)\nis the only JavaScript operator that takes three operands.\nThe operator can have one of two values based on a condition.\nThe syntax is:\n\n```js-nolint\ncondition ? val1 : val2\n```\n\nIf `condition` is true, the operator has the value of `val1`.\nOtherwise it has the value of `val2`. You can use the conditional operator anywhere you would use a standard operator.\n\nFor example,\n\n```js\nconst status = age >= 18 ? \"adult\" : \"minor\";\n```\n\nThis statement assigns the value \"adult\" to the variable `status` if\n`age` is eighteen or more. Otherwise, it assigns the value \"minor\" to\n`status`."
   },
   {
-    "chunk_id": "expressions_and_operators-055",
+    "chunk_id": "expressions_and_operators-019",
     "documento": "expressions_and_operators",
     "seccion": "Comma operator",
     "texto": "## Comma operator\n\nThe [comma operator](/en-US/docs/Web/JavaScript/Reference/Operators/Comma_operator) (`,`)\nevaluates both of its operands and returns the value of the last operand.\nThis operator is primarily used inside a `for` loop, to allow multiple variables to be updated each time through the loop.\nIt is regarded bad style to use it elsewhere, when it is not necessary.\nOften two separate statements can and should be used instead.\n\nFor example, if `a` is a 2-dimensional array with 10 elements on a side, the following code uses the comma operator to update two variables at once.\nThe code prints the values of the diagonal elements in the array:\n\n```js\nconst x = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];\nconst a = [x, x, x, x, x];\n\nfor (let i = 0, j = 9; i <= j; i++, j--) {\n  // ^\n  console.log(`a[${i}][${j}]= ${a[i][j]}`);\n}\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-056",
+    "chunk_id": "expressions_and_operators-020",
     "documento": "expressions_and_operators",
     "seccion": "Unary operators",
     "texto": "## Unary operators\n\nA unary operation is an operation with only one operand."
   },
   {
-    "chunk_id": "expressions_and_operators-057",
+    "chunk_id": "expressions_and_operators-021",
     "documento": "expressions_and_operators",
     "seccion": "Unary operators > delete",
     "texto": "### delete\n\nThe [`delete`](/en-US/docs/Web/JavaScript/Reference/Operators/delete) operator deletes an object's property.\nThe syntax is:\n\n```js\ndelete object.property;\ndelete object[propertyKey];\ndelete objectName[index];\n```\n\nwhere `object` is the name of an object, `property` is an existing property, and `propertyKey` is a string or symbol referring to an existing property.\n\nIf the `delete` operator succeeds, it removes the property from the object.\nTrying to access it afterwards will yield `undefined`.\nThe `delete` operator returns `true` if the operation is possible; it returns `false` if the operation is not possible.\n\n```js\ndelete Math.PI; // returns false (cannot delete non-configurable properties)\n\nconst myObj = { h: 4 };\ndelete myObj.h; // returns true (can delete user-defined properties)\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-058",
+    "chunk_id": "expressions_and_operators-022",
     "documento": "expressions_and_operators",
     "seccion": "Unary operators > delete > Deleting array elements",
     "texto": "#### Deleting array elements\n\nSince arrays are just objects, it's technically possible to `delete` elements from them.\nThis is, however, regarded as a bad practice — try to avoid it.\nWhen you delete an array property, the array length is not affected and other elements are not re-indexed.\nTo achieve that behavior, it is much better to just overwrite the element with the value `undefined`.\nTo actually manipulate the array, use the various array methods such as [`splice`](/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice)."
   },
   {
-    "chunk_id": "expressions_and_operators-059",
-    "documento": "expressions_and_operators",
-    "seccion": "Unary operators > typeof",
-    "texto": "### typeof\n\nThe [`typeof` operator](/en-US/docs/Web/JavaScript/Reference/Operators/typeof) returns a string indicating the type of the unevaluated operand.\n`operand` is the string, variable, keyword, or object for which the type is to be returned.\nThe parentheses are optional.\n\nSuppose you define the following variables:\n\n```js\nconst myFun = () => 5 + 2;\nconst shape = \"round\";\nconst size = 1;\nconst foo = [\"Apple\", \"Mango\", \"Orange\"];\nconst today = new Date();\n```\n\nThe `typeof` operator returns the following results for these variables:\n\n```js\ntypeof myFun; // returns \"function\"\ntypeof shape; // returns \"string\"\ntypeof size; // returns \"number\"\ntypeof foo; // returns \"object\"\ntypeof today; // returns \"object\"\ntypeof doesntExist; // returns \"undefined\"\n```\n\nFor the keywords `true` and `null`, the `typeof`\noperator returns the following results:\n\n```js\ntypeof true; // returns \"boolean\"\ntypeof null; // returns \"object\"\n```"
-  },
-  {
-    "chunk_id": "expressions_and_operators-060",
+    "chunk_id": "expressions_and_operators-023",
     "documento": "expressions_and_operators",
     "seccion": "Unary operators > typeof",
     "texto": "```js\ntypeof true; // returns \"boolean\"\ntypeof null; // returns \"object\"\n```\n\nFor a number or string, the `typeof` operator returns the following results:\n\n```js\ntypeof 62; // returns \"number\"\ntypeof \"Hello world\"; // returns \"string\"\n```\n\nFor property values, the `typeof` operator returns the type of value the\nproperty contains:\n\n```js\ntypeof document.lastModified; // returns \"string\"\ntypeof window.length; // returns \"number\"\ntypeof Math.LN2; // returns \"number\"\n```\n\nFor methods and functions, the `typeof` operator returns results as follows:\n\n```js\ntypeof blur; // returns \"function\"\ntypeof parseInt; // returns \"function\"\ntypeof shape.split; // returns \"function\"\n```\n\nFor predefined objects, the `typeof` operator returns results as follows:\n\n```js\ntypeof Date; // returns \"function\"\ntypeof Function; // returns \"function\"\ntypeof Math; // returns \"object\"\ntypeof Option; // returns \"function\"\ntypeof String; // returns \"function\"\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-061",
+    "chunk_id": "expressions_and_operators-024",
     "documento": "expressions_and_operators",
     "seccion": "Unary operators > void",
     "texto": "### void\n\nThe [`void` operator](/en-US/docs/Web/JavaScript/Reference/Operators/void) specifies an expression to be evaluated without returning a value. `expression` is a JavaScript expression to evaluate.\nThe parentheses surrounding the expression are optional, but it is good style to use them to avoid precedence issues."
   },
   {
-    "chunk_id": "expressions_and_operators-062",
+    "chunk_id": "expressions_and_operators-025",
     "documento": "expressions_and_operators",
     "seccion": "Relational operators",
     "texto": "## Relational operators\n\nA relational operator compares its operands and returns a Boolean value based on whether the comparison is true."
   },
   {
-    "chunk_id": "expressions_and_operators-063",
-    "documento": "expressions_and_operators",
-    "seccion": "Relational operators > in",
-    "texto": "### in\n\nThe [`in` operator](/en-US/docs/Web/JavaScript/Reference/Operators/in) returns `true` if the specified property is in the specified object.\nThe syntax is:\n\n```js-nolint\npropNameOrNumber in objectName\n```\n\nwhere `propNameOrNumber` is a string, numeric, or symbol expression representing a property name or array index, and `objectName` is the name of an object.\n\nThe following examples show some uses of the `in` operator."
-  },
-  {
-    "chunk_id": "expressions_and_operators-064",
+    "chunk_id": "expressions_and_operators-026",
     "documento": "expressions_and_operators",
     "seccion": "Relational operators > in",
     "texto": "The following examples show some uses of the `in` operator.\n\n```js\n// Arrays\nconst trees = [\"redwood\", \"bay\", \"cedar\", \"oak\", \"maple\"];\n0 in trees; // returns true\n3 in trees; // returns true\n6 in trees; // returns false\n\"bay\" in trees; // returns false\n// (you must specify the index number, not the value at that index)\n\"length\" in trees; // returns true (length is an Array property)\n\n// built-in objects\n\"PI\" in Math; // returns true\nconst myString = new String(\"coral\");\n\"length\" in myString; // returns true\n\n// Custom objects\nconst myCar = { make: \"Honda\", model: \"Accord\", year: 1998 };\n\"make\" in myCar; // returns true\n\"model\" in myCar; // returns true\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-065",
+    "chunk_id": "expressions_and_operators-027",
     "documento": "expressions_and_operators",
     "seccion": "Relational operators > instanceof",
     "texto": "### instanceof\n\nThe [`instanceof` operator](/en-US/docs/Web/JavaScript/Reference/Operators/instanceof) returns `true`\nif the specified object is of the specified object type. The syntax is:\n\n```js-nolint\nobject instanceof objectType\n```\n\nwhere `object` is the object to test against `objectType`, and `objectType` is a constructor representing a type, such as Map or Array.\n\nUse `instanceof` when you need to confirm the type of an object at runtime.\nFor example, when catching exceptions, you can branch to different exception-handling code depending on the type of exception thrown.\n\nFor example, the following code uses `instanceof` to determine whether `obj` is a `Map` object. Because `obj` is a `Map` object, the statements inside the `if` block execute.\n\n```js\nconst obj = new Map();\nif (obj instanceof Map) {\n  // statements to execute\n}\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-066",
+    "chunk_id": "expressions_and_operators-028",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions",
     "texto": "## Basic expressions\n\nAll operators eventually operate on one or more basic expressions. These basic expressions include [identifiers](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#declarations) and [literals](/en-US/docs/Web/JavaScript/Guide/Grammar_and_types#literals), but there are a few other kinds as well. They are briefly introduced below, and their semantics are described in detail in their respective reference sections."
   },
   {
-    "chunk_id": "expressions_and_operators-067",
-    "documento": "expressions_and_operators",
-    "seccion": "Basic expressions > this",
-    "texto": "### this\n\nThe [`this` keyword](/en-US/docs/Web/JavaScript/Reference/Operators/this) is usually used within a function. In general, when the function is attached to an object as a method, `this` refers to the object that the method is called on. It functions like a hidden parameter that is passed to the function. `this` is an expression that evaluates to the object, so you can use all the object operations we introduced.\n\n```js\nthis[\"propertyName\"];\nthis.propertyName;\ndoSomething(this);\n```\n\nFor example, suppose a function is defined as follows:\n\n```js\nfunction getFullName() {\n  return `${this.firstName} ${this.lastName}`;\n}\n```\n\nWe can now attach this function to an object, and it will use the properties of that object when called:"
-  },
-  {
-    "chunk_id": "expressions_and_operators-068",
+    "chunk_id": "expressions_and_operators-029",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > this",
     "texto": "We can now attach this function to an object, and it will use the properties of that object when called:\n\n```js\nconst person1 = {\n  firstName: \"Chris\",\n  lastName: \"Martin\",\n};\n\nconst person2 = {\n  firstName: \"Chester\",\n  lastName: \"Bennington\",\n};\n\n// Attach the same function\nperson1.getFullName = getFullName;\nperson2.getFullName = getFullName;\n\nconsole.log(person1.getFullName()); // \"Chris Martin\"\nconsole.log(person2.getFullName()); // \"Chester Bennington\"\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-069",
+    "chunk_id": "expressions_and_operators-030",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > Grouping operator",
     "texto": "### Grouping operator\n\nThe grouping operator `( )` controls the precedence of evaluation in\nexpressions. For example, you can override multiplication and division first, then\naddition and subtraction to evaluate addition first.\n\n```js-nolint\nconst a = 1;\nconst b = 2;\nconst c = 3;\n\n// default precedence\na + b * c; // 7\n// evaluated by default like this\na + (b * c); // 7\n\n// now overriding precedence\n// addition before multiplication\n(a + b) * c; // 9\n\n// which is equivalent to\na * c + b * c; // 9\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-070",
+    "chunk_id": "expressions_and_operators-031",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > Property accessor",
     "texto": "### Property accessor\n\nThe [property accessor](/en-US/docs/Web/JavaScript/Reference/Operators/Property_accessors) syntax gets property values on objects, using either dot notation or bracket notation.\n\n```js\nobject.property;\nobject[\"property\"];\n```\n\nThe [working with objects](/en-US/docs/Web/JavaScript/Guide/Working_with_objects) guide goes into more details about object properties."
   },
   {
-    "chunk_id": "expressions_and_operators-071",
+    "chunk_id": "expressions_and_operators-032",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > Optional chaining",
     "texto": "### Optional chaining\n\nThe [optional chaining](/en-US/docs/Web/JavaScript/Reference/Operators/Optional_chaining) syntax (`?.`) performs the chained operation on an object if it is defined and non-`null`, and otherwise short-circuits the operation and returns `undefined`.\nThis allows you to operate on a value that may be `null` or `undefined` without causing a `TypeError`.\n\n```js\nmaybeObject?.property;\nmaybeObject?.[property];\nmaybeFunction?.();\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-072",
+    "chunk_id": "expressions_and_operators-033",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > new",
     "texto": "### new\n\nYou can use the [`new` operator](/en-US/docs/Web/JavaScript/Reference/Operators/new) to create an instance of a user-defined object type or of one of the built-in object types. Use `new` as follows:\n\n```js\nconst objectName = new ObjectType(param1, param2, /* …, */ paramN);\n```"
   },
   {
-    "chunk_id": "expressions_and_operators-073",
+    "chunk_id": "expressions_and_operators-034",
     "documento": "expressions_and_operators",
     "seccion": "Basic expressions > super",
     "texto": "### super\n\nThe [`super` keyword](/en-US/docs/Web/JavaScript/Reference/Operators/super) is used to call functions on an object's parent.\nIt is useful with [classes](/en-US/docs/Web/JavaScript/Reference/Classes) to call the parent constructor, for example.\n\n```js-nolint\nsuper(args); // calls the parent constructor.\nsuper.functionOnParent(args);\n```"
