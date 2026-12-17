@@ -10,7 +10,8 @@ import operator
 from .. import rag
 from ..llm.provider import Mensaje
 from ..observabilidad import span
-from .prompts import CLASIFICADOR, GENERADOR
+from .prompts import CLASIFICADOR, GENERADOR, RECHAZO, TICKET_CREADO
+from .tools import ejecutar_herramienta
 
 
 class EstadoAgente(TypedDict, total=False):
@@ -71,6 +72,28 @@ def generar(estado, proveedor):
     texto = proveedor.chat(GENERADOR, [Mensaje("user", pedido)]).texto
     if "SIN_EVIDENCIA" in texto:
         return {"route": "ticket"}
+    return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
+
+
+@nodo("crear_ticket")
+def crear_ticket(estado, cfg):
+    """Registra la pregunta que la guía no responde."""
+    docs = estado["retrieved_docs"]
+    if not docs:                                     # nada superó el umbral: se anota lo más parecido que había
+        docs = [chunk.model_dump() for chunk in rag.buscar_candidatos(estado["prompt"])]
+    contexto = [{"chunk_id": doc["chunk_id"], "puntaje": doc["puntaje"]} for doc in docs]
+    argumentos = {"pregunta": estado["prompt"][:2000], "contexto_recuperado": contexto}
+
+    ticket = ejecutar_herramienta("crear_ticket", argumentos, estado["usuario"], cfg)
+    texto = TICKET_CREADO[estado["idioma"]].format(numero=ticket["ticket_id"])
+    return {"route": "ticket", "ticket_id": ticket["ticket_id"], "response": texto,
+            "messages": [{"role": "assistant", "content": texto}]}
+
+
+@nodo("rechazar")
+def rechazar(estado):
+    """Mensaje fijo para lo que no es de JavaScript. No abre ticket."""
+    texto = RECHAZO[estado["idioma"]]
     return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
 
 
