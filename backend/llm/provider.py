@@ -5,7 +5,7 @@ Cada llamada al modelo emite un span con atributos gen_ai.* y acumula los tokens
 """
 import json
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Callable, Protocol
 
 from ..observabilidad import acumular_uso, span
 from .resiliencia import con_reintentos, llamar_modelo
@@ -30,6 +30,11 @@ class LLMProvider(Protocol):
 
     def embeber(self, textos: list[str], tipo: str) -> list[list[float]]:
         """tipo: "documento" (al indexar) o "consulta" (al recuperar)."""
+        ...
+
+    def chat_con_herramientas(self, system: str, mensajes: list[Mensaje], menu: list[dict],
+                              ejecutar: Callable[[str, dict], dict], max_pasos: int) -> str | None:
+        """El modelo pide algo del menú, `ejecutar` lo hace, y se repite hasta que responde. None si no termina a tiempo."""
         ...
 
 
@@ -90,14 +95,40 @@ class ProveedorGemini:
         self.cliente = genai.Client(api_key=clave, http_options=types.HttpOptions(timeout=60_000))   # 60 s
 
     def chat(self, system: str, mensajes: list[Mensaje], modelo: str | None = None) -> RespuestaLLM:
-        modelo = modelo or self.cfg.modelo_generacion
-        contenidos = []
-        for m in mensajes:
-            rol = "model" if m.rol == "assistant" else "user"      # Gemini llama "model" al asistente
-            contenidos.append(self.types.Content(role=rol, parts=[self.types.Part(text=m.texto)]))
-        config = self.types.GenerateContentConfig(
-            system_instruction=system, temperature=self.cfg.temperatura, max_output_tokens=self.cfg.max_tokens_salida)
+        resp, entrada, salida, motivo = self._generar(system, self._contenidos(mensajes), modelo)
+        return RespuestaLLM(resp.text or "", entrada, salida, motivo)
 
+    def chat_con_herramientas(self, system: str, mensajes: list[Mensaje], menu: list[dict],
+                              ejecutar: Callable[[str, dict], dict], max_pasos: int) -> str | None:
+        fichas = [self.types.FunctionDeclaration(name=h["nombre"], description=h["descripcion"],
+                                                 parameters_json_schema=h["datos"]) for h in menu]
+        herramientas = [self.types.Tool(function_declarations=fichas)]
+        conversacion = self._contenidos(mensajes)
+
+        for paso in range(max_pasos):
+            resp, _, _, _ = self._generar(system, conversacion, herramientas=herramientas)
+            if not resp.function_calls:                                # no pide nada más: esta es su respuesta
+                return resp.text or ""
+
+            conversacion.append(resp.candidates[0].content)            # se anota lo que pidió el modelo
+            resultados = []
+            for pedido in resp.function_calls:
+                resultado = ejecutar(pedido.name, dict(pedido.args or {}))
+                resultados.append(self.types.Part(function_response=self.types.FunctionResponse(
+                    id=pedido.id, name=pedido.name, response=resultado)))
+            conversacion.append(self.types.Content(role="user", parts=resultados))     # y lo que contestó el código
+        return None                                                    # llegó al máximo de vueltas sin terminar
+
+    def _contenidos(self, mensajes: list[Mensaje]) -> list:
+        # Gemini llama "model" al asistente
+        return [self.types.Content(role="model" if m.rol == "assistant" else "user", parts=[self.types.Part(text=m.texto)])
+                for m in mensajes]
+
+    def _generar(self, system: str, contenidos: list, modelo: str | None = None, herramientas: list | None = None) -> tuple:
+        """Una llamada al modelo, con su span y sus tokens contados."""
+        modelo = modelo or self.cfg.modelo_generacion
+        config = self.types.GenerateContentConfig(system_instruction=system, temperature=self.cfg.temperatura,
+                                                  max_output_tokens=self.cfg.max_tokens_salida, tools=herramientas)
         with span(f"chat {modelo}", **{"gen_ai.operation.name": "chat", "gen_ai.provider.name": "gcp.gemini",
                                        "gen_ai.request.model": modelo}) as s:
             resp = llamar_modelo(self.cliente, model=modelo, contents=contenidos, config=config)
@@ -109,7 +140,7 @@ class ProveedorGemini:
             s["gen_ai.usage.output_tokens"] = salida
             s["gen_ai.response.finish_reasons"] = [motivo]
         acumular_uso(entrada, salida)
-        return RespuestaLLM(resp.text or "", entrada, salida, motivo)
+        return resp, entrada, salida, motivo
 
     def embeber(self, textos: list[str], tipo: str) -> list[list[float]]:
         tarea = {"documento": "RETRIEVAL_DOCUMENT", "consulta": "RETRIEVAL_QUERY"}[tipo]
