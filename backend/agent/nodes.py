@@ -10,7 +10,7 @@ import operator
 from .. import rag
 from ..llm.provider import Mensaje
 from ..observabilidad import span
-from .prompts import CLASIFICADOR
+from .prompts import CLASIFICADOR, GENERADOR
 
 
 class EstadoAgente(TypedDict, total=False):
@@ -57,6 +57,21 @@ def recuperar(estado):
     """Busca en la guía los fragmentos que hablan de la pregunta."""
     chunks = rag.recuperar(estado["prompt"])
     return {"retrieved_docs": [chunk.model_dump() for chunk in chunks]}
+
+
+@nodo("generar")
+def generar(estado, proveedor):
+    """Escribe la respuesta con citas, usando solo los fragmentos encontrados."""
+    evidencia = ""
+    for numero, doc in enumerate(estado["retrieved_docs"], start=1):
+        evidencia += f"[{numero}] {doc['documento']} - {doc['seccion']}\n{doc['texto']}\n\n"
+    idioma = "Spanish" if estado["idioma"] == "es" else "English"
+    pedido = f"Evidence:\n\n{evidencia}Question: {estado['prompt']}\n\nAnswer in {idioma}."
+
+    texto = proveedor.chat(GENERADOR, [Mensaje("user", pedido)]).texto
+    if "SIN_EVIDENCIA" in texto:
+        return {"route": "ticket"}
+    return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
 
 
 @nodo("eco")

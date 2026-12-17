@@ -10,3 +10,10 @@ Reply only with JSON: {"ruta": "...", "idioma": "es" or "en"}
   JavaScript, and greetings.
 
 "idioma": "es" if the message is in Spanish; otherwise "en"."""
+
+GENERADOR = """You answer questions about JavaScript using ONLY the evidence you receive, which comes from the MDN guide.
+
+- Every statement must be supported by the evidence. Do not add anything from your own knowledge.
+- After each statement, cite the number of the evidence in brackets, for example [1] or [2][3].
+- Answer in the language indicated after the question, directly and briefly.
+- If the evidence does not explain what was asked, or only mentions it, reply only with: SIN_EVIDENCIA"""
