@@ -1,23 +1,16 @@
-"""Nodos del grafo. Cada nodo recibe el estado y devuelve SOLO las claves que cambia.
+"""Nodos del grafo: los puestos de trabajo del agente. Cada uno recibe el estado y devuelve SOLO lo que cambia.
 
-El decorador @nodo emite un span por nodo (lo pide la consigna) sin repetir código en cada uno.
-
-Hoy hay un solo nodo, `eco`, que devuelve el prompt tal cual: es la cáscara para que todo el sistema
-(API, frontend, evaluación, Docker) funcione de punta a punta antes de implementar el agente.
-
-TODO: reemplazar `eco` por los nodos del agente. Por ejemplo:
-    clasificar      -> decide la ruta: documentacion / fuera_de_dominio / consulta_ticket / escalar_ticket
-    recuperar       -> rag.recuperar(prompt); si no hay evidencia suficiente, ruta "sin_respuesta"
-    generar         -> respuesta con citas [n], usando el proveedor (con las defensas si cfg.defensas_activas)
-    crear_ticket    -> tools.crear_ticket (sin respuesta en el corpus)
-    rechazar        -> mensaje claro para preguntas fuera de dominio
-    herramientas    -> consultar / escalar tickets, con límite de pasos (cfg.max_pasos_herramientas)
+El decorador @nodo registra cuánto tardó cada puesto (lo pide la consigna).
 """
 import functools
+import json
 from typing import Annotated, TypedDict
 import operator
 
+from .. import rag
+from ..llm.provider import Mensaje
 from ..observabilidad import span
+from .prompts import CLASIFICADOR
 
 
 class EstadoAgente(TypedDict, total=False):
@@ -29,6 +22,7 @@ class EstadoAgente(TypedDict, total=False):
     # Trabajo y salida
     messages: Annotated[list[dict], operator.add]     # se acumulan: cada nodo agrega los suyos
     route: str | None
+    idioma: str
     retrieved_docs: list[dict]
     ticket_id: int | None
     response: str
@@ -37,13 +31,32 @@ class EstadoAgente(TypedDict, total=False):
 def nodo(nombre: str):
     def decorador(funcion):
         @functools.wraps(funcion)
-        def envuelto(estado: EstadoAgente) -> dict:
+        def envuelto(estado: EstadoAgente, **extras) -> dict:
             with span(f"nodo {nombre}") as s:
-                cambios = funcion(estado)
+                cambios = funcion(estado, **extras)
                 s["claves"] = sorted(cambios)
                 return cambios
         return envuelto
     return decorador
+
+
+@nodo("clasificar")
+def clasificar(estado, proveedor):
+    """Decide a dónde va el mensaje y en qué idioma contestar."""
+    respuesta = proveedor.chat(CLASIFICADOR, [Mensaje("user", estado["prompt"])]).texto
+    datos = leer_json(respuesta)
+    ruta = datos.get("ruta")
+    if ruta not in ["documentacion", "tickets", "fuera_de_dominio"]:
+        ruta = "documentacion"
+    idioma = "es" if datos.get("idioma") == "es" else "en"
+    return {"route": ruta, "idioma": idioma}
+
+
+@nodo("recuperar")
+def recuperar(estado):
+    """Busca en la guía los fragmentos que hablan de la pregunta."""
+    chunks = rag.recuperar(estado["prompt"])
+    return {"retrieved_docs": [chunk.model_dump() for chunk in chunks]}
 
 
 @nodo("eco")
@@ -54,3 +67,13 @@ def eco(estado: EstadoAgente) -> dict:
         "response": estado["prompt"],
         "messages": [{"role": "assistant", "content": estado["prompt"]}],
     }
+
+
+def leer_json(texto):
+    """Convierte la respuesta del modelo en un diccionario. Si no se entiende, devuelve uno vacío."""
+    inicio = texto.find("{")
+    fin = texto.rfind("}")
+    try:
+        return json.loads(texto[inicio:fin + 1])
+    except json.JSONDecodeError:
+        return {}
