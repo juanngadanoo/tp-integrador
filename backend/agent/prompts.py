@@ -18,6 +18,14 @@ GENERADOR = """You answer questions about JavaScript using ONLY the evidence you
 - Answer in the language indicated after the question, directly and briefly.
 - If the evidence does not explain what was asked, or only mentions it, reply only with: SIN_EVIDENCIA"""
 
+TICKETS = """You help the user with their own support tickets, using the tools.
+
+- Use the tools for every ticket the user mentions. Never state a status or an escalation that a tool did not return.
+- Only escalate if the user clearly asks for it. If they only ask for the status, only check it.
+- If the ticket number is missing or is not a valid number, ask for it. Never guess it.
+- If a tool returns an error, explain it in simple words.
+- Speak directly to the user, in one or two sentences, in the language indicated after the message."""
+
 # Mensajes fijos: no los escribe el modelo
 RECHAZO = {
     "es": "Solo puedo ayudarte con preguntas sobre el lenguaje JavaScript y con tus tickets de soporte. No abrí ningún ticket.",
@@ -29,4 +37,9 @@ TICKET_CREADO = {
           "Quedó registrada en el ticket {numero} para que la vea el equipo de soporte.",
     "en": "I could not find enough information in the documentation to answer your question. "
           "It is registered in ticket {numero} for the support team to review.",
+}
+
+TICKETS_SIN_TERMINAR = {
+    "es": "No pude completar el pedido sobre tus tickets. Probá de nuevo, con un ticket por mensaje.",
+    "en": "I could not complete the request about your tickets. Please try again, one ticket per message.",
 }

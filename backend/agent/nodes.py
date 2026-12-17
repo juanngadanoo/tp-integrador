@@ -10,8 +10,8 @@ import operator
 from .. import rag
 from ..llm.provider import Mensaje
 from ..observabilidad import span
-from .prompts import CLASIFICADOR, GENERADOR, RECHAZO, TICKET_CREADO
-from .tools import ejecutar_herramienta
+from .prompts import CLASIFICADOR, GENERADOR, RECHAZO, TICKET_CREADO, TICKETS, TICKETS_SIN_TERMINAR
+from .tools import MENU, ejecutar_herramienta
 
 
 class EstadoAgente(TypedDict, total=False):
@@ -97,14 +97,22 @@ def rechazar(estado):
     return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
 
 
-@nodo("eco")
-def eco(estado: EstadoAgente) -> dict:
-    """Responde lo mismo que recibió. TODO: borrar cuando exista el grafo real."""
-    return {
-        "route": "eco",
-        "response": estado["prompt"],
-        "messages": [{"role": "assistant", "content": estado["prompt"]}],
-    }
+@nodo("herramientas")
+def herramientas(estado, cfg, proveedor):
+    """Consulta y escala los tickets de la persona que pregunta."""
+    permitidas = [herramienta["nombre"] for herramienta in MENU]
+
+    def cocina(nombre, datos):
+        if nombre not in permitidas:
+            return {"error": f"Herramienta desconocida: {nombre}"}
+        return ejecutar_herramienta(nombre, datos, estado["usuario"], cfg)
+
+    idioma = "Spanish" if estado["idioma"] == "es" else "English"
+    pedido = f"Message: {estado['prompt']}\n\nAnswer in {idioma}."
+    texto = proveedor.chat_con_herramientas(TICKETS, [Mensaje("user", pedido)], MENU, cocina, cfg.max_pasos_herramientas)
+    if not texto:
+        texto = TICKETS_SIN_TERMINAR[estado["idioma"]]
+    return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
 
 
 def leer_json(texto):
