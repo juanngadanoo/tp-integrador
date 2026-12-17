@@ -23,6 +23,7 @@ class EstadoAgente(TypedDict, total=False):
     # Trabajo y salida
     messages: Annotated[list[dict], operator.add]     # se acumulan: cada nodo agrega los suyos
     route: str | None
+    consulta: str                # el mensaje, escrito para que se entienda sin la conversación
     idioma: str
     retrieved_docs: list[dict]
     ticket_id: int | None
@@ -43,20 +44,29 @@ def nodo(nombre: str):
 
 @nodo("clasificar")
 def clasificar(estado, proveedor):
-    """Decide a dónde va el mensaje y en qué idioma contestar."""
-    respuesta = proveedor.chat(CLASIFICADOR, [Mensaje("user", estado["prompt"])]).texto
+    """Decide a dónde va el mensaje, en qué idioma contestar y qué quiso decir según la conversación."""
+    conversacion = ""
+    for mensaje in estado["history"]:
+        conversacion += f"{mensaje['role']}: {mensaje['content']}\n"
+    pedido = f"Conversation:\n{conversacion}\nLast message: {estado['prompt']}"
+
+    respuesta = proveedor.chat(CLASIFICADOR, [Mensaje("user", pedido)]).texto
     datos = leer_json(respuesta)
     ruta = datos.get("ruta")
     if ruta not in ["documentacion", "tickets", "fuera_de_dominio"]:
         ruta = "documentacion"
     idioma = "es" if datos.get("idioma") == "es" else "en"
-    return {"route": ruta, "idioma": idioma}
+
+    consulta = estado["prompt"]
+    if estado["history"] and datos.get("consulta"):
+        consulta = str(datos["consulta"])
+    return {"route": ruta, "idioma": idioma, "consulta": consulta}
 
 
 @nodo("recuperar")
 def recuperar(estado):
     """Busca en la guía los fragmentos que hablan de la pregunta."""
-    chunks = rag.recuperar(estado["prompt"])
+    chunks = rag.recuperar(estado["consulta"])
     return {"retrieved_docs": [chunk.model_dump() for chunk in chunks]}
 
 
@@ -67,7 +77,7 @@ def generar(estado, proveedor):
     for numero, doc in enumerate(estado["retrieved_docs"], start=1):
         evidencia += f"[{numero}] {doc['documento']} - {doc['seccion']}\n{doc['texto']}\n\n"
     idioma = "Spanish" if estado["idioma"] == "es" else "English"
-    pedido = f"Evidence:\n\n{evidencia}Question: {estado['prompt']}\n\nAnswer in {idioma}."
+    pedido = f"Evidence:\n\n{evidencia}Question: {estado['consulta']}\n\nAnswer in {idioma}."
 
     texto = proveedor.chat(GENERADOR, [Mensaje("user", pedido)]).texto
     if "SIN_EVIDENCIA" in texto:
@@ -80,9 +90,9 @@ def crear_ticket(estado, cfg):
     """Registra la pregunta que la guía no responde."""
     docs = estado["retrieved_docs"]
     if not docs:                                     # nada superó el umbral: se anota lo más parecido que había
-        docs = [chunk.model_dump() for chunk in rag.buscar_candidatos(estado["prompt"])]
+        docs = [chunk.model_dump() for chunk in rag.buscar_candidatos(estado["consulta"])]
     contexto = [{"chunk_id": doc["chunk_id"], "puntaje": doc["puntaje"]} for doc in docs]
-    argumentos = {"pregunta": estado["prompt"][:2000], "contexto_recuperado": contexto}
+    argumentos = {"pregunta": estado["consulta"][:2000], "contexto_recuperado": contexto}
 
     ticket = ejecutar_herramienta("crear_ticket", argumentos, estado["usuario"], cfg)
     texto = TICKET_CREADO[estado["idioma"]].format(numero=ticket["ticket_id"])
@@ -108,7 +118,7 @@ def herramientas(estado, cfg, proveedor):
         return ejecutar_herramienta(nombre, datos, estado["usuario"], cfg)
 
     idioma = "Spanish" if estado["idioma"] == "es" else "English"
-    pedido = f"Message: {estado['prompt']}\n\nAnswer in {idioma}."
+    pedido = f"Message: {estado['consulta']}\n\nAnswer in {idioma}."
     texto = proveedor.chat_con_herramientas(TICKETS, [Mensaje("user", pedido)], MENU, cocina, cfg.max_pasos_herramientas)
     if not texto:
         texto = TICKETS_SIN_TERMINAR[estado["idioma"]]

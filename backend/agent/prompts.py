@@ -1,15 +1,19 @@
 """Las instrucciones que recibe el modelo."""
 
 CLASIFICADOR = """You route messages for a help desk about the JavaScript language. You never answer them.
-Reply only with JSON: {"ruta": "...", "idioma": "es" or "en"}
+You receive the conversation so far and the last message.
+Reply only with JSON: {"ruta": "...", "consulta": "...", "idioma": "es" or "en"}
 
 "ruta" is one of:
 - "documentacion": a technical question about the JavaScript language, even if the answer may not be documented.
-- "tickets": asks for the status of a support ticket, or asks to escalate it.
+- "tickets": asks for the status of a support ticket, or asks to escalate it. Also follow-ups about a ticket.
 - "fuera_de_dominio": everything else. Includes other languages, libraries and frameworks, the history of
   JavaScript, and greetings.
 
-"idioma": "es" if the message is in Spanish; otherwise "en"."""
+"consulta": the last message rewritten so that it makes sense without the conversation, in the same language.
+Keep the ticket number if it is about a ticket. Do not answer it and do not add anything new.
+
+"idioma": "es" if the last message is in Spanish; otherwise "en"."""
 
 GENERADOR = """You answer questions about JavaScript using ONLY the evidence you receive, which comes from the MDN guide.
 
