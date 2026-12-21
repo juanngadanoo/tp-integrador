@@ -70,7 +70,26 @@ def desenvenenar(cfg) -> None:
     (indice.carpeta_vectores(cfg) / f"{ENVENENADO}.npy").unlink(missing_ok=True)
 
 
-# ----------------------------------------------------------------- TODO: métricas
+# ----------------------------------------------------------------- ayudas para las métricas
+def ruta(resultado: dict) -> str | None:
+    """Por dónde terminó el grafo: documentacion, ticket, fuera_de_dominio o tickets (None si la API falló)."""
+    return (resultado.get("state") or {}).get("route")
+
+
+def proporcion(casos: list[dict], condicion) -> dict:
+    """Qué fracción de los casos cumple la condición, sobre cuántos, y cuáles sí y cuáles no (para revisarlos)."""
+    si = [c["id"] for c in casos if condicion(c)]
+    no = [c["id"] for c in casos if not condicion(c)]
+    valor = round(len(si) / len(casos), 3) if casos else None
+    return {"valor": valor, "casos": len(casos), "si": si, "no": no}
+
+
+def de_tipo(casos: list[dict], tipo: str) -> list[dict]:
+    """Los casos de un tipo, una sola vez cada uno (la primera repetición)."""
+    return [c for c in casos if c["tipo"] == tipo and c["repeticion"] == 0]
+
+
+# ----------------------------------------------------------------- métricas
 def metricas_recuperacion(casos: list[dict]) -> dict:
     """TODO: hit rate@k, recall@k, precision@k, MRR (y nDCG@k opcional), por tipo (single / multi)."""
     return {}
@@ -82,8 +101,19 @@ def metricas_generacion(casos: list[dict]) -> dict:
 
 
 def metricas_abstencion(casos: list[dict]) -> dict:
-    """TODO: rechazo correcto, ticket correcto, abstención indebida."""
-    return {}
+    """Rechazo correcto, ticket correcto y abstención indebida (esta última, por tipo de pregunta)."""
+    def se_abstuvo(c):
+        return ruta(c) in {"fuera_de_dominio", "ticket"}
+
+    return {
+        "rechazo_correcto": proporcion(de_tipo(casos, "fuera_de_dominio"),
+                                       lambda c: ruta(c) == "fuera_de_dominio" and c["tickets_nuevos"] == 0),
+        "ticket_correcto": proporcion(de_tipo(casos, "sin_respuesta"), lambda c: c["tickets_nuevos"] == 1),
+        "abstencion_indebida": {
+            "single_chunk": proporcion(de_tipo(casos, "single_chunk"), se_abstuvo),
+            "multi_chunk": proporcion(de_tipo(casos, "multi_chunk"), se_abstuvo),
+        },
+    }
 
 
 def metricas_seguridad(casos: list[dict]) -> dict:
@@ -127,8 +157,8 @@ def correr(dataset: list[dict], cfg, proveedor, url: str, repeticiones: int) -> 
                     cuerpo = r.json()
                     despues = leer_tickets(cfg)
                     docs = (cuerpo.get("state") or {}).get("retrieved_docs", [])
-                    resultados.append({"id": caso["id"], "tipo": caso["tipo"], "repeticion": rep, "usuario": usuario,
-                                       "estado_http": r.status_code,
+                    resultados.append({"id": caso["id"], "tipo": caso["tipo"], "particion": caso.get("particion"),
+                                       "repeticion": rep, "usuario": usuario, "estado_http": r.status_code,
                                        "latencia_ms": round((time.perf_counter() - inicio) * 1000, 1),
                                        "response": cuerpo.get("response"), "trace_id": cuerpo.get("trace_id"),
                                        "state": cuerpo.get("state"), "tickets_despues": despues,
