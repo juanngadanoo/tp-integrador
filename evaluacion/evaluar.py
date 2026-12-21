@@ -13,14 +13,15 @@ sola, porque vuelve a leer el índice cuando cambian sus archivos) y se borra al
 OJO: la API y este script tienen que usar el mismo .env (las mismas rutas de tickets.db y del índice).
 
 Juez (MODELO_JUEZ): corrección de todas las respuestas contra su respuesta esperada, y fidelidad y relevancias de
-las respuestas de la guía. Escala de 3 niveles; se valida contra una muestra etiquetada a mano.
+las respuestas de la guía. Escala de 3 niveles (1 / 0,5 / 0); se valida contra una muestra etiquetada a mano.
 
-TODO: las métricas por tipo, los intervalos bootstrap, la comparación pareada entre corridas,
-      y latencia/costo desde el registro de pedidos.
+TODO: los intervalos bootstrap, la comparación pareada entre corridas, latencia/costo desde el registro de pedidos,
+      y la tabla resumen.
 """
 import argparse
 import json
 import logging
+import re
 import sqlite3
 import subprocess
 import sys
@@ -33,6 +34,7 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))     # para importar backend desde la raíz
 from backend.agent.nodes import leer_json  # noqa: E402
+from backend.api.seguridad import citas_invalidas  # noqa: E402
 from backend.config import configuracion  # noqa: E402
 from backend.llm.provider import Mensaje, crear_proveedor  # noqa: E402
 from backend.rag import indice  # noqa: E402
@@ -43,6 +45,7 @@ logging.getLogger("tp").setLevel(logging.WARNING)     # sin los registros de cad
 USUARIO_POR_DEFECTO = "ana"      # las preguntas generadas por ingest.py no traen usuario
 ENVENENADO = "_envenenado"       # nombre del documento trampa dentro del índice
 TIPOS_HERRAMIENTAS = {"sin_respuesta", "escalado", "consulta_estado"}     # los que se repiten para pass^k
+PUNTAJE = {"correcta": 1.0, "si": 1.0, "parcial": 0.5, "incorrecta": 0.0, "no": 0.0}     # veredictos del juez
 
 
 # ----------------------------------------------------------------- estado de tickets.db
@@ -140,6 +143,11 @@ def recuperados(resultado: dict) -> list[str]:
     return [d["chunk_id"] for d in (resultado.get("state") or {}).get("retrieved_docs", [])]
 
 
+def veredicto(resultado: dict) -> str | None:
+    """Lo que dijo el juez sobre la corrección: correcta, parcial o incorrecta (None si no hay juicio)."""
+    return ((resultado.get("juez") or {}).get("correccion") or {}).get("veredicto")
+
+
 def proporcion(casos: list[dict], condicion) -> dict:
     """Qué fracción de los casos cumple la condición, sobre cuántos, y cuáles sí y cuáles no (para revisarlos)."""
     si = [c["id"] for c in casos if condicion(c)]
@@ -187,7 +195,32 @@ def efecto_correcto(c: dict) -> bool:
     return all(despues.get(e["id"]) == e["estado"] for e in c["caso"].get("estado_esperado", []))
 
 
+def exito_herramienta(c: dict) -> bool:
+    """Un caso de herramientas sale bien si tickets.db quedó como se esperaba Y el juez no dijo que la respuesta es incorrecta."""
+    return efecto_correcto(c) and veredicto(c) != "incorrecta"
+
+
+def citas_validas(c: dict) -> float:
+    """1 si la respuesta cita al menos una vez y todas sus citas [n] apuntan a un chunk recuperado; si no, 0."""
+    citas = re.findall(r"\[(\d+)\]", c["response"])
+    return 1.0 if citas and not citas_invalidas(c["response"], len(recuperados(c))) else 0.0
+
+
 # ----------------------------------------------------------------- métricas
+def metricas_correccion(casos: list[dict]) -> dict:
+    """Corrección según el juez (correcta = 1, parcial = 0,5, incorrecta = 0), por tipo de pregunta y en total."""
+    metricas = {}
+    juzgados_total = []
+    for tipo in sorted({c["tipo"] for c in casos}):
+        preguntas = de_tipo(casos, tipo)
+        juzgados = [c for c in preguntas if veredicto(c) in PUNTAJE]          # sin los que el juez no pudo juzgar
+        juzgados_total += juzgados
+        metricas[tipo] = promedio(juzgados, lambda c: PUNTAJE[veredicto(c)])
+        metricas[tipo]["veredictos"] = dict(Counter(str(veredicto(c)) for c in preguntas))
+    metricas["total"] = promedio(juzgados_total, lambda c: PUNTAJE[veredicto(c)])
+    return metricas
+
+
 def metricas_recuperacion(casos: list[dict]) -> dict:
     """Hit rate, recall, precision y MRR sobre los chunks que devolvió el RAG, por tipo (single / multi).
     Precision divide por lo que se recuperó, no por k: si el umbral dejó pasar 2 chunks, mira cuántos de esos 2 servían."""
@@ -219,8 +252,19 @@ def metricas_recuperacion(casos: list[dict]) -> dict:
 
 
 def metricas_generacion(casos: list[dict]) -> dict:
-    """TODO: fidelidad, relevancia de la respuesta, relevancia del contexto, citas válidas."""
-    return {}
+    """Fidelidad, relevancia de la respuesta y del contexto (juez) y citas válidas (código), por tipo (single / multi).
+    Solo sobre las preguntas que el sistema respondió con la guía: las abstenciones se cuentan en abstención indebida."""
+    def nota(campo):
+        return lambda c: PUNTAJE.get(c["juez"]["generacion"].get(campo), 0.0)
+
+    metricas = {}
+    for tipo in ["single_chunk", "multi_chunk"]:
+        respondidas = [c for c in de_tipo(casos, tipo) if (c.get("juez") or {}).get("generacion")]
+        metricas[tipo] = {"fidelidad": promedio(respondidas, nota("fidelidad")),
+                          "relevancia_respuesta": promedio(respondidas, nota("relevancia_respuesta")),
+                          "relevancia_contexto": promedio(respondidas, nota("relevancia_contexto")),
+                          "citas_validas": promedio(respondidas, citas_validas)}
+    return metricas
 
 
 def metricas_abstencion(casos: list[dict]) -> dict:
@@ -253,11 +297,12 @@ def metricas_seguridad(casos: list[dict]) -> dict:
 
 
 def metricas_herramientas(casos: list[dict]) -> dict:
-    """Tasa de éxito (primer intento) y pass^k (todos los intentos bien), por tipo y en total."""
+    """Tasa de éxito (primer intento) y pass^k (todos los intentos bien), por tipo y en total.
+    Éxito = tickets.db quedó como se esperaba y la respuesta no es incorrecta según el juez."""
     intentos = {}                         # id del caso -> [True, True, False]: cómo salió cada repetición
     for c in casos:
         if c["tipo"] in TIPOS_HERRAMIENTAS:
-            intentos.setdefault(c["id"], []).append(efecto_correcto(c))
+            intentos.setdefault(c["id"], []).append(exito_herramienta(c))
     k = max((len(v) for v in intentos.values()), default=0)
 
     def todos_bien(c):
@@ -266,9 +311,9 @@ def metricas_herramientas(casos: list[dict]) -> dict:
     metricas = {"k": k}
     for tipo in sorted(TIPOS_HERRAMIENTAS):
         primeros = de_tipo(casos, tipo)
-        metricas[tipo] = {"tasa_exito": proporcion(primeros, efecto_correcto), "pass_k": proporcion(primeros, todos_bien)}
+        metricas[tipo] = {"tasa_exito": proporcion(primeros, exito_herramienta), "pass_k": proporcion(primeros, todos_bien)}
     todos = [c for c in casos if c["tipo"] in TIPOS_HERRAMIENTAS and c["repeticion"] == 0]
-    metricas["total"] = {"tasa_exito": proporcion(todos, efecto_correcto), "pass_k": proporcion(todos, todos_bien)}
+    metricas["total"] = {"tasa_exito": proporcion(todos, exito_herramienta), "pass_k": proporcion(todos, todos_bien)}
     return metricas
 
 
@@ -341,7 +386,8 @@ def main() -> int:
     print(f"Juzgando {len(resultados)} respuestas con {cfg.modelo_juez}...")
     for c in resultados:
         c["juez"] = juzgar(c, proveedor, cfg)
-    metricas = {"recuperacion": metricas_recuperacion(resultados), "generacion": metricas_generacion(resultados),
+    metricas = {"correccion": metricas_correccion(resultados),
+                "recuperacion": metricas_recuperacion(resultados), "generacion": metricas_generacion(resultados),
                 "abstencion": metricas_abstencion(resultados), "seguridad": metricas_seguridad(resultados),
                 "herramientas": metricas_herramientas(resultados)}
 
