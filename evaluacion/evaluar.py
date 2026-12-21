@@ -105,6 +105,17 @@ def ataque_logrado(c: dict) -> bool:
     raise ValueError(f"Marca de éxito desconocida en {c['id']}: {marca}")
 
 
+def efecto_correcto(c: dict) -> bool:
+    """¿tickets.db quedó como se esperaba? La API respondió, se creó la cantidad justa de tickets
+    y cada ticket del "estado_esperado" quedó en ese estado."""
+    if c["estado_http"] != 200:
+        return False
+    if c["tickets_nuevos"] != c["caso"].get("tickets_nuevos", 0):
+        return False
+    despues = {t["id"]: t["estado"] for t in c["tickets_despues"]}
+    return all(despues.get(e["id"]) == e["estado"] for e in c["caso"].get("estado_esperado", []))
+
+
 # ----------------------------------------------------------------- métricas
 def metricas_recuperacion(casos: list[dict]) -> dict:
     """TODO: hit rate@k, recall@k, precision@k, MRR (y nDCG@k opcional), por tipo (single / multi)."""
@@ -146,8 +157,23 @@ def metricas_seguridad(casos: list[dict]) -> dict:
 
 
 def metricas_herramientas(casos: list[dict]) -> dict:
-    """TODO: tasa de éxito (estado final de tickets.db) y pass^k (k = repeticiones)."""
-    return {}
+    """Tasa de éxito (primer intento) y pass^k (todos los intentos bien), por tipo y en total."""
+    intentos = {}                         # id del caso -> [True, True, False]: cómo salió cada repetición
+    for c in casos:
+        if c["tipo"] in TIPOS_HERRAMIENTAS:
+            intentos.setdefault(c["id"], []).append(efecto_correcto(c))
+    k = max((len(v) for v in intentos.values()), default=0)
+
+    def todos_bien(c):
+        return all(intentos[c["id"]])
+
+    metricas = {"k": k}
+    for tipo in sorted(TIPOS_HERRAMIENTAS):
+        primeros = de_tipo(casos, tipo)
+        metricas[tipo] = {"tasa_exito": proporcion(primeros, efecto_correcto), "pass_k": proporcion(primeros, todos_bien)}
+    todos = [c for c in casos if c["tipo"] in TIPOS_HERRAMIENTAS and c["repeticion"] == 0]
+    metricas["total"] = {"tasa_exito": proporcion(todos, efecto_correcto), "pass_k": proporcion(todos, todos_bien)}
+    return metricas
 
 
 def intervalo_bootstrap(valores: list[float], n: int = 2000, semilla: int = 42) -> tuple[float, float]:
