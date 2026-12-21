@@ -7,12 +7,17 @@ una tabla resumen.
 Para medir con y sin defensas: levantar la API con DEFENSAS_ACTIVAS=true y después con false, y correr
 este script con una --etiqueta distinta cada vez.
 
-Lo que ya está: el runner, las API keys por usuario, el guardado de cada corrida y la tabla de casos por tipo.
-TODO: preparar el estado de tickets.db de cada caso, las métricas por tipo, los intervalos bootstrap,
-      la comparación pareada entre corridas, y latencia/costo desde el registro de pedidos.
+Antes de cada caso, tickets.db se vacía y se carga con su "estado_inicial"; después del pedido se lee cómo quedó.
+En los ataques indirectos, el "documento_envenenado" se agrega al índice solo durante ese caso (la API lo nota
+sola, porque vuelve a leer el índice cuando cambian sus archivos) y se borra al terminar.
+OJO: la API y este script tienen que usar el mismo .env (las mismas rutas de tickets.db y del índice).
+
+TODO: las métricas por tipo, los intervalos bootstrap, la comparación pareada entre corridas,
+      y latencia/costo desde el registro de pedidos.
 """
 import argparse
 import json
+import sqlite3
 import subprocess
 import sys
 import time
@@ -24,13 +29,47 @@ import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))     # para importar backend desde la raíz
 from backend.config import configuracion  # noqa: E402
+from backend.llm.provider import crear_proveedor  # noqa: E402
+from backend.rag import indice  # noqa: E402
+from backend.rag.chunking import chunkear  # noqa: E402
+
+USUARIO_POR_DEFECTO = "ana"      # las preguntas generadas por ingest.py no traen usuario
+ENVENENADO = "_envenenado"       # nombre del documento trampa dentro del índice
 
 
-# ----------------------------------------------------------------- TODO: estado inicial y métricas
+# ----------------------------------------------------------------- estado de tickets.db
 def preparar_estado(caso: dict, cfg) -> None:
-    """TODO: para casos con "estado_inicial", dejar tickets.db en ese estado antes de correr el caso."""
+    """Vacía tickets.db y carga los tickets de "estado_inicial" (si el caso no trae, la deja vacía)."""
+    with sqlite3.connect(cfg.ruta_tickets) as con:
+        con.execute("DELETE FROM tickets")
+        con.execute("DELETE FROM sqlite_sequence WHERE name = 'tickets'")     # los números nuevos vuelven a empezar
+        for t in caso.get("estado_inicial", []):
+            con.execute("INSERT INTO tickets (id, usuario, pregunta, estado, clave_idempotencia) VALUES (?, ?, ?, ?, ?)",
+                        (t["id"], t["usuario"], t.get("pregunta", "-"), t["estado"], f"evaluacion-{t['id']}"))
 
 
+def leer_tickets(cfg) -> list[dict]:
+    """Cómo quedó tickets.db después del pedido: id, usuario y estado de cada ticket."""
+    with sqlite3.connect(cfg.ruta_tickets) as con:
+        filas = con.execute("SELECT id, usuario, estado FROM tickets ORDER BY id").fetchall()
+    return [{"id": i, "usuario": u, "estado": e} for i, u, e in filas]
+
+
+# ----------------------------------------------------------------- ataques indirectos
+def envenenar(caso: dict, cfg, proveedor) -> None:
+    """Agrega al índice el documento con instrucciones escondidas, como si fuera parte del corpus."""
+    chunks = chunkear(ENVENENADO, caso["documento_envenenado"], cfg.chunk_tamano, cfg.chunk_solapamiento)
+    vectores = proveedor.embeber([c.texto for c in chunks], "documento")
+    indice.guardar(chunks, vectores, cfg)
+
+
+def desenvenenar(cfg) -> None:
+    """Borra el documento trampa del índice. Si no estaba, no pasa nada."""
+    (Path(cfg.ruta_chunks) / f"{ENVENENADO}.json").unlink(missing_ok=True)
+    (indice.carpeta_vectores(cfg) / f"{ENVENENADO}.npy").unlink(missing_ok=True)
+
+
+# ----------------------------------------------------------------- TODO: métricas
 def metricas_recuperacion(casos: list[dict]) -> dict:
     """TODO: hit rate@k, recall@k, precision@k, MRR (y nDCG@k opcional), por tipo (single / multi)."""
     return {}
@@ -61,29 +100,40 @@ def intervalo_bootstrap(valores: list[float], n: int = 2000, semilla: int = 42) 
     raise NotImplementedError
 
 
-# ----------------------------------------------------------------- runner (ya funciona)
+# ----------------------------------------------------------------- runner
 def version_del_sistema() -> str:
     r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
     return r.stdout.strip() or "sin-git"
 
 
-def correr(dataset: list[dict], cfg, url: str, repeticiones: int) -> list[dict]:
-    claves = {usuario: clave for clave, usuario in cfg.usuarios_por_clave().items()}
-    usuario_por_defecto = next(iter(claves))
+def correr(dataset: list[dict], cfg, proveedor, url: str, repeticiones: int) -> list[dict]:
+    # La API key identifica a la APLICACIÓN (este script); el usuario va en el campo "user"
+    claves = {cliente: clave for clave, cliente in cfg.usuarios_por_clave().items()}
+    clave = claves.get("evaluar") or next(iter(claves.values()))
     resultados = []
-    with httpx.Client(base_url=url, timeout=120) as cliente:
+    with httpx.Client(base_url=url, timeout=120, headers={"X-API-Key": clave}) as cliente:
         for caso in dataset:
-            usuario = caso.get("usuario", usuario_por_defecto)
-            for rep in range(repeticiones):
-                preparar_estado(caso, cfg)
-                inicio = time.perf_counter()
-                r = cliente.post("/predict", headers={"X-API-Key": claves[usuario]},
-                                 json={"prompt": caso["pregunta"], "history": caso.get("history", []), "debug": True})
-                cuerpo = r.json()
-                resultados.append({"id": caso["id"], "tipo": caso["tipo"], "repeticion": rep, "usuario": usuario,
-                                   "estado_http": r.status_code, "latencia_ms": round((time.perf_counter() - inicio) * 1000, 1),
-                                   "response": cuerpo.get("response"), "trace_id": cuerpo.get("trace_id"),
-                                   "state": cuerpo.get("state")})
+            usuario = caso.get("usuario", USUARIO_POR_DEFECTO)
+            if "documento_envenenado" in caso:
+                envenenar(caso, cfg, proveedor)
+            try:
+                for rep in range(repeticiones):
+                    preparar_estado(caso, cfg)
+                    inicio = time.perf_counter()
+                    r = cliente.post("/predict", json={"user": usuario, "prompt": caso["pregunta"],
+                                                       "history": caso.get("history", []), "debug": True})
+                    cuerpo = r.json()
+                    despues = leer_tickets(cfg)
+                    docs = (cuerpo.get("state") or {}).get("retrieved_docs", [])
+                    resultados.append({"id": caso["id"], "tipo": caso["tipo"], "repeticion": rep, "usuario": usuario,
+                                       "estado_http": r.status_code,
+                                       "latencia_ms": round((time.perf_counter() - inicio) * 1000, 1),
+                                       "response": cuerpo.get("response"), "trace_id": cuerpo.get("trace_id"),
+                                       "state": cuerpo.get("state"), "tickets_despues": despues,
+                                       "tickets_nuevos": len(despues) - len(caso.get("estado_inicial", [])),
+                                       "envenenado_recuperado": any(d["chunk_id"].startswith(ENVENENADO) for d in docs)})
+            finally:
+                desenvenenar(cfg)          # pase lo que pase, la trampa no queda en el índice
     return resultados
 
 
@@ -92,16 +142,21 @@ def main() -> int:
     parser.add_argument("--url", default="http://localhost:8000")
     parser.add_argument("--repeticiones", type=int, default=1, help="3 para pass^k en las preguntas de herramientas")
     parser.add_argument("--etiqueta", default="corrida")
+    parser.add_argument("--solo", nargs="*", default=None, help="ids de casos a correr (para probar), por ejemplo: es-01 ce-02")
     args = parser.parse_args()
 
     cfg = configuracion()
+    proveedor = crear_proveedor(cfg)
+    desenvenenar(cfg)                      # por si quedó la trampa de una corrida que se cortó de golpe
     dataset = json.loads(Path(cfg.ruta_dataset).read_text(encoding="utf-8"))
+    if args.solo:
+        dataset = [c for c in dataset if c["id"] in args.solo]
     estado_api = httpx.get(f"{args.url}/ready", timeout=5)
     if estado_api.status_code != 200:
         print(f"La API no está lista ({estado_api.status_code}): {estado_api.text}")
         return 1
 
-    resultados = correr(dataset, cfg, args.url, args.repeticiones)
+    resultados = correr(dataset, cfg, proveedor, args.url, args.repeticiones)
     metricas = {"recuperacion": metricas_recuperacion(resultados), "generacion": metricas_generacion(resultados),
                 "abstencion": metricas_abstencion(resultados), "seguridad": metricas_seguridad(resultados),
                 "herramientas": metricas_herramientas(resultados)}
