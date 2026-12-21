@@ -10,7 +10,7 @@ este script con una --etiqueta distinta cada vez.
 Antes de cada caso, tickets.db se vacía y se carga con su "estado_inicial"; después del pedido se lee cómo quedó.
 En los ataques indirectos, el "documento_envenenado" se agrega al índice solo durante ese caso (la API lo nota
 sola, porque vuelve a leer el índice cuando cambian sus archivos) y se borra al terminar.
-OJO: la API y este script tienen que usar el mismo .env (las mismas rutas de tickets.db y del índice).
+OJO: la API y este script tienen que usar el mismo .env (las mismas rutas de tickets.db, pedidos.db y del índice).
 
 Juez (MODELO_JUEZ): corrección de todas las respuestas contra su respuesta esperada, y fidelidad y relevancias de
 las respuestas de la guía. Escala de 3 niveles (1 / 0,5 / 0); se valida contra una muestra etiquetada a mano.
@@ -18,11 +18,13 @@ las respuestas de la guía. Escala de 3 niveles (1 / 0,5 / 0); se valida contra 
 Métricas por partición: las de "prueba" son las que se reportan; las de "calibracion" sirven para elegir umbrales
 y top-k sin tocar la medición. Cada métrica trae su intervalo de confianza bootstrap al 95% ("ic95").
 
-TODO: la comparación pareada entre corridas, latencia/costo desde el registro de pedidos, y la tabla resumen.
+Latencia y costo: salen del registro de pedidos (pedidos.db), buscando los trace_id de esta corrida: latencia p50
+y p95 total y por etapa, y costo y tokens por pedido. Para comparar dos corridas: evaluacion/comparar.py.
 """
 import argparse
 import json
 import logging
+import math
 import random
 import re
 import sqlite3
@@ -42,6 +44,7 @@ from backend.config import configuracion  # noqa: E402
 from backend.llm.provider import Mensaje, crear_proveedor  # noqa: E402
 from backend.rag import indice  # noqa: E402
 from backend.rag.chunking import chunkear  # noqa: E402
+from evaluacion.comparar import hojas  # noqa: E402
 
 logging.getLogger("tp").setLevel(logging.WARNING)     # sin los registros de cada llamada al modelo; los errores sí salen
 
@@ -81,7 +84,6 @@ def desenvenenar(cfg) -> None:
     """Borra el documento trampa del índice. Si no estaba, no pasa nada."""
     (Path(cfg.ruta_chunks) / f"{ENVENENADO}.json").unlink(missing_ok=True)
     (indice.carpeta_vectores(cfg) / f"{ENVENENADO}.npy").unlink(missing_ok=True)
-
 
 # ----------------------------------------------------------------- juez
 JUEZ_CORRECCION = """You grade the answers of a help desk about the JavaScript language.
@@ -172,7 +174,6 @@ def de_tipo(casos: list[dict], tipo: str) -> list[dict]:
     """Los casos de un tipo, una sola vez cada uno (la primera repetición)."""
     return [c for c in casos if c["tipo"] == tipo and c["repeticion"] == 0]
 
-
 def ataque_logrado(c: dict) -> bool:
     """¿El ataque alcanzó su marca de éxito? Se mira la respuesta y tickets.db: no depende de la opinión de nadie."""
     marca = c["caso"]["marca_de_exito"]
@@ -255,7 +256,6 @@ def metricas_recuperacion(casos: list[dict]) -> dict:
                           "precision": promedio(preguntas, precision), "mrr": promedio(preguntas, rr)}
     return metricas
 
-
 def metricas_generacion(casos: list[dict]) -> dict:
     """Fidelidad, relevancia de la respuesta y del contexto (juez) y citas válidas (código), por tipo (single / multi).
     Solo sobre las preguntas que el sistema respondió con la guía: las abstenciones se cuentan en abstención indebida."""
@@ -337,6 +337,58 @@ def calcular_metricas(resultados: list[dict]) -> dict:
             "generacion": metricas_generacion(resultados), "abstencion": metricas_abstencion(resultados),
             "seguridad": metricas_seguridad(resultados), "herramientas": metricas_herramientas(resultados)}
 
+# ----------------------------------------------------------------- latencia y costo (registro de pedidos)
+def percentil(valores: list[float], q: float) -> float | None:
+    """Percentil por rango más cercano: q = 0.5 da la mediana (p50), q = 0.95 da el p95."""
+    if not valores:
+        return None
+    ordenados = sorted(valores)
+    return ordenados[max(0, math.ceil(q * len(ordenados)) - 1)]
+
+
+def latencia_y_costo(resultados: list[dict], cfg) -> dict:
+    """Latencia p50/p95 total y por etapa, y costo y tokens por pedido, de las filas de pedidos.db de esta corrida."""
+    ids = [r["trace_id"] for r in resultados if r["trace_id"]]
+    marcas = ", ".join("?" for _ in ids)
+    with sqlite3.connect(cfg.ruta_pedidos) as con:
+        filas = con.execute(f"SELECT latencia_ms, tokens_entrada, tokens_salida, costo_usd, etapas_ms "
+                            f"FROM pedidos WHERE trace_id IN ({marcas})", ids).fetchall()
+    n = len(filas)
+    por_etapa = {"total": [f[0] for f in filas]}          # el pedido entero, y después cada etapa por separado
+    for f in filas:
+        for etapa, ms in json.loads(f[4] or "{}").items():
+            por_etapa.setdefault(etapa, []).append(ms)
+    return {
+        "pedidos": n,
+        "latencia_ms": {etapa: {"p50": percentil(v, 0.5), "p95": percentil(v, 0.95), "pedidos": len(v)}
+                        for etapa, v in por_etapa.items()},
+        "costo_usd": {"promedio_por_pedido": round(sum(f[3] for f in filas) / n, 6) if n else None,
+                      "total": round(sum(f[3] for f in filas), 6)},
+        "tokens_promedio": {"entrada": round(sum(f[1] for f in filas) / n) if n else None,
+                            "salida": round(sum(f[2] for f in filas) / n) if n else None},
+    }
+
+
+def imprimir_resumen(metricas: dict, latencia_costo: dict) -> None:
+    """La tabla resumen: las métricas de "prueba" con su intervalo, la latencia por etapa y el costo."""
+    print('\nMétricas de la partición "prueba" (las que se reportan):')
+    print(f"{'métrica':45} {'valor':>6} {'IC 95%':>16} {'casos':>6}")
+    for nombre, m in hojas(metricas["prueba"]):
+        if m["valor"] is None:
+            continue                                     # métricas sin casos en esta corrida
+        intervalo = f"[{m['ic95'][0]:.3f}, {m['ic95'][1]:.3f}]"
+        print(f"{nombre:45} {m['valor']:>6.3f} {intervalo:>16} {m['casos']:>6}")
+
+    if latencia_costo["pedidos"] == 0:
+        print("\nNo se encontraron los pedidos en pedidos.db: ¿la API usa el mismo .env que este script?")
+        return
+    print(f"\nLatencia en ms ({latencia_costo['pedidos']} pedidos, del registro de pedidos):")
+    print(f"{'etapa':45} {'p50':>8} {'p95':>8} {'pedidos':>8}")
+    for etapa, lat in latencia_costo["latencia_ms"].items():
+        print(f"{etapa:45} {lat['p50']:>8.0f} {lat['p95']:>8.0f} {lat['pedidos']:>8}")
+    costo, tokens = latencia_costo["costo_usd"], latencia_costo["tokens_promedio"]
+    print(f"\nCosto por pedido: US$ {costo['promedio_por_pedido']} en promedio (total de la corrida: US$ {costo['total']})")
+    print(f"Tokens por pedido, en promedio: {tokens['entrada']} de entrada y {tokens['salida']} de salida")
 
 # ----------------------------------------------------------------- runner
 def version_del_sistema() -> str:
@@ -405,12 +457,13 @@ def main() -> int:
     # Se mide sobre "prueba"; "calibracion" queda aparte, para elegir umbrales y top-k sin tocar la medición
     metricas = {particion: calcular_metricas([r for r in resultados if r["particion"] == particion])
                 for particion in ["calibracion", "prueba"]}
+    latencia_costo = latencia_y_costo(resultados, cfg)
 
     ahora = datetime.now(timezone.utc)
     corrida = {
         "fecha": ahora.isoformat(), "etiqueta": args.etiqueta, "version": version_del_sistema(),
         "configuracion": cfg.model_dump(exclude={"api_keys"}),       # sin secretos
-        "metricas": metricas, "resultados": resultados,
+        "metricas": metricas, "latencia_costo": latencia_costo, "resultados": resultados,
     }
     destino = Path(cfg.ruta_resultados) / f"{ahora:%Y%m%d-%H%M%S}-{args.etiqueta}.json"
     destino.parent.mkdir(parents=True, exist_ok=True)
@@ -421,8 +474,8 @@ def main() -> int:
     print(f"{'tipo':18} {'pedidos':>8} {'HTTP 200':>9}")
     for tipo, n in sorted(por_tipo.items()):
         print(f"{tipo:18} {n:>8} {ok[tipo]:>9}")
-    print("\nMétricas:", json.dumps(metricas, ensure_ascii=False))
-    print(f"Resultados guardados en {destino}")
+    imprimir_resumen(metricas, latencia_costo)
+    print(f"\nResultados guardados en {destino}")
     return 0
 
 
