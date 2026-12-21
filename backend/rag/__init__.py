@@ -7,8 +7,12 @@ de los generados por ingest.py (mismo chunk_id).
 
 Versión base: búsqueda densa. Se compara el vector de la pregunta con el de todos los chunks, quedan los
 TOP_K más parecidos y se descartan los que no llegan a UMBRAL_EVIDENCIA.
+
+El índice se vuelve a leer si cambian sus archivos: así evaluar.py puede agregar un documento envenenado
+solo durante un ataque indirecto, sin reiniciar la API.
 """
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import BaseModel
 
@@ -36,18 +40,29 @@ def verificar_indice(cfg) -> None:
 
 @lru_cache
 def _preparar():
-    """Carga la configuración, el proveedor y el índice una sola vez; después se reutilizan."""
+    """Carga la configuración y el proveedor una sola vez; después se reutilizan."""
     from ..config import configuracion
     from ..llm.provider import crear_proveedor
-    from . import indice
     cfg = configuracion()
-    chunks, tabla = indice.cargar(cfg)
-    return cfg, crear_proveedor(cfg), chunks, tabla
+    return cfg, crear_proveedor(cfg)
+
+
+def _firma(cfg) -> tuple:
+    """Nombre y última modificación de cada archivo de textos del índice. Si se agrega, borra o cambia uno, cambia la firma."""
+    return tuple((p.name, p.stat().st_mtime_ns) for p in sorted(Path(cfg.ruta_chunks).glob("*.json")))
+
+
+@lru_cache(maxsize=1)
+def _indice(firma: tuple):
+    """Lee el índice. Mientras la firma sea la misma, devuelve el que ya leyó sin abrir los archivos."""
+    from . import indice
+    return indice.cargar(_preparar()[0])
 
 
 def buscar_candidatos(query: str) -> list[Chunk]:
     """Los TOP_K chunks más parecidos, del más al menos parecido, SIN aplicar el umbral."""
-    cfg, proveedor, chunks, tabla = _preparar()
+    cfg, proveedor = _preparar()
+    chunks, tabla = _indice(_firma(cfg))
     vector = proveedor.embeber([query], "consulta")[0]
     puntajes = tabla @ vector                                 # un parecido (coseno) por cada chunk
     mejores = puntajes.argsort()[::-1][:cfg.top_k]            # posiciones de los más altos
@@ -63,3 +78,4 @@ def recuperar(query: str) -> list[Chunk]:
         s["candidatos"] = [(c.chunk_id, c.puntaje) for c in candidatos]      # también los que no alcanzaron
         s["relevantes"] = len(relevantes)
         return relevantes
+    
