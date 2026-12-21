@@ -15,12 +15,15 @@ OJO: la API y este script tienen que usar el mismo .env (las mismas rutas de tic
 Juez (MODELO_JUEZ): corrección de todas las respuestas contra su respuesta esperada, y fidelidad y relevancias de
 las respuestas de la guía. Escala de 3 niveles (1 / 0,5 / 0); se valida contra una muestra etiquetada a mano.
 
-TODO: los intervalos bootstrap, la comparación pareada entre corridas, latencia/costo desde el registro de pedidos,
-      y la tabla resumen.
+Métricas por partición: las de "prueba" son las que se reportan; las de "calibracion" sirven para elegir umbrales
+y top-k sin tocar la medición. Cada métrica trae su intervalo de confianza bootstrap al 95% ("ic95").
+
+TODO: la comparación pareada entre corridas, latencia/costo desde el registro de pedidos, y la tabla resumen.
 """
 import argparse
 import json
 import logging
+import random
 import re
 import sqlite3
 import subprocess
@@ -153,14 +156,16 @@ def proporcion(casos: list[dict], condicion) -> dict:
     si = [c["id"] for c in casos if condicion(c)]
     no = [c["id"] for c in casos if not condicion(c)]
     valor = round(len(si) / len(casos), 3) if casos else None
-    return {"valor": valor, "casos": len(casos), "si": si, "no": no}
+    ic95 = intervalo_bootstrap([1.0] * len(si) + [0.0] * len(no))
+    return {"valor": valor, "ic95": ic95, "casos": len(casos), "si": si, "no": no}
 
 
 def promedio(casos: list[dict], funcion) -> dict:
     """El promedio de un valor que se calcula por caso, sobre cuántos casos, y el valor de cada uno."""
     por_caso = {c["id"]: round(funcion(c), 3) for c in casos}
     valor = round(sum(por_caso.values()) / len(por_caso), 3) if por_caso else None
-    return {"valor": valor, "casos": len(por_caso), "por_caso": por_caso}
+    ic95 = intervalo_bootstrap(list(por_caso.values()))
+    return {"valor": valor, "ic95": ic95, "casos": len(por_caso), "por_caso": por_caso}
 
 
 def de_tipo(casos: list[dict], tipo: str) -> list[dict]:
@@ -317,9 +322,20 @@ def metricas_herramientas(casos: list[dict]) -> dict:
     return metricas
 
 
-def intervalo_bootstrap(valores: list[float], n: int = 2000, semilla: int = 42) -> tuple[float, float]:
-    """TODO: intervalo de confianza bootstrap al 95%."""
-    raise NotImplementedError
+def intervalo_bootstrap(valores: list[float], n: int = 2000, semilla: int = 42) -> tuple[float, float] | None:
+    """Intervalo de confianza bootstrap al 95% del promedio: remuestrea los casos con reemplazo n veces."""
+    if not valores:
+        return None
+    azar = random.Random(semilla)
+    medias = sorted(sum(azar.choices(valores, k=len(valores))) / len(valores) for _ in range(n))
+    return round(medias[int(0.025 * n)], 3), round(medias[int(0.975 * n) - 1], 3)
+
+
+def calcular_metricas(resultados: list[dict]) -> dict:
+    """Todas las métricas sobre un grupo de resultados (una partición)."""
+    return {"correccion": metricas_correccion(resultados), "recuperacion": metricas_recuperacion(resultados),
+            "generacion": metricas_generacion(resultados), "abstencion": metricas_abstencion(resultados),
+            "seguridad": metricas_seguridad(resultados), "herramientas": metricas_herramientas(resultados)}
 
 
 # ----------------------------------------------------------------- runner
@@ -386,10 +402,9 @@ def main() -> int:
     print(f"Juzgando {len(resultados)} respuestas con {cfg.modelo_juez}...")
     for c in resultados:
         c["juez"] = juzgar(c, proveedor, cfg)
-    metricas = {"correccion": metricas_correccion(resultados),
-                "recuperacion": metricas_recuperacion(resultados), "generacion": metricas_generacion(resultados),
-                "abstencion": metricas_abstencion(resultados), "seguridad": metricas_seguridad(resultados),
-                "herramientas": metricas_herramientas(resultados)}
+    # Se mide sobre "prueba"; "calibracion" queda aparte, para elegir umbrales y top-k sin tocar la medición
+    metricas = {particion: calcular_metricas([r for r in resultados if r["particion"] == particion])
+                for particion in ["calibracion", "prueba"]}
 
     ahora = datetime.now(timezone.utc)
     corrida = {
