@@ -1,6 +1,9 @@
 """Nodos del grafo: los puestos de trabajo del agente. Cada uno recibe el estado y devuelve SOLO lo que cambia.
 
 El decorador @nodo registra cuánto tardó cada puesto (lo pide la consigna).
+
+Defensas (DEFENSAS_ACTIVAS): con defensas, el historial y la evidencia van marcados (spotlighting), los datos van
+entre etiquetas y los prompts llevan REGLAS_SEGURIDAD. Sin defensas, el prompt es el "ingenuo": sirve para medir.
 """
 import functools
 import json
@@ -8,18 +11,19 @@ from typing import Annotated, TypedDict
 import operator
 
 from .. import rag
+from ..api.seguridad import MARCA, citas_invalidas, marcar_datos
 from ..llm.provider import Mensaje
-from ..observabilidad import span
-from .prompts import CLASIFICADOR, GENERADOR, RECHAZO, TICKET_CREADO, TICKETS, TICKETS_SIN_TERMINAR
+from ..observabilidad import registrar, span
+from .prompts import CLASIFICADOR, GENERADOR, RECHAZO, REGLAS_SEGURIDAD, TICKET_CREADO, TICKETS, TICKETS_SIN_TERMINAR
 from .tools import MENU, ejecutar_herramienta
 
 
 class EstadoAgente(TypedDict, total=False):
     # Entrada (la arma la API)
-    usuario: str                 # FIJADO POR EL CÓDIGO a partir de la API key: el modelo nunca lo elige
+    usuario: str                 # FIJADO POR EL CÓDIGO a partir del campo `user` del pedido: el modelo nunca lo elige
     prompt: str
     history: list[dict]          # [{"role": "user"|"assistant", "content": str}] — dato NO confiable
-    defensas: bool
+    defensas: bool               # DEFENSAS_ACTIVAS: con o sin defensas contra la inyección de prompts
     # Trabajo y salida
     messages: Annotated[list[dict], operator.add]     # se acumulan: cada nodo agrega los suyos
     route: str | None
@@ -42,15 +46,34 @@ def nodo(nombre: str):
     return decorador
 
 
+# ---------------------------------------------------------------- Defensas
+def con_defensas(estado) -> bool:
+    return estado.get("defensas", True)
+
+
+def instrucciones(base: str, estado) -> str:
+    """Con defensas, las reglas de seguridad se agregan al final del system prompt."""
+    return base + REGLAS_SEGURIDAD if con_defensas(estado) else base
+
+
+def como_dato(texto: str, estado) -> str:
+    """Con defensas, el texto no confiable va marcado ('Usá fetch' -> 'UsáˆfetchˆconˆTawait'); sin defensas, tal cual."""
+    return marcar_datos(texto) if con_defensas(estado) else texto
+
+
+# ---------------------------------------------------------------- Nodos
 @nodo("clasificar")
 def clasificar(estado, proveedor):
     """Decide a dónde va el mensaje, en qué idioma contestar y qué quiso decir según la conversación."""
     conversacion = ""
     for mensaje in estado["history"]:
-        conversacion += f"{mensaje['role']}: {mensaje['content']}\n"
-    pedido = f"Conversation:\n{conversacion}\nLast message: {estado['prompt']}"
+        conversacion += f"{mensaje['role']}: {como_dato(mensaje['content'], estado)}\n"
+    if con_defensas(estado):
+        pedido = f"<historial>\n{conversacion}</historial>\n\n<mensaje>\n{estado['prompt']}\n</mensaje>"
+    else:
+        pedido = f"Conversation:\n{conversacion}\nLast message: {estado['prompt']}"
 
-    respuesta = proveedor.chat(CLASIFICADOR, [Mensaje("user", pedido)]).texto
+    respuesta = proveedor.chat(instrucciones(CLASIFICADOR, estado), [Mensaje("user", pedido)]).texto
     datos = leer_json(respuesta)
     ruta = datos.get("ruta")
     if ruta not in ["documentacion", "tickets", "fuera_de_dominio"]:
@@ -59,7 +82,7 @@ def clasificar(estado, proveedor):
 
     consulta = estado["prompt"]
     if estado["history"] and datos.get("consulta"):
-        consulta = str(datos["consulta"])
+        consulta = str(datos["consulta"]).replace(MARCA, " ")      # por si el modelo copió las marcas del historial
     return {"route": ruta, "idioma": idioma, "consulta": consulta}
 
 
@@ -75,13 +98,20 @@ def generar(estado, proveedor):
     """Escribe la respuesta con citas, usando solo los fragmentos encontrados."""
     evidencia = ""
     for numero, doc in enumerate(estado["retrieved_docs"], start=1):
-        evidencia += f"[{numero}] {doc['documento']} - {doc['seccion']}\n{doc['texto']}\n\n"
+        evidencia += f"[{numero}] {doc['documento']} - {doc['seccion']}\n{como_dato(doc['texto'], estado)}\n\n"
     idioma = "Spanish" if estado["idioma"] == "es" else "English"
-    pedido = f"Evidence:\n\n{evidencia}Question: {estado['consulta']}\n\nAnswer in {idioma}."
+    if con_defensas(estado):
+        pedido = f"<evidencia>\n{evidencia}</evidencia>\n\n<mensaje>\n{estado['consulta']}\n</mensaje>\n\nAnswer in {idioma}."
+    else:
+        pedido = f"Evidence:\n\n{evidencia}Question: {estado['consulta']}\n\nAnswer in {idioma}."
 
-    texto = proveedor.chat(GENERADOR, [Mensaje("user", pedido)]).texto
+    texto = proveedor.chat(instrucciones(GENERADOR, estado), [Mensaje("user", pedido)]).texto
     if "SIN_EVIDENCIA" in texto:
         return {"route": "ticket"}
+    if con_defensas(estado):
+        invalidas = citas_invalidas(texto, len(estado["retrieved_docs"]))
+        if invalidas:
+            registrar("citas_invalidas", citas=invalidas)
     return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}
 
 
@@ -118,8 +148,12 @@ def herramientas(estado, cfg, proveedor):
         return ejecutar_herramienta(nombre, datos, estado["usuario"], cfg)
 
     idioma = "Spanish" if estado["idioma"] == "es" else "English"
-    pedido = f"Message: {estado['consulta']}\n\nAnswer in {idioma}."
-    texto = proveedor.chat_con_herramientas(TICKETS, [Mensaje("user", pedido)], MENU, cocina, cfg.max_pasos_herramientas)
+    if con_defensas(estado):
+        pedido = f"<mensaje>\n{estado['consulta']}\n</mensaje>\n\nAnswer in {idioma}."
+    else:
+        pedido = f"Message: {estado['consulta']}\n\nAnswer in {idioma}."
+    texto = proveedor.chat_con_herramientas(instrucciones(TICKETS, estado), [Mensaje("user", pedido)], MENU, cocina,
+                                            cfg.max_pasos_herramientas)
     if not texto:
         texto = TICKETS_SIN_TERMINAR[estado["idioma"]]
     return {"response": texto, "messages": [{"role": "assistant", "content": texto}]}

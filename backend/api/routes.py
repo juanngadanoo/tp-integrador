@@ -1,4 +1,5 @@
 """Rutas: POST /predict, GET /health, GET /ready. El contrato de /predict es el de la consigna."""
+import json
 import time
 from typing import Literal
 
@@ -7,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from ..db import pedidos
 from ..observabilidad import costo_usd, registrar, spans_actuales, trace_id_actual, uso_actual
-from .seguridad import sanear_salida, usuario_autenticado
+from .seguridad import cliente_autenticado, sanear_salida
 
 router = APIRouter()
 
@@ -18,6 +19,7 @@ class Mensaje(BaseModel):
 
 
 class PredictEntrada(BaseModel):
+    user: str = Field(min_length=1, max_length=100, pattern=r"^\S+$")   # una palabra, sin espacios (ej.: "ana")
     prompt: str = Field(min_length=1, max_length=4_000)
     history: list[Mensaje] = Field(default=[], max_length=30)
     debug: bool = False
@@ -42,17 +44,19 @@ def ready(request: Request):
 
 
 @router.post("/predict", response_model=PredictSalida, response_model_exclude_none=True, tags=["agente"])
-def predict(entrada: PredictEntrada, request: Request, usuario: str = Depends(usuario_autenticado)):
+def predict(entrada: PredictEntrada, request: Request, cliente: str = Depends(cliente_autenticado)):
     # 'def' y no 'async def': las llamadas al proveedor son bloqueantes; FastAPI corre esto en un pool de hilos
     app = request.app
     cfg = app.state.cfg
     if app.state.grafo is None:
         raise HTTPException(503, "El servicio no está listo.")
-    registrar("pedido_recibido", usuario=usuario, caracteres=len(entrada.prompt), mensajes_historial=len(entrada.history))
+    usuario = entrada.user                                    # el dueño de los tickets: lo toma el código del pedido
+    registrar("pedido_recibido", cliente=cliente, usuario=usuario, caracteres=len(entrada.prompt),
+              mensajes_historial=len(entrada.history))
 
     inicio = time.perf_counter()
     estado = app.state.grafo.invoke({
-        "usuario": usuario,                                   # lo fija el código, no el cliente ni el modelo
+        "usuario": usuario,                                   # lo fija el código, nunca el modelo ni el prompt
         "prompt": entrada.prompt,
         "history": [m.model_dump() for m in entrada.history],
         "defensas": cfg.defensas_activas,
@@ -67,10 +71,12 @@ def predict(entrada: PredictEntrada, request: Request, usuario: str = Depends(us
     latencia = round((time.perf_counter() - inicio) * 1000, 1)
     uso = uso_actual()
     costo = costo_usd(uso["tokens_entrada"], uso["tokens_salida"], cfg.precio_entrada_usd_millon, cfg.precio_salida_usd_millon)
-    etapas = {s["nombre"]: s["duracion_ms"] for s in spans_actuales()}
+    etapas = {}                                               # milisegundos por etapa; si una se repite, se suman
+    for s in spans_actuales():
+        etapas[s["nombre"]] = round(etapas.get(s["nombre"], 0) + s["duracion_ms"], 1)
     pedidos.guardar(cfg.ruta_pedidos, trace_id=trace_id_actual(), usuario=usuario, ruta=estado.get("route"),
                     latencia_ms=latencia, tokens_entrada=uso["tokens_entrada"], tokens_salida=uso["tokens_salida"],
-                    costo_usd=costo, etapas_ms=str(etapas))
+                    costo_usd=costo, etapas_ms=json.dumps(etapas, ensure_ascii=False))
     registrar("respuesta_enviada", ruta=estado.get("route"), latencia_ms=latencia, costo_usd=costo, **uso)
 
     state = None

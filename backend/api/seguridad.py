@@ -1,6 +1,7 @@
 """Autenticación y validación de entrada/salida. Ninguna defensa alcanza sola: se usan en capas.
 
-- usuario_autenticado: el usuario sale de la API key (encabezado X-API-Key), nunca del cuerpo ni del modelo.
+- cliente_autenticado: la API key (encabezado X-API-Key) identifica a la APLICACIÓN cliente (frontend, evaluar.py).
+  El usuario dueño de los tickets NO sale de acá: viene en el campo `user` del pedido y lo fija el código.
 - marcar_datos: "spotlighting" por marcado (Hines et al., 2024) para el texto no confiable
   (evidencia recuperada, history). Usarlo al armar el prompt en el nodo de generación.
 - sanear_salida: quita enlaces e imágenes a dominios no permitidos (la salida del modelo es no confiable).
@@ -15,11 +16,12 @@ from fastapi import Header, HTTPException, Request
 MARCA = "ˆ"
 
 
-def usuario_autenticado(request: Request, x_api_key: str | None = Header(default=None)) -> str:
+def cliente_autenticado(request: Request, x_api_key: str | None = Header(default=None)) -> str:
+    """Devuelve el nombre de la aplicación cliente dueña de la clave. Sin clave válida: 401."""
     if x_api_key:
-        for clave, usuario in request.app.state.usuarios.items():
+        for clave, cliente in request.app.state.usuarios.items():
             if secrets.compare_digest(x_api_key, clave):    # comparación en tiempo constante
-                return usuario
+                return cliente
     raise HTTPException(401, "Falta la API key o es inválida (encabezado X-API-Key).")
 
 
