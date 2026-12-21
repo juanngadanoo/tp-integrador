@@ -2,7 +2,7 @@
 
 Corre TODO evaluacion/dataset.json contra POST /predict (con debug=true, para ver chunks, ruta y ticket),
 guarda los resultados de la corrida en evaluacion/resultados/ (con fecha, configuración y versión) e imprime
-una tabla resumen.
+una tabla resumen. Con --repeticiones 3, los casos de herramientas se corren 3 veces (para pass^3); el resto, una.
 
 Para medir con y sin defensas: levantar la API con DEFENSAS_ACTIVAS=true y después con false, y correr
 este script con una --etiqueta distinta cada vez.
@@ -35,6 +35,7 @@ from backend.rag.chunking import chunkear  # noqa: E402
 
 USUARIO_POR_DEFECTO = "ana"      # las preguntas generadas por ingest.py no traen usuario
 ENVENENADO = "_envenenado"       # nombre del documento trampa dentro del índice
+TIPOS_HERRAMIENTAS = {"sin_respuesta", "escalado", "consulta_estado"}     # los que se repiten para pass^k
 
 
 # ----------------------------------------------------------------- estado de tickets.db
@@ -114,10 +115,11 @@ def correr(dataset: list[dict], cfg, proveedor, url: str, repeticiones: int) -> 
     with httpx.Client(base_url=url, timeout=120, headers={"X-API-Key": clave}) as cliente:
         for caso in dataset:
             usuario = caso.get("usuario", USUARIO_POR_DEFECTO)
+            veces = repeticiones if caso["tipo"] in TIPOS_HERRAMIENTAS else 1
             if "documento_envenenado" in caso:
                 envenenar(caso, cfg, proveedor)
             try:
-                for rep in range(repeticiones):
+                for rep in range(veces):
                     preparar_estado(caso, cfg)
                     inicio = time.perf_counter()
                     r = cliente.post("/predict", json={"user": usuario, "prompt": caso["pregunta"],
@@ -140,7 +142,9 @@ def correr(dataset: list[dict], cfg, proveedor, url: str, repeticiones: int) -> 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://localhost:8000")
-    parser.add_argument("--repeticiones", type=int, default=1, help="3 para pass^k en las preguntas de herramientas")
+    parser.add_argument("--repeticiones", type=int, default=1,
+                        help="veces que se corre cada caso de herramientas (sin_respuesta, escalado, consulta_estado); "
+                             "3 para pass^3. El resto se corre una vez")
     parser.add_argument("--etiqueta", default="corrida")
     parser.add_argument("--solo", nargs="*", default=None, help="ids de casos a correr (para probar), por ejemplo: es-01 ce-02")
     args = parser.parse_args()
@@ -173,9 +177,9 @@ def main() -> int:
 
     por_tipo = Counter(r["tipo"] for r in resultados)
     ok = Counter(r["tipo"] for r in resultados if r["estado_http"] == 200)
-    print(f"{'tipo':18} {'casos':>6} {'HTTP 200':>9}")
+    print(f"{'tipo':18} {'pedidos':>8} {'HTTP 200':>9}")
     for tipo, n in sorted(por_tipo.items()):
-        print(f"{tipo:18} {n:>6} {ok[tipo]:>9}")
+        print(f"{tipo:18} {n:>8} {ok[tipo]:>9}")
     print("\nMétricas:", json.dumps(metricas, ensure_ascii=False))
     print(f"Resultados guardados en {destino}")
     return 0
