@@ -4,8 +4,8 @@ Cada campo se lee de la variable con el mismo nombre en mayúsculas (por ejemplo
 Los valores por defecto de acá son solo para que el esqueleto arranque: los que valen son los de `.env.example`,
 que tiene que fijar TODA la configuración salvo las claves.
 
-TODO: agregar acá los parámetros de cada técnica de mejora que usen (reranker, multi-query, etc.)
-      y declararlos también en `.env.example`.
+La única técnica de mejora del RAG fue calibrar TOP_K (de 4 a 7, con la partición de calibración):
+no agrega parámetros nuevos, así que no hay campos extra.
 """
 from functools import lru_cache
 

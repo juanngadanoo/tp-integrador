@@ -40,7 +40,11 @@ def _dominio_permitido(url: str, permitidos: set[str]) -> bool:
 
 
 def sanear_salida(texto: str, permitidos: set[str]) -> tuple[str, list[str]]:
-    """Devuelve (texto saneado, URLs removidas). TODO (opcional): contemplar HTML (<img src=...>)."""
+    """Devuelve (texto saneado, URLs removidas).
+
+    Las URLs dentro de HTML (<img src="...">, <a href=...>) también se quitan: las encuentra _URL_SUELTA.
+    Además, el frontend no muestra HTML (st.markdown sin unsafe_allow_html).
+    """
     removidos: list[str] = []
 
     def reemplazar_markdown(m: re.Match) -> str:
