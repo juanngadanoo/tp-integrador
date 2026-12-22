@@ -8,9 +8,7 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# Datos generados (se reconstruyen con scripts/ingestar.py)
-data/chroma/
-chroma_data/
+# Estado que cambia al usar el sistema (tickets.db y pedidos.db): no se versiona
 *.db
 
 # Notebooks

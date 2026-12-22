@@ -3,21 +3,25 @@
 Uso (desde la raíz del repo, con el venv activado):
     python scripts/descargar_corpus.py
 
+No hace falta correrlo para usar el sistema: el corpus ya está versionado en data/raw.
+Sirve para saber de dónde salió y para volver a bajarlo. Si MDN cambió alguna página,
+cambian los chunks: hay que volver a correr ingest.py y versionar el resultado.
+
 Fuente: https://github.com/mdn/content/tree/main/files/en-us/web/javascript/guide
 Licencia: CC-BY-SA 2.5, © Mozilla Contributors. Hay que mantener la atribución
 en cualquier material que se comparta fuera de la cursada.
 
-Usa solo la biblioteca estándar de Python (no hace falta instalar nada) y se puede
-correr varias veces: pisa los archivos con la versión actual de MDN.
+Usa solo la biblioteca estándar de Python y se puede correr varias veces: pisa los
+archivos con la versión actual de MDN.
 
 La lista de documentos es FIJA a propósito (relevada el 02/11/2026): si MDN agrega
-páginas, el corpus no cambia solo, y los resultados de la evaluación (Clase 8)
-siguen siendo comparables entre corridas. Para sumar un documento, agregalo a DOCUMENTOS.
+páginas, el corpus no cambia solo, y las corridas de evaluación siguen siendo
+comparables. Para sumar un documento, agregalo a DOCUMENTOS.
 """
 
+import os
 import urllib.request
-
-from tp.config import settings
+from pathlib import Path
 
 BASE = "https://raw.githubusercontent.com/mdn/content/main/files/en-us/web/javascript/guide"
 
@@ -60,14 +64,14 @@ DOCUMENTOS = [
 
 
 def main():
-    destino = settings.corpus_dir
+    destino = Path(os.environ.get("RUTA_CORPUS", "data/raw"))      # la misma ruta que RUTA_CORPUS en .env.example
     print(f"Descargando {len(DOCUMENTOS)} documentos de MDN en {destino}\n")
 
     for ruta in DOCUMENTOS:
         with urllib.request.urlopen(f"{BASE}/{ruta}", timeout=30) as resp:
             texto = resp.read().decode("utf-8")
         # El index.md de la raíz de la guía queda como `_portada/index.md`
-        # para no mezclarlo con data/corpus/LEEME.md.
+        # para no confundirlo con las demás páginas.
         archivo = destino / (ruta if "/" in ruta else f"_portada/{ruta}")
         archivo.parent.mkdir(parents=True, exist_ok=True)
         archivo.write_text(texto, encoding="utf-8")
