@@ -25,4 +25,6 @@ for _ in $(seq 1 60); do
 done
 echo "/ready -> $(curl -s "$API_URL/ready")"
 
+# El frontend no recibe la credencial del proveedor: la API ya arrancó con ella
+unset GOOGLE_API_KEY
 streamlit run frontend/app.py --server.port "$PUERTO_FRONTEND" --server.headless true

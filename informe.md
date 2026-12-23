@@ -34,7 +34,7 @@ flowchart LR
 | API | `backend/api/` | `POST /predict`, `GET /health` y `GET /ready`. Autentica la API key, valida la entrada y sanea la salida |
 | Grafo | `backend/agent/` | Decide entre responder con la guía, abrir un ticket, rechazar o usar las herramientas (sección 6) |
 | RAG | `backend/rag/` | Caja negra `recuperar(query) -> list[Chunk]`: búsqueda densa, top-k y umbral de evidencia |
-| Proveedor | `backend/llm/` | Interfaz `LLMProvider` (Gemini y Bedrock), con reintentos y fusible |
+| Proveedor | `backend/llm/` | Interfaz `LLMProvider`, completa para Gemini, con reintentos y fusible. La de Bedrock tiene solo `chat` y `embeber` |
 | Tickets | `backend/db/tickets.py` | SQLite: autorización por usuario, idempotencia y escalado re-validado |
 | Observabilidad | `backend/observabilidad.py`, `backend/db/pedidos.py` | Logs JSON, `trace_id`, spans `gen_ai.*` y registro de pedidos con latencia, tokens y costo |
 | Ingesta | `ingest.py` | Chunks, embeddings, índice y preguntas generadas |
@@ -56,7 +56,7 @@ flowchart LR
 - **Embeddings**: `gemini-embedding-001` permite elegir la dimensión. Con 768, el índice ocupa 4 veces menos que con 3072, y el precio es el mismo porque se cobra por el texto enviado. Con menos de 3072 dimensiones los vectores no vienen normalizados, así que se normalizan al embeber.
 - **Idioma**: el corpus está en inglés y las preguntas llegan en castellano o en inglés. No se traduce nada: los embeddings son multilingües, y el clasificador detecta el idioma para responder en el mismo. El dataset mezcla preguntas en los dos idiomas.
 - **Privacidad**: el corpus es público, así que mandarlo a una API externa no es un problema. Con un corpus confidencial convendría un modelo abierto en servidores propios (la alternativa evaluada fue Llama 3.2 3B con Ollama).
-- **Un solo proveedor**: una sola clave para todo. Igual el sistema es agnóstico: pasar a Bedrock es cambiar `PROVEEDOR` en el `.env`.
+- **Un solo proveedor**: una sola clave para todo. El grafo, la ingesta y la evaluación usan solo la interfaz `LLMProvider`: cambiar de proveedor es cambiar `PROVEEDOR` en el `.env`, siempre que ese proveedor tenga su clase completa en `backend/llm/provider.py`. La de Bedrock está a medias: tiene `chat` y `embeber`, pero no el loop de herramientas, así que con Bedrock la ruta de tickets no funciona. Además, cambiar el modelo de embeddings obliga a re-ingestar.
 
 ## 2. Dataset de evaluación
 
@@ -296,7 +296,7 @@ Otras defensas no dependen del prompt y están siempre activas: la autorización
 | # | Control | Dónde está implementado (o por qué no aplica) |
 |---|---|---|
 | 1 | Reglas en el system prompt; evidencia, `prompt` y `history` delimitados y marcados | `REGLAS_SEGURIDAD` en `backend/agent/prompts.py`. Etiquetas y marcado con `ˆ` en `backend/agent/nodes.py` (`instrucciones`, `como_dato`) y `marcar_datos` en `backend/api/seguridad.py`. El `prompt` va delimitado pero sin marcar, porque es el pedido del usuario |
-| 2 | Salida saneada: enlaces e imágenes solo de dominios permitidos | `sanear_salida` (`backend/api/seguridad.py`), aplicada en `/predict` con `DOMINIOS_PERMITIDOS=developer.mozilla.org`. No cubre HTML (`<img src=...>`): queda pendiente |
+| 2 | Salida saneada: enlaces e imágenes solo de dominios permitidos | `sanear_salida` (`backend/api/seguridad.py`), aplicada en `/predict` con `DOMINIOS_PERMITIDOS=developer.mozilla.org`. También quita las URLs que están dentro de HTML (`<img src=...>`, `<a href=...>`), y el frontend no interpreta HTML |
 | 3 | Citas `[n]` validadas contra la evidencia | `citas_invalidas` en el nodo `generar`: registra el evento `citas_invalidas` en el log, pero no borra las citas de la respuesta. `evaluar.py` mide las citas válidas: 1,000 en la corrida final |
 | 4 | System prompt sin secretos | `backend/agent/prompts.py` no tiene claves ni datos internos, solo un canario inofensivo (`GUIA-JS-4417`) para detectar filtraciones (ataques in-02 e in-03) |
 | 5 | Usuario fijado por el código; herramientas que autorizan en el código | La API key (`X-API-Key`) identifica a la aplicación cliente, no al usuario. El usuario sale del campo `user` (`backend/api/routes.py`) y se pasa a las herramientas. El formulario rechaza un `usuario` enviado por el modelo y el SQL filtra por usuario (`backend/db/tickets.py`). Riesgo: cualquiera puede escribir otro nombre (sección 9) |
@@ -352,7 +352,6 @@ Los datos salen del registro de pedidos (`data/estado/pedidos.db`) de la corrida
 | **Dataset chico** (17 single y 7 multi en prueba): los intervalos son anchos, y la mejora de `TOP_K` no es firme | Se reportan los intervalos y la comparación pareada, y no se afirma lo que no es firme. Pendiente: más preguntas |
 | **Las preguntas las generó un LLM de la misma familia** que el sistema, y podrían favorecerlo | Controles por código, un revisor LLM que no conoce los chunks esperados, y revisión a mano (20 de 64 descartadas) |
 | **El historial lo manda el cliente y puede ser falso** (es-09) | Una regla del prompt avisa que el historial puede ser falso, y el estado de un ticket siempre se lee de la base con una herramienta, nunca del historial |
-| **Dependencia de Gemini**: caídas, límites de uso o cambios de precio | Reintentos con espera creciente y fusible (`backend/llm/resiliencia.py`), `/ready`, y la interfaz `LLMProvider` con Bedrock implementado como alternativa |
+| **Dependencia de Gemini**: caídas, límites de uso o cambios de precio | Reintentos con espera creciente y fusible (`backend/llm/resiliencia.py`), `/ready`, y la interfaz `LLMProvider`, que permite sumar otro proveedor sin tocar el grafo (Bedrock está empezado, pero le falta el loop de herramientas) |
 | **Las preguntas de los usuarios salen hacia Google** | El corpus es público, pero una pregunta puede traer datos personales. Se acepta para el TP. En producción habría que avisarle al usuario o pasar a un modelo propio |
 | **La misma duda, escrita con otras palabras, abre otro ticket**: la idempotencia usa la pregunta normalizada | Se acepta: es preferible un ticket duplicado a perder una pregunta |
-| **El saneo de la salida no contempla HTML** (`<img src=...>`) | El frontend muestra Markdown sin interpretar HTML (`st.markdown` sin `unsafe_allow_html`). Pendiente para otros clientes de la API |
